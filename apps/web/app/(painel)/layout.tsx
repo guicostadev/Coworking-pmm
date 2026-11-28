@@ -1,0 +1,79 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ErroDaApi } from '../../src/api-cliente';
+import { quemSou, sair, type Eu } from '../../src/api-cliente/auth';
+import { filtrarMenu, ITENS_MENU } from '../../src/painel/menu';
+import { Principal } from '../../src/ui/Principal';
+
+/** Moldura do painel: confere a sessão, impõe a troca de senha provisória e filtra o menu. */
+export default function LayoutDoPainel({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [eu, setEu] = useState<Eu | null>(null);
+  const [falhou, setFalhou] = useState(false);
+
+  useEffect(() => {
+    let ativo = true;
+    quemSou()
+      .then((dados) => {
+        if (!ativo) return;
+        if (dados.deveTrocarSenha) router.replace('/trocar-senha');
+        else setEu(dados);
+      })
+      .catch((e: unknown) => {
+        if (!ativo) return;
+        if (e instanceof ErroDaApi && e.status === 401) router.replace('/entrar');
+        else if (e instanceof ErroDaApi && e.detalhe.codigo === 'TROCA_DE_SENHA_OBRIGATORIA')
+          router.replace('/trocar-senha');
+        else setFalhou(true);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [router]);
+
+  async function aoSair() {
+    await sair().catch(() => undefined);
+    router.replace('/entrar');
+  }
+
+  if (falhou) {
+    return (
+      <Principal>
+        <p role="alert">Não foi possível carregar o painel. Tente novamente em instantes.</p>
+      </Principal>
+    );
+  }
+  if (!eu) {
+    return (
+      <Principal>
+        <p role="status">Carregando…</p>
+      </Principal>
+    );
+  }
+  return (
+    <>
+      <header className="topo">
+        <strong>Coworking Impulso Maringá</strong>
+        <span>
+          {eu.nome} · {eu.perfis.join(', ')}
+        </span>
+        <button type="button" onClick={aoSair}>
+          Sair
+        </button>
+      </header>
+      <nav aria-label="Menu principal">
+        <ul>
+          {filtrarMenu(ITENS_MENU, eu.permissoes).map((i) => (
+            <li key={i.href}>
+              <Link href={i.href}>{i.rotulo}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Principal>{children}</Principal>
+    </>
+  );
+}
