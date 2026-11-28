@@ -2,7 +2,7 @@
 
 > Princípios não negociáveis que todas as specs, planos, tarefas e código deste projeto devem respeitar. As etapas `plan`, `analyze` e `converge` verificam a aderência a este documento.
 
-**Versão**: 3.1.0 | **Ratificada em**: 2026-11-27 | **Última emenda**: 2026-11-28
+**Versão**: 3.2.0 | **Ratificada em**: 2026-11-27 | **Última emenda**: 2026-11-28
 
 **Contexto**: sistema de gestão do Espaço Coworking Público Impulso Maringá, operado pela AMTECH (Prefeitura de Maringá-PR). Espaço de uso compartilhado e **gratuito**, regido pelo Decreto nº 1846/2026 (Regimento Interno), pelos editais e pelos Termos de Autorização de Uso. Ver `specs/referencias/decreto-1846-2026-regimento.md`.
 
@@ -51,6 +51,14 @@
 
 ### VII. Simplicidade primeiro (YAGNI)
 - Duas aplicações, e só duas: **frontend** em Next.js e **backend (API)** em NestJS, cada uma organizada por módulos de domínio, num único repositório. Sem microsserviços, filas ou caches distribuídos até que um requisito mensurável os exija.
+- **A API é estruturada em MVC + Repository + Service (MVC+RS), sem exceção.** Cada módulo de domínio da `apps/api` tem estas camadas, com estas responsabilidades e só elas:
+  - **Model**: o modelo de dados (schema do ORM) e os tipos de domínio do pacote `contratos`. Nada de regra de negócio.
+  - **View**: a apresentação da resposta (`*.view.ts`: DTOs e mapeadores de saída). O controller nunca devolve o objeto do ORM direto: a view escolhe os campos, aplica a máscara de CPF e exclui campos cifrados, índices cegos e dados internos.
+  - **Controller** (`*.controller.ts`): só HTTP. Declara rota e permissão, valida a entrada com o schema Zod, chama **um** método do service e devolve a view. Não acessa o banco nem decide regra.
+  - **Service** (`*.service.ts`): regras de negócio, transações e chamada da auditoria. Orquestra repositórios; **não importa o cliente do ORM**.
+  - **Repository** (`*.repository.ts`): a **única** camada que fala com o banco (consultas, gravações, travas `SELECT … FOR UPDATE`, diferenças entre MySQL e PostgreSQL). Recebe a transação por parâmetro e não contém regra de negócio.
+  - Dependência em uma direção só: controller → service → repository → banco. Um módulo usa outro módulo pelo **service** dele, nunca pelo repository.
+  - A regra é imposta por lint (importar o ORM fora de `*.repository.ts` e de `comum/prisma/` reprova o CI) e conferida no `analyze` e no Constitution Check.
 - Regras de negócio vivem **só no backend**. O frontend valida para dar retorno rápido, mas quem decide é a API.
 - Banco portável: o sistema começa em MySQL e deve poder migrar para PostgreSQL. Recursos exclusivos de um banco só entram com equivalente documentado para o outro, e os testes de integração rodam nos dois.
 - Nenhuma abstração especulativa ("um dia vamos precisar"). Toda complexidade extra é justificada na seção *Rastreamento de complexidade* do `plan.md`.
@@ -90,6 +98,7 @@
 | Backend | NestJS (API REST documentada em OpenAPI), versão estável vigente, fixada no `plan.md` da feature 001 |
 | Banco de dados | MySQL no início, com migração prevista para PostgreSQL (portabilidade obrigatória) |
 | Empacotamento | Contêineres Docker |
+| Arquitetura da API | MVC + Repository + Service (princípio VII): controller, service, repository, view e model por módulo; só o repository acessa o banco |
 | Acesso a dados | ORM com suporte a MySQL e PostgreSQL e migrações versionadas (escolha registrada no `research.md` da feature 001) |
 | Validação | Schemas declarativos (Zod) num pacote compartilhado entre frontend e backend. Toda entrada é validada na API |
 | Autenticação interna | Usuário e senha próprios do sistema, sem LDAP nem domínio corporativo; senha guardada com hash forte por biblioteca madura |
@@ -144,6 +153,7 @@ Mudar qualquer linha desta tabela exige emenda a esta constituição.
 ## Histórico de emendas
 | Versão | Data | Mudança |
 |---|---|---|
+| 3.2.0 | 2026-11-28 | Decisão do responsável pelo produto: toda a API é estruturada em **MVC + Repository + Service** (princípio VII e nova linha da tabela de restrições): só o repository acessa o banco, o service concentra as regras e a view define o que sai. Imposta por lint e conferida no `analyze`. |
 | 3.1.0 | 2026-11-28 | Decisão do responsável pelo produto: o artefato *Design System PMM* passa a ser a fonte única da interface e **todas as suas regras** são obrigatórias (novo princípio IX; princípio VIII e tabela de restrições remetem a ele). |
 | 3.0.0 | 2026-11-27 | Decisão do responsável pelo produto: frontend (Next.js) e backend (NestJS) separados; login por usuário e senha, sem LDAP; MySQL no início com migração prevista para PostgreSQL. Princípio VII redefinido (duas aplicações, regras só no backend, banco portável). Decisões técnicas do responsável pelo produto passam a prevalecer sobre README e protótipo. |
 | 3.0.1 | 2026-11-27 | Decisão do responsável pelo produto: removida a verificação em duas etapas (2FA) da equipe interna; login por usuário e senha apenas. |
