@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { PERFIS_PADRAO, PERMISSOES_PERFIL_PADRAO } from '@coworking/contratos';
 import { Injectable, Logger } from '@nestjs/common';
 import type { TipoRetencao } from '../gerado/prisma/client.js';
@@ -45,9 +46,8 @@ const SERVIDORES_FICTICIOS = [
 ] as const;
 
 /**
- * Carga inicial idempotente: perfis padrão, regras de retenção e quatro servidores fictícios de
- * homologação. Regimento, horário, espaços e Termo de exemplo entram junto com as tabelas deles
- * (US1/US2). Nunca roda com servidores fictícios em produção.
+ * Carga inicial idempotente: perfis padrão, regras de retenção, quatro servidores fictícios de
+ * homologação, horário padrão, 20 espaços e documentos normativos de exemplo. Nunca roda com servidores fictícios em produção.
  */
 @Injectable()
 export class SeedService {
@@ -66,6 +66,9 @@ export class SeedService {
     await this.perfis();
     await this.retencao();
     await this.servidores();
+    await this.funcionamento();
+    await this.espacos();
+    await this.documentos();
     if (process.env.SEED_CONTA_PROVISORIA === '1') await this.contaProvisoria();
     this.log.log('carga inicial concluída');
   }
@@ -93,6 +96,89 @@ export class SeedService {
         where: { tipo: regra.tipo },
         create: regra,
         update: {}, // prazo já ajustado pelo administrador é mantido
+      });
+    }
+  }
+
+  /** Horário padrão do README (controle de acesso v2.0); o administrador pode alterá-lo. */
+  private async funcionamento(): Promise<void> {
+    if ((await this.prisma.configuracaoFuncionamento.count()) > 0) return;
+    const util = [1, 2, 3, 4, 5].flatMap((diaSemana) => [
+      { diaSemana, nome: 'Manhã', inicio: '08:00', fim: '12:00', exigeReserva: false },
+      { diaSemana, nome: 'Tarde', inicio: '13:30', fim: '17:30', exigeReserva: false },
+      { diaSemana, nome: 'Noite', inicio: '18:00', fim: '22:00', exigeReserva: true },
+    ]);
+    const sabado = [
+      { diaSemana: 6, nome: 'Manhã', inicio: '08:00', fim: '12:00', exigeReserva: false },
+      { diaSemana: 6, nome: 'Tarde', inicio: '13:30', fim: '17:00', exigeReserva: false },
+    ];
+    await this.prisma.configuracaoFuncionamento.create({
+      data: {
+        id: novoId(),
+        vigenteDesde: new Date('2026-01-01T00:00:00.000Z'),
+        observacao: 'Horário padrão do README; domingos e feriados fechado',
+        turnos: { create: [...util, ...sabado].map((t) => ({ id: novoId(), ...t })) },
+      },
+    });
+  }
+
+  /** 20 espaços do protótipo: 12 individuais, 6 para 4 pessoas e 2 para 6 pessoas (60 vagas). */
+  private async espacos(): Promise<void> {
+    if ((await this.prisma.espacoTrabalho.count()) > 0) return;
+    const grupos = [
+      { prefixo: 'Individual', quantidade: 12, capacidade: 1 },
+      { prefixo: 'Mesa de 4', quantidade: 6, capacidade: 4 },
+      { prefixo: 'Mesa de 6', quantidade: 2, capacidade: 6 },
+    ];
+    for (const g of grupos) {
+      for (let i = 1; i <= g.quantidade; i++) {
+        await this.prisma.espacoTrabalho.create({
+          data: {
+            id: novoId(),
+            nome: `${g.prefixo} ${String(i).padStart(2, '0')}`,
+            capacidade: g.capacidade,
+          },
+        });
+      }
+    }
+  }
+
+  /**
+   * Regimento vigente e um Termo de exemplo. O `texto_hash` aqui identifica a versão de referência
+   * das specs; ao cadastrar o texto oficial pela tela, o hash passa a ser o do texto enviado.
+   */
+  private async documentos(): Promise<void> {
+    const docs = [
+      {
+        tipo: 'REGIMENTO' as const,
+        identificacao:
+          'Decreto nº 1846/2026 — Regimento Interno do Espaço Coworking Impulso Maringá',
+        versao: '2026',
+        vigenteDesde: '2026-01-01',
+      },
+      {
+        tipo: 'TERMO_AUTORIZACAO' as const,
+        identificacao: 'Termo de Autorização de Uso (exemplo de homologação)',
+        versao: 'exemplo-1',
+        vigenteDesde: '2026-01-01',
+      },
+    ];
+    for (const d of docs) {
+      const existe = await this.prisma.documentoNormativo.findFirst({
+        where: { tipo: d.tipo, versao: d.versao },
+      });
+      if (existe) continue;
+      await this.prisma.documentoNormativo.create({
+        data: {
+          id: novoId(),
+          tipo: d.tipo,
+          identificacao: d.identificacao,
+          versao: d.versao,
+          vigenteDesde: new Date(`${d.vigenteDesde}T00:00:00.000Z`),
+          textoHash: createHash('sha256')
+            .update(`${d.tipo}|${d.identificacao}|${d.versao}`)
+            .digest('hex'),
+        },
       });
     }
   }

@@ -7,6 +7,8 @@ import { LogsModule } from './comum/logs/logs.module.js';
 import { NotificacoesModule } from './comum/notificacoes/notificacoes.module.js';
 import { SessaoGuard } from './comum/permissoes/sessao.guard.js';
 import { PrismaModule } from './comum/prisma/prisma.module.js';
+import { CoworkingModule } from './modulos/coworking/coworking.module.js';
+import { EditaisModule } from './modulos/editais/editais.module.js';
 import { AuthModule } from './modulos/auth/auth.module.js';
 import { SaudeController } from './saude/saude.controller.js';
 
@@ -17,7 +19,7 @@ import { SaudeController } from './saude/saude.controller.js';
     AuditoriaModule,
     NotificacoesModule,
     ArquivosModule,
-    AuthModule,
+    AuthModule, CoworkingModule, EditaisModule
   ],
   controllers: [SaudeController],
   providers: [

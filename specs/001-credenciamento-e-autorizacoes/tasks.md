@@ -75,21 +75,21 @@
 **Teste independente**: cadastrar edital de 40 vagas com duas modalidades e vê-las ao emitir autorização.
 
 ### Testes (escrever primeiro; devem falhar)
-- [ ] T030 [P] [US1] Unitário: turnos sem sobreposição, `fim > inicio`, carga horária cabe nos turnos dentro do funcionamento (`US1-c4`) em `apps/api/test/unit/funcionamento.spec.ts` [FR-002, FR-005]
-- [ ] T031 [P] [US1] Integração: horário padrão do README, exceção de 24/12 só nesse dia, mudança de horário com data de início (`US1-c1`, `US1-c2`) em `apps/api/test/integracao/funcionamento.spec.ts` [FR-002]
-- [ ] T032 [P] [US1] Integração: edital, modalidade "Residente 3x", soma de vagas das modalidades ≤ vagas do edital, recusa de modalidade incompatível (`US1-c3`, `US1-c4`) em `apps/api/test/integracao/editais.spec.ts` [FR-004 a FR-006]
-- [ ] T033 [P] [US1] Integração: ação de instituição com período, horários e vagas; recusa se a organização não for instituição ou se o horário estiver fora do funcionamento (`US1-c5`; a instituição é criada por fixture de teste, pois o cadastro é da US2) em `apps/api/test/integracao/acoes.spec.ts` [FR-004A]
-- [ ] T034 [P] [US1] Integração: versões do Regimento e do Termo, uma vigente por vez, `texto_hash` em `apps/api/test/integracao/documentos-normativos.spec.ts` [FR-007]
+- [x] T030 [P] [US1] Unitário: turnos sem sobreposição, `fim > inicio`, carga horária cabe nos turnos dentro do funcionamento (`US1-c4`) em `apps/api/test/unit/funcionamento.spec.ts` [FR-002, FR-005]
+- [x] T031 [P] [US1] Integração: horário padrão do README, exceção de 24/12 só nesse dia, mudança de horário com data de início (`US1-c1`, `US1-c2`) em `apps/api/test/integracao/funcionamento.spec.ts` [FR-002]
+- [x] T032 [P] [US1] Integração: edital, modalidade "Residente 3x", soma de vagas das modalidades ≤ vagas do edital, recusa de modalidade incompatível (`US1-c3`, `US1-c4`) em `apps/api/test/integracao/editais.spec.ts` [FR-004 a FR-006]
+- [x] T033 [P] [US1] Integração: ação de instituição com período, horários e vagas; recusa se a organização não for instituição ou se o horário estiver fora do funcionamento (`US1-c5`; a instituição é criada por fixture de teste, pois o cadastro é da US2) em `apps/api/test/integracao/acoes.spec.ts` [FR-004A]
+- [x] T034 [P] [US1] Integração: versões do Regimento e do Termo, uma vigente por vez, `texto_hash` em `apps/api/test/integracao/documentos-normativos.spec.ts` [FR-007]
 - [ ] T035 [P] [US1] E2E Playwright do fluxo de Ana (quickstart US1) + axe-core em `apps/web/e2e/us1-configuracao.spec.ts`
 
 ### Implementação
-- [ ] T036 [US1] Migração e schema: `configuracao_funcionamento`, `turno`, `excecao_data`, `espaco_trabalho`, `programa`, `edital`, `modalidade`, `modalidade_turno`, `acao`, `acao_horario`, `documento_normativo` e também `organizacao` (necessária à FK de `acao`; a US2 só acrescenta `vinculo_organizacao` e os serviços) (CHECKs em SQL padrão, registrados em `db/portabilidade.md`).
-- [ ] T037 [P] [US1] `packages/contratos`: schemas Zod de funcionamento, exceção, espaço, feriado, programa, edital, modalidade, ação e documento.
-- [ ] T038 [US1] `apps/api/src/modulos/coworking/`: funcionamento vigente por data, exceções, espaços, feriados (endpoints da seção A) [FR-002, FR-003].
-- [ ] T039 [US1] `apps/api/src/modulos/editais/`: programas, editais, modalidades, ações e documentos normativos (seção B), com validação de compatibilidade da carga horária [FR-004 a FR-007].
+- [x] T036 [US1] Migração e schema: `configuracao_funcionamento`, `turno`, `excecao_data`, `espaco_trabalho`, `programa`, `edital`, `modalidade`, `modalidade_turno`, `acao`, `acao_horario`, `documento_normativo` e também `organizacao` (necessária à FK de `acao`; a US2 só acrescenta `vinculo_organizacao` e os serviços) (CHECKs em SQL padrão, registrados em `db/portabilidade.md`).
+- [x] T037 [P] [US1] `packages/contratos`: schemas Zod de funcionamento, exceção, espaço, feriado, programa, edital, modalidade, ação e documento.
+- [x] T038 [US1] `apps/api/src/modulos/coworking/`: funcionamento vigente por data, exceções, espaços, feriados (endpoints da seção A) [FR-002, FR-003].
+- [x] T039 [US1] `apps/api/src/modulos/editais/`: programas, editais, modalidades, ações e documentos normativos (seção B), com validação de compatibilidade da carga horária [FR-004 a FR-007].
 - [ ] T040 [P] [US1] `apps/web`: telas `/coworking/*` (funcionamento, exceções, espaços, feriados).
 - [ ] T041 [P] [US1] `apps/web`: telas `/editais/*` (programas, editais, modalidades, ações, documentos normativos).
-- [ ] T042 [US1] Seed de homologação: horário padrão (README), 20 espaços de exemplo, **Regimento vigente (Decreto nº 1846/2026) e um Termo de exemplo** (`documento_normativo`, com `texto_hash`), como o quickstart pressupõe; conferir testes T030–T035. *(Inclui o que antes constava na T027.)*
+- [x] T042 [US1] Seed de homologação: horário padrão (README), 20 espaços de exemplo, **Regimento vigente (Decreto nº 1846/2026) e um Termo de exemplo** (`documento_normativo`, com `texto_hash`), como o quickstart pressupõe; conferir testes T030–T035. *(Inclui o que antes constava na T027.)*
 
 **Checkpoint**: US1 funciona e é testável sozinha.
 
