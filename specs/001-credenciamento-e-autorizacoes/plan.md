@@ -22,7 +22,7 @@ Abordagem (decisão do responsável pelo produto): **frontend Next.js** e **API 
 - **Escala / escopo**: ~100 acessos por dia, até 5.000 pessoas, dezenas de servidores.
 
 ## Constitution Check
-*Avaliado antes da Fase 0 e reavaliado após a Fase 1 (constituição v3.0.1): passou nas duas.*
+*Avaliado antes da Fase 0 e reavaliado após a Fase 1 (constituição v3.0.1); reavaliado em 2026-11-28 com a v3.2.0 (princípios VII, MVC+RS, e IX, Design System): ver linhas VII e IX e as tarefas T130 e T131.*
 
 | Princípio | Atende? | Observação |
 |---|---|---|
@@ -32,8 +32,9 @@ Abordagem (decisão do responsável pelo produto): **frontend Next.js** e **API 
 | IV. Integridade de dados e do tempo | ✅ | Unicidade por chave primária em `ocupacao_vigente`, vagas com `SELECT … FOR UPDATE`, auditoria na transação, feriados. |
 | V. Privacidade e LGPD | ✅ | Criptografia de campo e índice cego feitos na API (independem do banco); retenção automática; exportação vinculada a requisição. Base legal a confirmar com o DPO. |
 | VI. Impessoalidade e devido processo | ✅ | Decisões só por ação humana com processo SEI, autoridade, data e fundamentação. |
-| VII. Simplicidade (duas aplicações, regras no backend, banco portável) | ✅ com justificativas | Ver *Rastreamento de complexidade*. |
-| VIII. Acessível, pt-BR, Design System PMM | ✅ | Componentes do DS PMM; axe-core no CI. |
+| VII. Simplicidade (duas aplicações, regras no backend, banco portável, **API em MVC+RS**) | ✅ com justificativas | Ver *Rastreamento de complexidade*. Módulos novos nascem em MVC+RS; os da US1 e da fundação são adequados na T131; lint impede o ORM fora do repository. |
+| VIII. Acessível, pt-BR | ✅ | axe-core no CI. |
+| IX. Design System PMM é a fonte única | ⚠ pendente | Pacote oficial v1.5.0 ainda não instalado em `apps/web` (T130); nenhuma tela nova até lá. |
 
 ## Estrutura do projeto
 
@@ -64,7 +65,8 @@ apps/
 │   │   │   ├── autorizacoes/ (situacao.ts — função pura)
 │   │   │   ├── decisoes/    equipe/    importacao/
 │   │   │   ├── auditoria/   lgpd/      auth/ (Better Auth montado)
-│   │   │   (cada módulo: *.controller.ts, *.service.ts, *.repository.ts, *.module.ts)
+│   │   │   (cada módulo, em MVC+RS: *.controller.ts, *.view.ts, *.service.ts,
+│   │   │    *.repository.ts, *.module.ts; só o repository importa o Prisma)
 │   │   ├── comum/  (guards de permissão, filtro de erros, interceptador de auditoria,
 │   │   │            cripto, arquivos, notificacoes, calendario, prisma)
 │   │   └── worker.ts                 # entrada do contêiner worker (@nestjs/schedule)

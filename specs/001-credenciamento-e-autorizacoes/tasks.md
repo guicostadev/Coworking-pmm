@@ -1,7 +1,7 @@
 # Tarefas: Credenciamento e autorizações de uso
 
 **Entrada**: `specs/001-credenciamento-e-autorizacoes/` (plan.md, spec.md, research.md, data-model.md, contracts/api-rest.md, quickstart.md, analyze.md)
-**Constituição**: v3.0.1 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-28 (após `analyze.md`: T119–T129 acrescentadas; US7 adiada; T119 e T120 concluídas)
+**Constituição**: v3.2.0 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-28 (após `analyze.md`: T119–T129 acrescentadas; US7 adiada; T119 e T120 concluídas)
 
 **Formato**: `- [ ] T### [P] [US#] Descrição com caminho do arquivo`
 - `[P]`: pode rodar em paralelo (arquivos diferentes, sem dependência pendente).
@@ -66,6 +66,7 @@
 - [x] T119 Permissões (analyze A3): em `packages/contratos` e no seed (`src/seed/`), acrescentar `ver_ficha_completa` e dar `cadastrar_pessoas` e `ver_ficha_completa` ao Administrador, `ver_ficha_completa` ao Autorizador e ao Atendimento; Recepção não recebe `ver_ficha_completa`. Entregue na PR #2 (testes em `packages/contratos/test/permissoes.spec.ts`; o seed usa `PERMISSOES_PERFIL_PADRAO`). O teste de 403 da Recepção na ficha completa entra com a T053 [FR-013, FR-034; SC-008]
 - [x] T120 Autenticação (analyze M3, B5): **conferido, sem mudança de código.** Não existe tabela de segundo fator; o bloqueio por tentativas já está só em `servidor` (`tentativas_falhas`, `bloqueado_ate`), gerido pelo controlador de login, com testes (T013). O `data-model.md` §5 foi corrigido para refletir isso [FR-033]
 - [ ] T130 Design System (constituição IX, v3.1.0): reaplicar o **Design System PMM v1.5.0** em `apps/web` com o pacote oficial (`bundle.css`, `bundle.js`, tokens gerados de `tokens.json`, fontes Inter e logotipos, instalados pela skill `maringa-design-system`) em `apps/web/src/ui/ds-pmm/`; migrar login, troca de senha e moldura do painel para `mn-*` (app shell com `mn-sidebar`, ícones `mn-icon`, tema claro e escuro); remover os tokens provisórios; `suppressHydrationWarning` no `<html>` e script via `next/script`. **Bloqueia T040, T041 e T035** (e toda tela nova). Pendente: o repositório `design-system-pmm` está em rede privada; o pacote deve ser commitado por quem tem acesso ou instalado em ambiente com acesso.
+- [x] T131 Arquitetura (constituição VII, v3.2.0): adequar a API existente a **MVC + Repository + Service**: criar `*.repository.ts` e `*.view.ts` em `coworking`, `editais` e `auth` (`servidores-conta`, `seed` e `comum/arquivos`/`comum/auditoria` mantêm o acesso ao banco só em repository ou em `comum/prisma/`), tirar o Prisma dos services e dos controllers, controllers devolvendo só views; regra de lint `no-restricted-imports` para o cliente do ORM fora de `*.repository.ts`, `comum/prisma/` e `seed/` (e teste que a prova); documentar o padrão com um módulo de referência. Os testes existentes continuam passando sem alteração de comportamento (123 no PostgreSQL local, com o teste da regra em `apps/api/test/unit/arquitetura-mvc-rs.spec.ts`). Entregue na PR #9: `coworking`, `editais`, `auth` (`servidores.repository`, `servidores.service`, `login.service`), `comum/arquivos` e `comum/auditoria` com repository; `coworking.view` e `editais.view`. **Pré-requisito da US2 (T049 em diante).**
 
 **Checkpoint 2A**: permissões e documentação de autenticação coerentes com o código.
 
@@ -111,7 +112,7 @@
 ### Implementação
 - [ ] T049 [US2] Migração e schema: `pessoa`, `termo_responsavel`, `vinculo_organizacao` (a tabela `organizacao` já foi criada na T036).
 - [ ] T050 [P] [US2] `packages/contratos`: schemas de pessoa, organização, vínculo, termo e busca.
-- [ ] T051 [US2] `apps/api/src/modulos/pessoas/`: cadastro com campos cifrados, `cpf_hmac`, `cpf_meio`, `e_menor_ate`, foto, termo do responsável, vínculos [FR-008 a FR-011].
+- [ ] T051 [US2] `apps/api/src/modulos/pessoas/` (MVC+RS: controller, view, service e repository): cadastro com campos cifrados, `cpf_hmac`, `cpf_meio`, `e_menor_ate`, foto, termo do responsável, vínculos [FR-008 a FR-011].
 - [ ] T052 [US2] `apps/api/src/modulos/pessoas/busca.repository.ts`: repositório de busca com uma implementação por banco (collation no MySQL, `unaccent` no PostgreSQL), `POST /pessoas/busca` para CPF; resposta com `situacaoAcesso` mínima (cálculo completo na US3) [FR-012, FR-014].
 - [ ] T053 [US2] Ficha completa auditada (permissão `ver_ficha_completa`, ação de auditoria `pessoa.ver_ficha_completa`) para pessoas e organizações, e alerta de histórico; teste: Recepção recebe 403 ao pedir a ficha completa [FR-013, FR-015, FR-039; SC-008].
 - [ ] T054 [P] [US2] `apps/web`: telas `/pessoas/*` e `/organizacoes/*` (listas com CPF mascarado, ficha, cadastro, termo do responsável).

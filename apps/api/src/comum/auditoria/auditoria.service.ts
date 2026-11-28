@@ -1,11 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma, PrismaClient } from '../../gerado/prisma/client.js';
 import { novoId } from '../ids.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { AuditoriaRepository, type RegistroGravar, type Tx } from './auditoria.repository.js';
 import { sanitizar } from './sanitizar.js';
 
-/** Cliente de transação do Prisma: a auditoria entra na MESMA transação da alteração. */
-export type Tx = Prisma.TransactionClient;
+export type { Tx };
 
 export interface EventoAuditoria {
   /** Quem agiu; `null` com `ator: 'SISTEMA'` para rotinas (worker). */
@@ -22,28 +20,26 @@ export interface EventoAuditoria {
 
 @Injectable()
 export class AuditoriaService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly repositorio: AuditoriaRepository) {}
 
   /** Grava o evento usando a transação recebida; se ela desfizer, o registro some junto. */
-  async registrar(tx: Tx | PrismaClient, evento: EventoAuditoria): Promise<void> {
-    await tx.registroAuditoria.create({
-      data: {
-        id: novoId(),
-        servidorId: evento.servidorId,
-        ator: evento.ator ?? (evento.servidorId ? 'SERVIDOR' : 'SISTEMA'),
-        acao: evento.acao,
-        entidade: evento.entidade,
-        entidadeId: evento.entidadeId ?? null,
-        antes:
-          evento.antes === undefined
-            ? undefined
-            : (sanitizar(evento.antes) as Prisma.InputJsonValue),
-        depois:
-          evento.depois === undefined
-            ? undefined
-            : (sanitizar(evento.depois) as Prisma.InputJsonValue),
-        requisicaoId: evento.requisicaoId ?? null,
-      },
+  async registrar(tx: Tx, evento: EventoAuditoria): Promise<void> {
+    await this.repositorio.inserir(tx, {
+      id: novoId(),
+      servidorId: evento.servidorId,
+      ator: evento.ator ?? (evento.servidorId ? 'SERVIDOR' : 'SISTEMA'),
+      acao: evento.acao,
+      entidade: evento.entidade,
+      entidadeId: evento.entidadeId ?? null,
+      antes:
+        evento.antes === undefined
+          ? undefined
+          : (sanitizar(evento.antes) as RegistroGravar['antes']),
+      depois:
+        evento.depois === undefined
+          ? undefined
+          : (sanitizar(evento.depois) as RegistroGravar['depois']),
+      requisicaoId: evento.requisicaoId ?? null,
     });
   }
 
@@ -54,6 +50,6 @@ export class AuditoriaService {
   async emTransacao<T>(
     trabalho: (tx: Tx, auditar: (e: EventoAuditoria) => Promise<void>) => Promise<T>,
   ): Promise<T> {
-    return this.prisma.$transaction(async (tx) => trabalho(tx, (e) => this.registrar(tx, e)));
+    return this.repositorio.transacao(async (tx) => trabalho(tx, (e) => this.registrar(tx, e)));
   }
 }
