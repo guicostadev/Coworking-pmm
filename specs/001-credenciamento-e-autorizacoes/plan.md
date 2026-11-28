@@ -11,7 +11,7 @@ Abordagem (decisão do responsável pelo produto): **frontend Next.js** e **API 
 - **Linguagem / versão**: TypeScript 5.x/6.x `strict` nos dois apps; Node.js na linha LTS ativa (fixada nos `Dockerfile`).
 - **Dependências principais**:
   - `apps/api`: NestJS 12 (Express), Prisma ORM 7, Better Auth (plugin `username`, adaptador Prisma), `@nestjs/swagger`, `@nestjs/schedule`, `nestjs-pino`, `helmet`, `nodemailer`, `papaparse`.
-  - `apps/web`: Next.js 16 (App Router), React 19, React Hook Form, Design System PMM v1.4 (CSS).
+  - `apps/web`: Next.js 16 (App Router), React 19, React Hook Form, Design System PMM v1.5.0 (CSS e JS oficiais).
   - `packages/contratos`: Zod (schemas de entrada e saída), enum de permissões, códigos de erro.
   - Detalhes e alternativas: `research.md`.
 - **Armazenamento**: MySQL 8.4 LTS agora; PostgreSQL depois (research R5, R6). Volume de arquivos criptografado para fotos e termos.
