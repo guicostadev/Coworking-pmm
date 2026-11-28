@@ -35,6 +35,8 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
   process.env.APP_AMBIENTE = 'desenvolvimento';
   process.env.APP_URL = 'http://localhost';
   process.env.LOG_NIVEL = 'silent';
+  process.env.SMTP_URL = 'memoria:';
+  process.env.LIMITE_LOGIN_POR_MINUTO ??= '1000';
   const app = await criarApp(modulosExtras);
   await app.init();
   const prisma = app.get(PrismaService);
@@ -86,7 +88,7 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
       return { id, usuario, senha };
     },
     async entrar(usuario, senha = SENHA_PADRAO) {
-      const agente = request.agent(app.getHttpServer());
+      const agente = request.agent(app.getHttpServer()).set('X-Coworking-CSRF', '1');
       const res = await agente.post('/api/v1/auth/sign-in/username').send({ usuario, senha });
       if (res.status !== 200) throw new Error(`Login de teste falhou: ${res.status}`);
       return agente;

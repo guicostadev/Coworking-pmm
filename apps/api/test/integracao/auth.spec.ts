@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CanalEmail } from '../../src/comum/notificacoes/canal-email.js';
 import { iniciarAmbiente, SENHA_PADRAO, type Ambiente } from '../suporte/ambiente.js';
 
 describe('login da equipe: usuário e senha, sem LDAP (FR-033, FR-035)', () => {
@@ -204,5 +205,35 @@ describe('login da equipe: usuário e senha, sem LDAP (FR-033, FR-035)', () => {
       expect(conta.password).toBeTruthy();
       expect(conta.password).not.toContain(SENHA_PADRAO);
     });
+  });
+});
+
+describe('redefinição de senha por e-mail', () => {
+  let amb: Ambiente;
+  beforeAll(async () => {
+    amb = await iniciarAmbiente();
+  });
+  afterAll(async () => amb.fechar());
+  beforeEach(async () => {
+    await amb.limpar();
+    await amb.semearPerfis();
+  });
+
+  it('envia o link pelo canal de e-mail e não revela se o e-mail existe', async () => {
+    await amb.criarServidor({ usuario: 'ana' });
+    const canal = amb.app.get(CanalEmail);
+    canal.enviadas.length = 0;
+    const pedir = (email: string) =>
+      amb
+        .http()
+        .post('/api/v1/auth/request-password-reset')
+        .send({ email, redirectTo: 'http://localhost/redefinir' });
+    const existe = await pedir('ana@teste.local');
+    const nao = await pedir('ninguem@teste.local');
+    expect(existe.status).toBe(nao.status);
+    expect(existe.body).toEqual(nao.body);
+    await vi.waitFor(() => expect(canal.enviadas).toHaveLength(1));
+    expect(canal.enviadas[0]!.para).toBe('ana@teste.local');
+    expect(canal.enviadas[0]!.texto).toMatch(/https?:\/\//);
   });
 });

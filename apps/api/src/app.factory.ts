@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
 import { ambienteAtual } from './comum/config/ambiente.js';
+import { limiteDeLogin, protecaoCsrf } from './comum/seguranca/protecoes.js';
 import { AuthService } from './modulos/auth/auth.service.js';
 
 export const PREFIXO_API = 'api/v1';
@@ -30,6 +31,9 @@ export async function criarApp(modulosExtras: Type[] = []): Promise<NestExpressA
   app.use(helmet());
   app.setGlobalPrefix(PREFIXO_API);
   app.disable('x-powered-by');
+  app.set('trust proxy', 1); // um proxy reverso (nginx) na frente: `req.ip` é o do cliente
+  app.use(`/${PREFIXO_API}`, protecaoCsrf());
+  app.use(`/${PREFIXO_API}/auth/sign-in/username`, limiteDeLogin());
 
   const manipuladorAuth = toNodeHandler(app.get(AuthService).auth);
   app.use(`/${PREFIXO_API}/auth`, (req: Request, res: Response, next: NextFunction) => {
