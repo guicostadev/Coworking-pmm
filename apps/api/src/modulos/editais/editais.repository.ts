@@ -183,8 +183,8 @@ export class EditaisRepository {
     });
   }
 
-  acaoPorId(id: string, tx: Tx) {
-    return tx.acao.findUnique({ where: { id }, include: { horarios: true } });
+  acaoPorId(id: string, tx?: Tx) {
+    return (tx ?? this.prisma).acao.findUnique({ where: { id }, include: { horarios: true } });
   }
 
   organizacaoPorId(id: string, tx: Tx) {

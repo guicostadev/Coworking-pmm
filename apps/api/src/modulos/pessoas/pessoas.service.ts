@@ -33,6 +33,13 @@ function dataMaioridade(nascimento: string): string {
   return deData(new Date(Date.UTC(a + 18, m - 1, d)));
 }
 
+/** Idade completa em anos numa data (AAAA-MM-DD). */
+function idadeEm(nascimento: string, hoje: string): number {
+  const [a, m, d] = nascimento.split('-').map(Number) as [number, number, number];
+  const [ha, hm, hd] = hoje.split('-').map(Number) as [number, number, number];
+  return ha - a - (hm < m || (hm === m && hd < d) ? 1 : 0);
+}
+
 function conferirNascimento(nascimento: string, hoje: string): void {
   const real =
     !Number.isNaN(paraData(nascimento).getTime()) && deData(paraData(nascimento)) === nascimento;
@@ -275,6 +282,35 @@ export class PessoasService {
     if (!p) throw naoEncontrada();
     if (!p.fotoId) throw new ErroNegocio(404, 'NAO_ENCONTRADO', 'A pessoa não tem foto.');
     return this.arquivos.obter(p.fotoId);
+  }
+
+  /** Para o módulo de autorizações: o que as regras de indicação precisam saber da pessoa. */
+  async paraIndicacao(id: string, hoje: string) {
+    const p = await this.repositorio.porId(id);
+    if (!p) throw naoEncontrada();
+    const nascimento = this.cripto.decifrar(p.nascimentoCifrado);
+    return {
+      id: p.id,
+      situacaoCadastro: p.situacaoCadastro,
+      idade: idadeEm(nascimento, hoje),
+      menor: deData(p.eMenorAte) > hoje,
+    };
+  }
+
+  /** Resumo (CPF mascarado) para a consulta de situação. */
+  async resumoParaSituacao(id: string) {
+    const p = await this.repositorio.porId(id);
+    if (!p) throw naoEncontrada();
+    return { ...PessoasView.resumo(p, hojeIso()), situacaoCadastroValor: p.situacaoCadastro };
+  }
+
+  /** Acha a pessoa pelo CPF (índice cego); o CPF nunca vai à URL. */
+  async idPorCpf(cpf: string): Promise<string> {
+    if (!validarCpf(cpf))
+      throw new ErroNegocio(422, 'CPF_INVALIDO', 'O CPF informado não é válido.');
+    const p = await this.repositorio.porCpfHmac(this.cripto.indiceDoCpf(cpf));
+    if (!p) throw naoEncontrada();
+    return p.id;
   }
 
   /** Para outros módulos (vínculos): a pessoa precisa existir. */

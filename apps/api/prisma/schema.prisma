@@ -366,8 +366,9 @@ model Edital {
   criadoPor           String?  @map("criado_por") @db.VarChar(36)
   atualizadoPor       String?  @map("atualizado_por") @db.VarChar(36)
 
-  programa    Programa     @relation(fields: [programaId], references: [id])
-  modalidades Modalidade[]
+  programa     Programa      @relation(fields: [programaId], references: [id])
+  modalidades  Modalidade[]
+  autorizacoes Autorizacao[]
 
   @@unique([programaId, numero, ano])
   @@map("edital")
@@ -386,8 +387,9 @@ model Modalidade {
   criadoPor               String?  @map("criado_por") @db.VarChar(36)
   atualizadoPor           String?  @map("atualizado_por") @db.VarChar(36)
 
-  edital Edital            @relation(fields: [editalId], references: [id])
-  turnos ModalidadeTurno[]
+  edital       Edital            @relation(fields: [editalId], references: [id])
+  turnos       ModalidadeTurno[]
+  autorizacoes Autorizacao[]
 
   @@unique([editalId, nome])
   @@map("modalidade")
@@ -422,8 +424,9 @@ model Organizacao {
   criadoPor        String?         @map("criado_por") @db.VarChar(36)
   atualizadoPor    String?         @map("atualizado_por") @db.VarChar(36)
 
-  acoes    Acao[]
-  vinculos VinculoOrganizacao[]
+  acoes        Acao[]
+  vinculos     VinculoOrganizacao[]
+  autorizacoes Autorizacao[]
 
   @@map("organizacao")
 }
@@ -442,9 +445,10 @@ model Acao {
   criadoPor     String?  @map("criado_por") @db.VarChar(36)
   atualizadoPor String?  @map("atualizado_por") @db.VarChar(36)
 
-  organizacao Organizacao   @relation(fields: [organizacaoId], references: [id])
-  programa    Programa?     @relation(fields: [programaId], references: [id])
-  horarios    AcaoHorario[]
+  organizacao  Organizacao   @relation(fields: [organizacaoId], references: [id])
+  programa     Programa?     @relation(fields: [programaId], references: [id])
+  horarios     AcaoHorario[]
+  autorizacoes Autorizacao[]
 
   @@index([organizacaoId])
   @@index([programaId])
@@ -476,6 +480,9 @@ model DocumentoNormativo {
   atualizadoEm  DateTime               @updatedAt @map("atualizado_em")
   criadoPor     String?                @map("criado_por") @db.VarChar(36)
   atualizadoPor String?                @map("atualizado_por") @db.VarChar(36)
+
+  aceitesRegimento Aceite[] @relation("AceiteRegimento")
+  aceitesTermo     Aceite[] @relation("AceiteTermo")
 
   @@unique([tipo, versao])
   @@index([tipo, vigenteDesde])
@@ -535,9 +542,12 @@ model Pessoa {
   criadoPor         String?          @map("criado_por") @db.VarChar(36)
   atualizadoPor     String?          @map("atualizado_por") @db.VarChar(36)
 
-  foto     Arquivo?             @relation(fields: [fotoId], references: [id], onDelete: SetNull)
-  termo    TermoResponsavel?
-  vinculos VinculoOrganizacao[]
+  foto                Arquivo?             @relation(fields: [fotoId], references: [id], onDelete: SetNull)
+  termo               TermoResponsavel?
+  vinculos            VinculoOrganizacao[]
+  autorizacoesTitular Autorizacao[]        @relation("TitularPessoa")
+  indicacoes          Indicacao[]
+  ocupacao            OcupacaoVigente?
 
   @@index([situacaoCadastro])
   @@index([perfil])
@@ -581,4 +591,139 @@ model VinculoOrganizacao {
   @@index([organizacaoId, pessoaId])
   @@index([pessoaId])
   @@map("vinculo_organizacao")
+}
+
+// ───────── US3: autorizações, indicações, ocupação vigente e aceites ─────────
+
+enum SituacaoIndicacao {
+  AGUARDANDO_APROVACAO
+  RECUSADA
+  APROVADA
+  RETIRADA
+}
+
+enum FormaAceite {
+  ELETRONICO_TERMINAL
+  ELETRONICO_PORTAL
+  SEI
+}
+
+enum SituacaoAceite {
+  VALIDO
+  AGUARDANDO_APROVACAO_GESTOR
+  RECUSADO
+}
+
+/// Autorização de uso do espaço. Titular: uma pessoa ou uma organização. Vínculo: modalidade de
+/// edital ou ação de instituição (exatamente um dos dois; regra validada na API).
+model Autorizacao {
+  id                   String    @id @db.VarChar(36)
+  titularPessoaId      String?   @map("titular_pessoa_id") @db.VarChar(36)
+  titularOrganizacaoId String?   @map("titular_organizacao_id") @db.VarChar(36)
+  editalId             String?   @map("edital_id") @db.VarChar(36)
+  modalidadeId         String?   @map("modalidade_id") @db.VarChar(36)
+  acaoId               String?   @map("acao_id") @db.VarChar(36)
+  inicio               DateTime  @db.Date
+  fim                  DateTime  @db.Date
+  encerradaEm          DateTime? @map("encerrada_em") @db.Date
+  motivoEncerramento   String?   @map("motivo_encerramento") @db.VarChar(255)
+  renovadaDeId         String?   @map("renovada_de_id") @db.VarChar(36)
+  criadoEm             DateTime  @default(now()) @map("criado_em")
+  atualizadoEm         DateTime  @updatedAt @map("atualizado_em")
+  criadoPor            String?   @map("criado_por") @db.VarChar(36)
+  atualizadoPor        String?   @map("atualizado_por") @db.VarChar(36)
+
+  titularPessoa      Pessoa?       @relation("TitularPessoa", fields: [titularPessoaId], references: [id], onDelete: Restrict)
+  titularOrganizacao Organizacao?  @relation(fields: [titularOrganizacaoId], references: [id], onDelete: Restrict)
+  edital             Edital?       @relation(fields: [editalId], references: [id], onDelete: Restrict)
+  modalidade         Modalidade?   @relation(fields: [modalidadeId], references: [id], onDelete: Restrict)
+  acao               Acao?         @relation(fields: [acaoId], references: [id], onDelete: Restrict)
+  renovadaDe         Autorizacao?  @relation("Renovacao", fields: [renovadaDeId], references: [id], onDelete: Restrict)
+  renovacoes         Autorizacao[] @relation("Renovacao")
+  indicacoes         Indicacao[]
+
+  @@index([titularPessoaId])
+  @@index([titularOrganizacaoId])
+  @@index([editalId])
+  @@index([modalidadeId])
+  @@index([acaoId])
+  @@index([renovadaDeId])
+  @@map("autorizacao")
+}
+
+/// Pessoa dentro de uma autorização. Guarda só os fatos de decisão; a situação de acesso é
+/// calculada (research R10). `ocupaVaga` é mantido pela API, sem coluna gerada (portabilidade).
+model Indicacao {
+  id            String            @id @db.VarChar(36)
+  autorizacaoId String            @map("autorizacao_id") @db.VarChar(36)
+  pessoaId      String            @map("pessoa_id") @db.VarChar(36)
+  indicadaEm    DateTime          @default(now()) @map("indicada_em")
+  indicadaPor   String?           @map("indicada_por") @db.VarChar(36)
+  situacaoBase  SituacaoIndicacao @default(AGUARDANDO_APROVACAO) @map("situacao_base")
+  decididaEm    DateTime?         @map("decidida_em")
+  decididaPor   String?           @map("decidida_por") @db.VarChar(36)
+  motivoRecusa  String?           @map("motivo_recusa") @db.VarChar(255)
+  retiradaEm    DateTime?         @map("retirada_em") @db.Date
+  ocupaVaga     Boolean           @default(false) @map("ocupa_vaga")
+  renovadaDeId  String?           @map("renovada_de_id") @db.VarChar(36)
+  criadoEm      DateTime          @default(now()) @map("criado_em")
+  atualizadoEm  DateTime          @updatedAt @map("atualizado_em")
+  criadoPor     String?           @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?           @map("atualizado_por") @db.VarChar(36)
+
+  autorizacao Autorizacao      @relation(fields: [autorizacaoId], references: [id], onDelete: Restrict)
+  pessoa      Pessoa           @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+  renovadaDe  Indicacao?       @relation("RenovacaoIndicacao", fields: [renovadaDeId], references: [id], onDelete: Restrict)
+  renovacoes  Indicacao[]      @relation("RenovacaoIndicacao")
+  ocupacao    OcupacaoVigente?
+  aceites     Aceite[]
+
+  @@unique([autorizacaoId, pessoaId])
+  @@index([pessoaId])
+  @@index([autorizacaoId, ocupaVaga])
+  @@map("indicacao")
+}
+
+/// Uma autorização vigente por pessoa (FR-019): a chave primária é `pessoa_id`, então o banco
+/// recusa a segunda linha, em MySQL e PostgreSQL (research R6).
+model OcupacaoVigente {
+  pessoaId    String   @id @map("pessoa_id") @db.VarChar(36)
+  indicacaoId String   @unique @map("indicacao_id") @db.VarChar(36)
+  desde       DateTime @db.Date
+
+  pessoa    Pessoa    @relation(fields: [pessoaId], references: [id], onDelete: Cascade)
+  indicacao Indicacao @relation(fields: [indicacaoId], references: [id], onDelete: Cascade)
+
+  @@map("ocupacao_vigente")
+}
+
+/// Aceite do Regimento e do Termo vigentes (FR-020): eletrônico no terminal ou via SEI.
+model Aceite {
+  id                     String         @id @db.VarChar(36)
+  indicacaoId            String         @map("indicacao_id") @db.VarChar(36)
+  regimentoId            String         @map("regimento_id") @db.VarChar(36)
+  termoId                String         @map("termo_id") @db.VarChar(36)
+  forma                  FormaAceite
+  processoSei            String?        @map("processo_sei") @db.VarChar(30)
+  codigoConfirmacaoHash  String?        @map("codigo_confirmacao_hash") @db.VarChar(64)
+  ipOrigem               String?        @map("ip_origem") @db.VarChar(45)
+  conduzidoPor           String?        @map("conduzido_por") @db.VarChar(36)
+  situacao               SituacaoAceite
+  decididoPor            String?        @map("decidido_por") @db.VarChar(36)
+  decididoEm             DateTime?      @map("decidido_em")
+  motivoRecusa           String?        @map("motivo_recusa") @db.VarChar(255)
+  responsavelLegalAceite Boolean        @default(false) @map("responsavel_legal_aceite")
+  criadoEm               DateTime       @default(now()) @map("criado_em")
+  atualizadoEm           DateTime       @updatedAt @map("atualizado_em")
+  criadoPor              String?        @map("criado_por") @db.VarChar(36)
+  atualizadoPor          String?        @map("atualizado_por") @db.VarChar(36)
+
+  indicacao Indicacao          @relation(fields: [indicacaoId], references: [id], onDelete: Restrict)
+  regimento DocumentoNormativo @relation("AceiteRegimento", fields: [regimentoId], references: [id], onDelete: Restrict)
+  termo     DocumentoNormativo @relation("AceiteTermo", fields: [termoId], references: [id], onDelete: Restrict)
+
+  @@index([indicacaoId, situacao])
+  @@index([regimentoId])
+  @@index([termoId])
+  @@map("aceite")
 }

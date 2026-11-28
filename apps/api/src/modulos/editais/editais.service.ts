@@ -265,6 +265,12 @@ export class EditaisService {
     return EditaisView.acoes(await this.repositorio.listarAcoes());
   }
 
+  async obterAcao(id: string) {
+    const a = await this.repositorio.acaoPorId(id);
+    if (!a) throw naoEncontrado('Ação');
+    return EditaisView.acao(a);
+  }
+
   private async conferirAcao(tx: Tx, a: AcaoEntrada) {
     if (a.periodoFim < a.periodoInicio) {
       throw new ErroNegocio(
