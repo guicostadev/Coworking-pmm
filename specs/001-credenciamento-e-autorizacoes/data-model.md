@@ -1,6 +1,6 @@
 # Modelo de dados (Fase 1): Credenciamento e autorizações de uso
 
-**Feature**: `001-credenciamento-e-autorizacoes` | **Data**: 2026-11-27 (revisado para Prisma e portabilidade MySQL → PostgreSQL)
+**Feature**: `001-credenciamento-e-autorizacoes` | **Data**: 2026-11-27 (revisado: Prisma e portabilidade MySQL → PostgreSQL; **revisado em 2026-11-28** após `analyze.md`: renovação com transferência de ocupação, contagem de vagas, `aceiteAtualizar`, permissão `ver_ficha_completa`; sem tabela de segundo fator)
 
 Instância única (FR-001): não há coluna de inquilino; um banco atende só ao Coworking Público Impulso Maringá.
 
@@ -145,7 +145,7 @@ Vigente = maior `vigente_desde` ≤ hoje por tipo.
 |---|---|---|
 | organizacao_id, pessoa_id | FK | |
 | papel | ENUM('RESPONSAVEL','INTEGRANTE') | |
-| inicio, fim | DATE, DATE nulo | |
+| inicio, fim | DATE, DATE nulo | desligar preenche `fim` e retira a indicação da pessoa nas autorizações da organização, na mesma data (§ 8) |
 
 ### `autorizacao_imagem` (FR-040)
 `pessoa_id`, `autorizada_em`, `revogada_em` (nulo), `registrado_por`.
@@ -162,7 +162,7 @@ Vigente = maior `vigente_desde` ≤ hoje por tipo.
 | inicio, fim | DATE | `CHECK (fim >= inicio)` |
 | encerrada_em | DATE nulo | desistência (FR-027) |
 | motivo_encerramento | VARCHAR(255) nulo | |
-| renovada_de_id | FK nula | FR-025 |
+| renovada_de_id | FK nula | FR-025; a nova começa em `fim` da anterior + 1 dia |
 
 ### `revisao_modalidade` (FR-024)
 `autorizacao_id`, `modalidade_anterior_id`, `modalidade_nova_id`, `efeito_em`, `motivo`, `aprovado_por`.
@@ -175,7 +175,10 @@ Vigente = maior `vigente_desde` ≤ hoje por tipo.
 | situacao_base | ENUM('AGUARDANDO_APROVACAO','RECUSADA','APROVADA','RETIRADA') | só fatos de decisão; o resto é calculado (research R10) |
 | decidida_em, decidida_por, motivo_recusa | | |
 | retirada_em | DATE nulo | substituição ou desligamento (FR-026) |
-| ocupa_vaga | BOOL | mantido pela API: `true` quando aprovada e não retirada (sem coluna gerada, por portabilidade) |
+| ocupa_vaga | BOOL | mantido pela API, sem coluna gerada (portabilidade). `true` quando aprovada e não retirada; vira `false` na mesma transação de retirada, substituição, desistência, descredenciamento, revogação e **renovação** (na indicação antiga), e pelo `worker` no fim da vigência |
+| renovada_de_id | FK nula | indicação da autorização anterior que originou esta (renovação, FR-025) |
+
+**Contagem de vagas (FR-018)**: indicações com `ocupa_vaga = true` **e** autorização com `fim >= hoje`, agrupadas por modalidade (ou ação) e por edital. A segunda condição protege contra atraso do `worker`.
 
 ### `ocupacao_vigente` — uma autorização vigente por pessoa (FR-019; research R6)
 | Coluna | Tipo | Regras |
@@ -185,8 +188,10 @@ Vigente = maior `vigente_desde` ≤ hoje por tipo.
 | desde | DATE | |
 
 - Inserida na mesma transação que aprova a indicação; removida na mesma transação que recusa, retira, encerra (desistência), descredencia ou revoga.
-- Fim de vigência por data: o `worker` remove as linhas de autorizações vencidas logo após a meia-noite, e a transação de nova indicação remove antes, para aquela pessoa, as linhas de autorizações já vencidas. Assim a chave nunca bloqueia quem já terminou.
+- **Renovação (FR-025)**: na mesma transação que cria a nova autorização e copia as indicações, a linha da pessoa é **atualizada** (`indicacao_id` passa para a indicação da nova autorização; `desde` = início da nova) e a `ocupa_vaga` da indicação antiga vira `false`. A pessoa nunca fica sem linha nem com duas, e não é preciso esperar o fim da anterior. O acesso até o término da anterior continua calculado pela indicação antiga (a função `calcularSituacao` não consulta esta tabela).
+- Fim de vigência por data: o `worker` remove as linhas de autorizações vencidas logo após a meia-noite, e a transação de nova indicação remove antes, para aquela pessoa, as linhas de autorizações já vencidas. Assim a chave nunca bloqueia quem já terminou. Linhas transferidas na renovação apontam para a nova indicação e não são removidas.
 - Recurso provido recoloca a linha (se a vigência continuar e a pessoa não tiver outra vaga vigente).
+- Uma pessoa só tem linha depois de **aprovada**: o impedimento no momento da indicação (`PESSOA_JA_EM_AUTORIZACAO_VIGENTE`) é checado pela aplicação, e a chave primária garante a regra na aprovação, mesmo sob concorrência.
 
 ### `aceite` (FR-020)
 | Coluna | Tipo | Regras |
@@ -225,7 +230,9 @@ Vigente = maior `vigente_desde` ≤ hoje por tipo.
 ### `servidor` (FR-033, FR-035)
 `usuario` (único, minúsculas), `nome`, `email` (único), `ativo` (BOOL), `desativado_em`, `deve_trocar_senha` (BOOL), `tentativas_falhas`, `bloqueado_ate`.
 
-Tabelas de autenticação geridas pelo Better Auth via adaptador Prisma (`conta` com hash da senha, `sessao`, `verificacao`, `dois_fatores`), ligadas a `servidor`. Senha nunca sai da API nem aparece em log.
+O **bloqueio temporário por tentativas erradas** fica numa só fonte: as colunas `tentativas_falhas` e `bloqueado_ate` de `servidor`, gerenciadas pelo controlador de login da API (5 erros bloqueiam por 15 minutos; login correto zera). O Better Auth cuida de sessão e senha, não do bloqueio.
+
+Tabelas de autenticação geridas pelo Better Auth via adaptador Prisma (`conta` com hash da senha, `sessao`, `verificacao`), ligadas a `servidor`. **Não há tabela de segundo fator**: a equipe não usa 2FA (constituição 3.0.1). Senha nunca sai da API nem aparece em log.
 
 ### `perfil` e `perfil_permissao` (FR-034)
 `perfil`: `nome` (único), `sistema` (BOOL — perfis padrão).
@@ -238,11 +245,15 @@ Tabelas de autenticação geridas pelo Better Auth via adaptador Prisma (`conta`
 | `gerir_perfis` (não removível do Administrador) | Administrador |
 | `gerir_servidores` (criar, desativar, reativar contas, redefinir senha) | Administrador |
 | `registrar_decisao` | Administrador |
-| `importar_dados`, `exportar_dados_pessoais`, `configurar_retencao` | Administrador |
+| `importar_dados` *(adiada com a US7)*, `exportar_dados_pessoais`, `configurar_retencao` | Administrador |
 | `ver_log_auditoria` | Administrador |
 | `aprovar_indicacao`, `aprovar_aceite_sei`, `aprovar_mudanca_autorizacao` (revisão, renovação, substituição, desistência) | Autorizador |
-| `cadastrar_pessoas`, `emitir_autorizacao`, `registrar_aceite_terminal`, `registrar_termo_responsavel`, `registrar_autorizacao_imagem` | Atendimento |
-| `consultar_situacao` | Recepção, Atendimento, Autorizador, Administrador |
+| `cadastrar_pessoas` (pessoas e organizações, vínculos) | Atendimento, **Administrador** |
+| `ver_ficha_completa` (ficha com dados completos, histórico e decisões; cada abertura é auditada) | **Administrador, Autorizador, Atendimento** |
+| `emitir_autorizacao`, `registrar_aceite_terminal`, `registrar_termo_responsavel`, `registrar_autorizacao_imagem` | Atendimento |
+| `consultar_situacao` (resumo, situação e foto) | Recepção, Atendimento, Autorizador, Administrador |
+
+Recepção **não** recebe `ver_ficha_completa`.
 
 ### `servidor_perfil`
 `servidor_id`, `perfil_id` (N:N). Regra: sempre ≥ 1 servidor ativo com `gerir_perfis` e ≥ 1 com `aprovar_indicacao` (FR-036), checado na transação.
@@ -257,7 +268,7 @@ Tabelas de autenticação geridas pelo Better Auth via adaptador Prisma (`conta`
 | antes, depois | JSON nulo | **sem** CPF, nascimento ou telefone em claro |
 | requisicao_id | FK nula | exportações (FR-041) |
 
-O usuário de banco da API tem só `INSERT` e `SELECT` nesta tabela (GRANT funciona igual em MySQL e PostgreSQL).
+O usuário de banco da API tem só `INSERT` e `SELECT` nesta tabela (GRANT funciona igual em MySQL e PostgreSQL). **Eliminação dos logs pelo prazo de 5 anos e tratamento de dados pessoais dentro de `antes`/`depois`: adiados** (decisão de 2026-11-28); por ora nenhuma rotina elimina ou altera esta tabela.
 
 ---
 
@@ -273,11 +284,11 @@ O usuário de banco da API tem só `INSERT` e `SELECT` nesta tabela (GRANT funci
 | MENOR_AGUARDANDO_TERMO | 30 dias |
 | TERMO_RESPONSAVEL | vínculo + 5 anos |
 | FOTO_ROSTO | mesmo prazo do cadastro |
-| LOG_AUDITORIA | 5 anos |
+| LOG_AUDITORIA | 5 anos (**registrado, não aplicado por ora**) |
 Colunas: `tipo` (único), `prazo_dias`, `referencia` (texto), `atualizado_por`.
 
-### `importacao_lote`, `importacao_linha` (FR-037, FR-038)
-Lote: `arquivo_id`, `enviado_por`, `expira_em` (24 h), `situacao` (PREVIA, CONFIRMADO, EXPIRADO). Linha: `numero`, `dados` (JSON cifrado 🔒), `erros` (JSON), `resultado` (VALIDA, INVALIDA, DUPLICADA, IMPORTADA, FALHOU).
+### `importacao_lote`, `importacao_linha` (FR-037, FR-038) — **adiadas (US7)**
+Não criar a migração agora. Desenho mantido para quando a US7 voltar. Lote: `arquivo_id`, `enviado_por`, `expira_em` (24 h), `situacao` (PREVIA, CONFIRMADO, EXPIRADO). Linha: `numero`, `dados` (JSON cifrado 🔒), `erros` (JSON), `resultado` (VALIDA, INVALIDA, DUPLICADA, IMPORTADA, FALHOU).
 
 ### `arquivo`
 `caminho` (no volume), `tipo_mime`, `tamanho`, `sha256`, `classificacao` (FOTO, TERMO, DOCUMENTO, IMPORTACAO), `elimina_apos` (DATE nula).
@@ -289,19 +300,19 @@ Lote: `arquivo_id`, `enviado_por`, `expira_em` (24 h), `situacao` (PREVIA, CONFI
 
 ## 7. Situação calculada (research R10; FR-021, FR-022)
 
-`calcularSituacao(indicacao, autorizacao, aceites, decisoes, hoje)` — ordem de avaliação:
+`calcularSituacao(indicacao, autorizacao, aceites, decisoes, hoje)` devolve `{ liberado, rotulo, motivo, mudaEm?, aceiteAtualizar }`. Ordem de avaliação:
 
 1. Pessoa `ANONIMIZADO` ou `AGUARDANDO_TERMO_RESPONSAVEL` → **Sem acesso** (motivo).
 2. Indicação `AGUARDANDO_APROVACAO` / `RECUSADA` / `RETIRADA` (e `retirada_em` ≤ hoje) → **Sem acesso**.
 3. Revogação com `efeito_inicio` ≤ hoje → **Revogada**.
 4. Descredenciamento com `efeito_inicio` ≤ hoje e sem recurso `PROVIDO` → **Descredenciada**.
 5. `encerrada_em` ≤ hoje ou `fim` < hoje → **Encerrada**.
-6. Sem aceite `VALIDO` das versões exigidas → **Aguardando aceite** (ou **Aguardando aprovação do gestor**, se o aceite SEI estiver pendente).
+6. Nenhum aceite `VALIDO` de **qualquer versão** do Regimento e do Termo → **Aguardando aceite** (ou **Aguardando aprovação do gestor**, se o aceite SEI estiver pendente). Existindo aceite válido de versão anterior, segue adiante; se as versões aceitas não forem as vigentes, `aceiteAtualizar = true`.
 7. `inicio` > hoje → **Aguardando início** (Sem acesso, com data).
 8. Suspensão com `efeito_inicio` ≤ hoje < `efeito_inicio + suspensao_dias` → **Suspensa até** (último dia).
 9. Senão → **Ativa / Acesso liberado** (+ turnos da modalidade ou da ação; revisões com `efeito_em` ≤ hoje trocam a modalidade).
 
-Advertência não altera o resultado (FR-028). Cada passo tem teste unitário próprio.
+Advertência não altera o resultado (FR-028). A função é pura e implementa os 9 passos desde a US3; as stories US4 e US5 apenas passam a alimentá-la com revisões, encerramentos e decisões. Cada passo tem teste unitário próprio. Na renovação, a indicação nova começa no passo 7 (Aguardando início) e a antiga segue até o fim.
 
 ## 8. Transições e responsáveis (resumo)
 
@@ -311,5 +322,7 @@ Advertência não altera o resultado (FR-028). Cada passo tem teste unitário pr
 | Aguardando aprovação → Aprovada / Recusada | `aprovar_indicacao` (trava a modalidade/ação com `SELECT … FOR UPDATE`, conta vagas, grava `ocupacao_vigente`) | FR-017, FR-018, FR-019 |
 | Aprovada → aceite válido (eletrônico) | `registrar_aceite_terminal` + código da pessoa | FR-020 |
 | Aprovada → aceite SEI pendente → válido/recusado | `registrar_aceite_terminal` → `aprovar_aceite_sei` | FR-020 |
-| Revisão, renovação, substituição, desistência | `aprovar_mudanca_autorizacao` | FR-024 a FR-027 |
+| Revisão, substituição, desistência | `aprovar_mudanca_autorizacao` | FR-024, FR-026, FR-027 |
+| Renovação (nova autorização, indicações copiadas, `ocupacao_vigente` e vaga transferidas) | `aprovar_mudanca_autorizacao` | FR-025, FR-019, FR-018 |
+| Desligamento da pessoa da organização titular (retira a indicação na data) | `cadastrar_pessoas` | FR-009 |
 | Advertência, suspensão, descredenciamento, recurso, revogação | `registrar_decisao` | FR-028 a FR-032 |

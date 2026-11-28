@@ -1,13 +1,15 @@
 # Tarefas: Credenciamento e autorizações de uso
 
-**Entrada**: `specs/001-credenciamento-e-autorizacoes/` (plan.md, spec.md, research.md, data-model.md, contracts/api-rest.md, quickstart.md)
-**Constituição**: v3.0.1 | **Spec**: aprovada em 2026-11-27
+**Entrada**: `specs/001-credenciamento-e-autorizacoes/` (plan.md, spec.md, research.md, data-model.md, contracts/api-rest.md, quickstart.md, analyze.md)
+**Constituição**: v3.0.1 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-28 (após `analyze.md`: T119–T129 acrescentadas; US7 adiada; T119 e T120 concluídas)
 
 **Formato**: `- [ ] T### [P] [US#] Descrição com caminho do arquivo`
 - `[P]`: pode rodar em paralelo (arquivos diferentes, sem dependência pendente).
 - `[US#]`: story à qual a tarefa pertence (setup, fundação e polimento não têm).
 - `[FR-###]`: requisito coberto. Testes citam o cenário de aceite (ex.: `US3-c2` = cenário 2 da US3).
 - Caminhos: `apps/api/`, `apps/web/`, `packages/contratos/`, `docker/`, `db/`.
+- IDs nunca são reaproveitados. As tarefas T119–T129 foram criadas depois das T001–T118 e aparecem dentro da fase a que pertencem.
+- ⏸ = adiada por decisão do responsável pelo produto (2026-11-28); não executar nesta entrega.
 
 **Regras desta lista**
 - Testes de cada story são escritos primeiro e devem falhar antes da implementação (constituição, III).
@@ -51,11 +53,20 @@
 - [x] T024 [P] `apps/api/src/comum/arquivos/`: adaptador `ArmazenamentoArquivos` em volume criptografado, validação de tipo e tamanho (JPEG/PNG ≤ 5 MB).
 - [x] T025 [P] `apps/api/src/comum/notificacoes/`: interface `CanalNotificacao` e canal e-mail (`nodemailer`, Mailpit em homologação).
 - [x] T026 `apps/api/src/worker.ts` e `docker/worker`: aplicação NestJS sem HTTP com `@nestjs/schedule` e registro das rotinas (vazio por enquanto).
-- [x] T027 `apps/api/src/seed.ts` e `src/seed/` (`pnpm db:seed` após o build): perfis padrão (Administrador, Autorizador, Atendimento, Recepção) com suas permissões, regras de retenção do README (marcadas "a validar com o DPO"), regimento vigente (Decreto nº 1846/2026) e quatro servidores fictícios de homologação (Regimento, horário, espaços e Termo de exemplo entram com as tabelas da US1/US2).
+- [x] T027 `apps/api/src/seed.ts` e `src/seed/` (`pnpm db:seed` após o build): perfis padrão (Administrador, Autorizador, Atendimento, Recepção) com suas permissões, regras de retenção do README (marcadas "a validar com o DPO") e quatro servidores fictícios de homologação (Ana, Rafael, Carla e Bruno). *O Regimento vigente, o Termo de exemplo, o horário e os espaços **não** entram aqui: dependem de tabelas da US1 e são semeados na T042.*
 - [x] T028 `apps/web`: layout do painel, tela `/entrar`, `/trocar-senha`, cliente HTTP tipado (`src/api-cliente/`) com cookie e CSRF, menu filtrado por `GET /eu`, tratamento padrão de erros.
 - [x] T029 [P] Teste ponta a ponta de login e troca de senha provisória com axe-core em `apps/web/e2e/auth.spec.ts`.
 
-**Checkpoint**: servidor entra com usuário e senha, permissões e auditoria funcionam, os dois bancos migram. Stories podem começar.
+**Checkpoint**: servidor entra com usuário e senha, permissões e auditoria funcionam, os dois bancos migram.
+
+---
+
+## Fase 2A — Ajustes pós-análise *(corrigem a Fase 2 já entregue; a T119 é pré-requisito da US2, a US1 pode começar já)*
+
+- [x] T119 Permissões (analyze A3): em `packages/contratos` e no seed (`src/seed/`), acrescentar `ver_ficha_completa` e dar `cadastrar_pessoas` e `ver_ficha_completa` ao Administrador, `ver_ficha_completa` ao Autorizador e ao Atendimento; Recepção não recebe `ver_ficha_completa`. Entregue na PR #2 (testes em `packages/contratos/test/permissoes.spec.ts`; o seed usa `PERMISSOES_PERFIL_PADRAO`). O teste de 403 da Recepção na ficha completa entra com a T053 [FR-013, FR-034; SC-008]
+- [x] T120 Autenticação (analyze M3, B5): **conferido, sem mudança de código.** Não existe tabela de segundo fator; o bloqueio por tentativas já está só em `servidor` (`tentativas_falhas`, `bloqueado_ate`), gerido pelo controlador de login, com testes (T013). O `data-model.md` §5 foi corrigido para refletir isso [FR-033]
+
+**Checkpoint 2A**: permissões e documentação de autenticação coerentes com o código.
 
 ---
 
@@ -78,7 +89,7 @@
 - [ ] T039 [US1] `apps/api/src/modulos/editais/`: programas, editais, modalidades, ações e documentos normativos (seção B), com validação de compatibilidade da carga horária [FR-004 a FR-007].
 - [ ] T040 [P] [US1] `apps/web`: telas `/coworking/*` (funcionamento, exceções, espaços, feriados).
 - [ ] T041 [P] [US1] `apps/web`: telas `/editais/*` (programas, editais, modalidades, ações, documentos normativos).
-- [ ] T042 [US1] Seed do horário padrão (README) e de 20 espaços de exemplo; conferir testes T030–T035.
+- [ ] T042 [US1] Seed de homologação: horário padrão (README), 20 espaços de exemplo, **Regimento vigente (Decreto nº 1846/2026) e um Termo de exemplo** (`documento_normativo`, com `texto_hash`), como o quickstart pressupõe; conferir testes T030–T035. *(Inclui o que antes constava na T027.)*
 
 **Checkpoint**: US1 funciona e é testável sozinha.
 
@@ -101,7 +112,7 @@
 - [ ] T050 [P] [US2] `packages/contratos`: schemas de pessoa, organização, vínculo, termo e busca.
 - [ ] T051 [US2] `apps/api/src/modulos/pessoas/`: cadastro com campos cifrados, `cpf_hmac`, `cpf_meio`, `e_menor_ate`, foto, termo do responsável, vínculos [FR-008 a FR-011].
 - [ ] T052 [US2] `apps/api/src/modulos/pessoas/busca.repository.ts`: repositório de busca com uma implementação por banco (collation no MySQL, `unaccent` no PostgreSQL), `POST /pessoas/busca` para CPF; resposta com `situacaoAcesso` mínima (cálculo completo na US3) [FR-012, FR-014].
-- [ ] T053 [US2] Ficha completa auditada (`pessoa.ver_ficha_completa`) e alerta de histórico [FR-013, FR-015, FR-039].
+- [ ] T053 [US2] Ficha completa auditada (permissão `ver_ficha_completa`, ação de auditoria `pessoa.ver_ficha_completa`) para pessoas e organizações, e alerta de histórico; teste: Recepção recebe 403 ao pedir a ficha completa [FR-013, FR-015, FR-039; SC-008].
 - [ ] T054 [P] [US2] `apps/web`: telas `/pessoas/*` e `/organizacoes/*` (listas com CPF mascarado, ficha, cadastro, termo do responsável).
 
 **Checkpoint**: US2 funciona e é testável sozinha.
@@ -113,26 +124,33 @@
 **Teste independente**: autorização de startup, duas pessoas, uma aprovada com aceite → "Acesso liberado"; a recusada → "Sem acesso".
 
 ### Testes (escrever primeiro; devem falhar)
-- [ ] T055 [P] [US3] Unitário `calcularSituacao`: um teste por passo da ordem de avaliação (9 passos) mais suspensão, advertência e revisão em `apps/api/test/unit/situacao.spec.ts` [FR-021, FR-022; `SC-003`]
+- [ ] T055 [P] [US3] Unitário `calcularSituacao`: um teste por passo da ordem de avaliação (9 passos, todos implementados desde a US3) mais suspensão, advertência e revisão; aceite de versão anterior não bloqueia e marca `aceiteAtualizar` (passo 6 revisado) em `apps/api/test/unit/situacao.spec.ts` [FR-021, FR-022; `SC-003`]
 - [ ] T056 [P] [US3] Integração: emitir autorização e indicar duas pessoas (`US3-c1`), aprovar e recusar com motivo (`US3-c2`) em `apps/api/test/integracao/indicacoes.spec.ts` [FR-016, FR-017]
 - [ ] T057 [P] [US3] Integração de concorrência: duas aprovações simultâneas na última vaga, só uma passa (`SELECT … FOR UPDATE`); sem vagas recusa (`US3-c7`) em `apps/api/test/integracao/vagas.spec.ts` [FR-018]
 - [ ] T058 [P] [US3] Integração: pessoa só em uma autorização vigente, garantido por `ocupacao_vigente` (`US3-c8`); transação concorrente não duplica; pessoa com autorização vencida pode ser indicada de novo em `apps/api/test/integracao/ocupacao-vigente.spec.ts` [FR-019]
 - [ ] T059 [P] [US3] Integração: aceite eletrônico com código por e-mail (10 min, 5 tentativas, `VERSAO_MUDOU`, menor com responsável) (`US3-c3`) em `apps/api/test/integracao/aceite-terminal.spec.ts` [FR-020]
 - [ ] T060 [P] [US3] Integração: aceite via SEI pendente e aprovado/recusado pelo gestor (`US3-c4`) em `apps/api/test/integracao/aceite-sei.spec.ts` [FR-020]
-- [ ] T061 [P] [US3] Integração: consulta de situação por nome ou CPF com foto, modalidade, turnos e vigência; todos os motivos de "Sem acesso" (`US3-c5`, `US3-c6`); < 300 ms em `apps/api/test/integracao/situacao-api.spec.ts` [FR-022; `SC-002`, `SC-004`, `SC-006`]
+- [ ] T061 [P] [US3] Integração: consulta de situação por nome ou CPF com foto, modalidade, turnos e vigência; todos os motivos de "Sem acesso", incluindo "aguardando início" e "aguardando aprovação do gestor"; campo `aceiteAtualizar` (`US3-c5`, `US3-c6`); < 300 ms em `apps/api/test/integracao/situacao-api.spec.ts` [FR-022; `SC-002`, `SC-004`, `SC-006`]
 - [ ] T062 [P] [US3] Integração: ação de curso limita acesso aos dias, turnos e período (`US3-c9`) em `apps/api/test/integracao/autorizacao-acao.spec.ts` [FR-016]
 - [ ] T063 [P] [US3] E2E Playwright: Carla emite, Rafael aprova, aceite no modo terminal, Bruno consulta, + axe-core em `apps/web/e2e/us3-autorizacao.spec.ts`
+- [ ] T121 [P] [US3] Integração: edital encerrado e ação encerrada não aceitam nova autorização, e as ativas seguem até o término; idade mínima e `aceita_menores` do edital (`IDADE_ABAIXO_DO_MINIMO`, `MENOR_NAO_ACEITO_NO_EDITAL`); pessoa fora da organização titular (`PESSOA_NAO_VINCULADA_AO_TITULAR`) em `apps/api/test/integracao/regras-indicacao.spec.ts` [FR-006, FR-016, FR-017]
+- [ ] T122 [P] [US3] Integração: desligar a pessoa da organização titular retira a indicação e o acesso na data do desligamento; organização titular sem pessoa aprovada tem autorização mas ninguém com acesso em `apps/api/test/integracao/desligamento-organizacao.spec.ts` [FR-009, FR-017]
+- [ ] T123 [P] [US3] Integração: publicar nova versão do Regimento ou do Termo mantém "Acesso liberado" e passa a devolver `aceiteAtualizar = true`; novo aceite limpa o aviso em `apps/api/test/integracao/aceite-atualizar.spec.ts` [FR-020, FR-022]
+- [ ] T124 [P] [US3] Integração: contagem de vagas libera a vaga na retirada, na desistência, no fim da vigência (mesmo antes do `worker` rodar), no descredenciamento e na revogação; contagem usa `ocupa_vaga` e `fim >= hoje` em `apps/api/test/integracao/vagas-contagem.spec.ts` [FR-018]
+- [ ] T125 [P] [US3] Integração: filtros da busca por situação de acesso, edital, modalidade e perfil em `apps/api/test/integracao/busca-filtros.spec.ts` [FR-012]
+- [ ] T126 [P] [US3] Integração (propriedade): toda pessoa com `liberado = true` tem indicação aprovada pelo Autorizador e aceite válido com versão e data; nenhum menor liberado sem termo do responsável em `apps/api/test/integracao/garantias-acesso.spec.ts` [FR-011, FR-021, FR-022; `SC-004`, `SC-006`]
 
 ### Implementação
-- [ ] T064 [US3] Migração e schema: `autorizacao`, `indicacao`, `ocupacao_vigente`, `aceite`.
-- [ ] T065 [P] [US3] `packages/contratos`: schemas de autorização, indicação, decisão de indicação, aceite e situação de acesso.
-- [ ] T066 [US3] `apps/api/src/modulos/autorizacoes/situacao.ts`: função pura `calcularSituacao`; testes T055 passando [FR-021, FR-022].
-- [ ] T067 [US3] `apps/api/src/modulos/autorizacoes/`: emissão, indicação e decisão do Autorizador, com transação, trava de vagas e escrita em `ocupacao_vigente` [FR-016 a FR-019].
+- [ ] T064 [US3] Migração e schema: `autorizacao`, `indicacao` (com `ocupa_vaga` e `renovada_de_id`), `ocupacao_vigente`, `aceite`.
+- [ ] T065 [P] [US3] `packages/contratos`: schemas de autorização, indicação, decisão de indicação, aceite e situação de acesso (com `aceiteAtualizar`).
+- [ ] T066 [US3] `apps/api/src/modulos/autorizacoes/situacao.ts`: função pura `calcularSituacao` com **os 9 passos** (inclusive suspensão, revisão e `aceiteAtualizar`); testes T055 passando [FR-021, FR-022]. As tarefas T079 e T089 só alimentam a função com revisões, encerramentos e decisões.
+- [ ] T067 [US3] `apps/api/src/modulos/autorizacoes/`: emissão, indicação e decisão do Autorizador, com transação, trava de vagas, escrita em `ocupacao_vigente`, validações de edital (encerrado, idade mínima, menores) e de vínculo ao titular; desligamento de vínculo retira a indicação [FR-006, FR-009, FR-016 a FR-019].
 - [ ] T068 [US3] `apps/api/src/modulos/autorizacoes/aceite.service.ts`: início e confirmação do aceite eletrônico (código com hash, tentativas, `textoHash`, IP do terminal) e aceite via SEI com decisão do gestor [FR-020].
 - [ ] T069 [US3] `apps/api/src/modulos/autorizacoes/situacao.controller.ts`: `GET /pessoas/:id/situacao` e `POST /situacao/por-cpf`; integrar na busca da US2 [FR-021, FR-022].
-- [ ] T070 [P] [US3] `apps/web`: telas `/autorizacoes/*` (emissão, indicações, aprovação) e `/recepcao` (busca e situação com foto) [FR-022].
-- [ ] T071 [P] [US3] `apps/web`: rota `/terminal/aceite/[indicacaoId]` (leitura do Regimento e do Termo, código por e-mail, confirmação).
-- [ ] T072 [US3] Job `liberarOcupacoesVencidas` (00:05) no worker, mais remoção prévia das linhas vencidas na transação de nova indicação [FR-019, FR-023].
+- [ ] T070 [P] [US3] `apps/web`: telas `/autorizacoes/*` (emissão, indicações, aprovação) e `/recepcao` (busca e situação com foto, aviso "aceite a atualizar") [FR-022].
+- [ ] T071 [P] [US3] `apps/web`: rota `/terminal/aceite/[indicacaoId]` (leitura do Regimento e do Termo, código por e-mail, confirmação), **mobile-first**, com teste de viewport pequeno no Playwright (constituição VIII).
+- [ ] T072 [US3] Job `liberarOcupacoesVencidas` (00:05) no worker: remove linhas de `ocupacao_vigente` vencidas e zera `ocupa_vaga` das indicações dessas autorizações, preservando linhas transferidas na renovação; mais remoção prévia das linhas vencidas na transação de nova indicação [FR-018, FR-019, FR-023].
+- [ ] T127 [US3] Job `limparCodigosExpirados` (de hora em hora) no worker: apaga códigos de confirmação expirados (substitui a parte de códigos da T102, que foi adiada) [FR-020].
 
 **Checkpoint**: US1 + US2 + US3 formam o MVP da feature (constituição, II). Demonstrar com o quickstart.
 
@@ -145,13 +163,14 @@
 ### Testes (escrever primeiro; devem falhar)
 - [ ] T073 [P] [US4] Integração: encerramento por data no fuso `America/Sao_Paulo` (`US4-c1`) e lista de autorizações que terminam em 30 dias (`US4-c2`) em `apps/api/test/integracao/vigencia.spec.ts` [FR-023]
 - [ ] T074 [P] [US4] Integração: revisão de modalidade com data de efeito e histórico das duas (`US4-c3`) em `apps/api/test/integracao/revisao-modalidade.spec.ts` [FR-024]
-- [ ] T075 [P] [US4] Integração: renovação respeitando o edital, bloqueio por exigência de PJ (`US4-c4`) em `apps/api/test/integracao/renovacao.spec.ts` [FR-025]
+- [ ] T075 [P] [US4] Integração: renovação respeitando o edital, bloqueio por exigência de PJ (`US4-c4`); renovar autorização já renovada recusa (`AUTORIZACAO_JA_RENOVADA`) em `apps/api/test/integracao/renovacao.spec.ts` [FR-025]
 - [ ] T076 [P] [US4] Integração: substituição (sai na data, entra "Aguardando aprovação") (`US4-c5`) e desistência liberando vagas (`US4-c6`) em `apps/api/test/integracao/substituicao-desistencia.spec.ts` [FR-026, FR-027]
 - [ ] T077 [P] [US4] E2E Playwright do fluxo de Rafael (quickstart US4) em `apps/web/e2e/us4-vigencia.spec.ts`
+- [ ] T128 [P] [US4] Integração: renovação antecipada (`US4-c7`) cria a nova autorização a partir do dia seguinte ao fim, copia as indicações elegíveis, transfere `ocupacao_vigente` e a vaga na mesma transação (a pessoa nunca fica sem linha nem com duas); acesso segue pela anterior até o fim e pela nova depois; falha no meio da transação reverte tudo; renovação com a modalidade lotada recusa (`SEM_VAGAS`) em `apps/api/test/integracao/renovacao-ocupacao.spec.ts` [FR-018, FR-019, FR-025]
 
 ### Implementação
 - [ ] T078 [US4] Migração e schema: `revisao_modalidade`; colunas de encerramento e renovação em `autorizacao`.
-- [ ] T079 [US4] `apps/api/src/modulos/autorizacoes/`: revisão, renovação, substituição, desistência e `GET /autorizacoes/a-vencer` [FR-023 a FR-027]; atualizar `calcularSituacao` para revisões e encerramento.
+- [ ] T079 [US4] `apps/api/src/modulos/autorizacoes/`: revisão, renovação (nova autorização, cópia das indicações elegíveis, transferência atômica de `ocupacao_vigente` e de `ocupa_vaga`), substituição, desistência e `GET /autorizacoes/a-vencer` [FR-018, FR-019, FR-023 a FR-027]; alimentar `calcularSituacao` com revisões e encerramento.
 - [ ] T080 [US4] Job `avisarAVencer` (07:00) com e-mail ao Autorizador [FR-023].
 - [ ] T081 [P] [US4] `apps/web`: painel "A vencer em 30 dias" e ações de revisão, renovação, substituição e desistência na ficha da autorização.
 
@@ -172,8 +191,8 @@
 ### Implementação
 - [ ] T086 [US5] Migração e schema: `decisao_administrativa` com `CHECK` da suspensão (5–30).
 - [ ] T087 [P] [US5] `packages/contratos`: schemas de decisão, recurso e resultado.
-- [ ] T088 [US5] `apps/api/src/modulos/decisoes/`: registro de decisões, recursos e resultados; efeitos em `ocupacao_vigente` na mesma transação; sem nenhuma aplicação automática [FR-028 a FR-032].
-- [ ] T089 [US5] Atualizar `calcularSituacao` (passos 3, 4 e 8) e a busca da recepção para os novos motivos; confirmar T055 e T061 [FR-021, FR-022].
+- [ ] T088 [US5] `apps/api/src/modulos/decisoes/`: registro de decisões, recursos e resultados; efeitos em `ocupacao_vigente` e `ocupa_vaga` na mesma transação; sem nenhuma aplicação automática [FR-028 a FR-032].
+- [ ] T089 [US5] Alimentar `calcularSituacao` com as decisões (passos 3, 4 e 8) e a busca da recepção com os novos motivos; confirmar T055 e T061 [FR-021, FR-022].
 - [ ] T090 [P] [US5] `apps/web`: telas `/decisoes` e formulários na ficha da pessoa e da autorização.
 
 **Checkpoint**: US5 funciona e é testável sozinha.
@@ -189,6 +208,7 @@
 - [ ] T092 [P] [US6] Integração: desativar encerra sessões e recusa novos logins (`US6-c4`); último Administrador e último Autorizador não saem (`US6-c5`); concorrência na checagem em `apps/api/test/integracao/ultimo-admin.spec.ts` [FR-035, FR-036]
 - [ ] T093 [P] [US6] Integração: criar perfil "Auditoria" só com `ver_log_auditoria`; Administrador nunca perde `gerir_perfis`; criação registrada no log (`US6-c6`) em `apps/api/test/integracao/perfis.spec.ts` [FR-034, FR-039]
 - [ ] T094 [P] [US6] E2E Playwright do fluxo de Ana (quickstart US6) em `apps/web/e2e/us6-equipe.spec.ts`
+- [ ] T129 [P] [US6] Integração: redefinição de senha por link enviado ao e-mail (`US6-c7`): link expira, uso único, senha fraca recusada, sessões anteriores encerradas em `apps/api/test/integracao/reset-senha.spec.ts` [FR-033]
 
 ### Implementação
 - [ ] T095 [US6] `apps/api/src/modulos/equipe/`: servidores (criar, desativar, reativar, redefinir senha, perfis) e perfis com matriz de permissões; regra dos últimos administradores na transação [FR-033 a FR-036].
@@ -199,21 +219,21 @@
 
 ---
 
-## Fase 9 — US7: Importação de CSV (P3)
+## Fase 9 — US7: Importação de CSV (P3) ⏸ ADIADA
+> **Adiada em 2026-11-28** por decisão do responsável pelo produto: será tratada no futuro. Não executar T098–T103 nesta entrega. Antes de retomar, esclarecer se o CSV traz a autorização de destino (analyze M6). Os testes e tarefas abaixo ficam preservados.
+
 **Objetivo**: carga inicial de pessoas e organizações com pré-visualização.
 **Teste independente**: 20 linhas (2 com erro) criam 18 e listam 2 com motivo.
 
 ### Testes (escrever primeiro; devem falhar)
-- [ ] T098 [P] [US7] Integração: prévia sem gravar (`US7-c1`); confirmação grava só as válidas, cada linha inteira ou nada (`US7-c2`); CPF existente marcado duplicado (`US7-c3`); lote expira em 24 h em `apps/api/test/integracao/importacao.spec.ts` [FR-037, FR-038]
-- [ ] T099 [P] [US7] E2E Playwright do fluxo de Ana (quickstart US7) em `apps/web/e2e/us7-importacao.spec.ts`
+- [ ] T098 ⏸ [P] [US7] Integração: prévia sem gravar (`US7-c1`); confirmação grava só as válidas, cada uma inteira ou nada (`US7-c2`); CPF existente marcado duplicado (`US7-c3`); lote expira em 24 h em `apps/api/test/integracao/importacao.spec.ts` [FR-037, FR-038]
+- [ ] T099 ⏸ [P] [US7] E2E Playwright do fluxo de Ana (quickstart US7) em `apps/web/e2e/us7-importacao.spec.ts`
 
 ### Implementação
-- [ ] T100 [US7] Migração e schema: `importacao_lote`, `importacao_linha` (dados cifrados).
-- [ ] T101 [US7] `apps/api/src/modulos/importacao/`: modelo CSV, `papaparse`, validação por linha com os schemas do `contratos`, confirmação com transação por linha, relatório final; pessoas entram como "Aguardando aprovação" [FR-037, FR-038].
-- [ ] T102 [US7] Job `limparCodigosEPrevias` (a cada hora) no worker.
-- [ ] T103 [P] [US7] `apps/web`: tela `/importacao` (envio, prévia, confirmação, relatório).
-
-**Checkpoint**: US7 funciona e é testável sozinha.
+- [ ] T100 ⏸ [US7] Migração e schema: `importacao_lote`, `importacao_linha` (dados cifrados).
+- [ ] T101 ⏸ [US7] `apps/api/src/modulos/importacao/`: modelo CSV, `papaparse`, validação por linha com os schemas do `contratos`, confirmação com transação por linha, relatório final; pessoas entram como "Aguardando aprovação" [FR-037, FR-038].
+- [ ] T102 ⏸ [US7] Job de limpeza de lotes de importação vencidos (a limpeza de códigos expirados passou para a T127).
+- [ ] T103 ⏸ [P] [US7] `apps/web`: tela `/importacao` (envio, prévia, confirmação, relatório).
 
 ---
 
@@ -224,13 +244,13 @@
 ### Testes (escrever primeiro; devem falhar)
 - [ ] T104 [P] [US8] Integração: autorização de imagem registrada e revogada, lista "não autoriza imagem" (`US8-c1`) em `apps/api/test/integracao/imagem.spec.ts` [FR-040]
 - [ ] T105 [P] [US8] Integração: exportação legível por máquina vinculada a requisição e auditada (`US8-c2`) em `apps/api/test/integracao/exportacao.spec.ts` [FR-041]
-- [ ] T106 [P] [US8] Integração: retenção elimina dados e arquivos vencidos (cadastro recusado após 90 dias, menor sem termo após 30, foto) e registra `retencao.eliminar`; não elimina o que a lei manda reter (`US8-c3`) em `apps/api/test/integracao/retencao.spec.ts` [FR-042]
+- [ ] T106 [P] [US8] Integração: retenção elimina dados e arquivos vencidos (cadastro recusado após 90 dias, menor sem termo após 30, foto) e registra `retencao.eliminar`; não elimina o que a lei manda reter; **não elimina `registro_auditoria`** (adiado) (`US8-c3`) em `apps/api/test/integracao/retencao.spec.ts` [FR-042]
 - [ ] T107 [P] [US8] E2E Playwright dos fluxos de Ana e Carla (quickstart US8) em `apps/web/e2e/us8-dados-pessoais.spec.ts`
 
 ### Implementação
 - [ ] T108 [US8] Migração e schema: `autorizacao_imagem`, `requisicao_dados`.
 - [ ] T109 [US8] `apps/api/src/modulos/lgpd/`: imagem, requisições, exportação em JSON, regras de retenção editáveis [FR-040 a FR-042].
-- [ ] T110 [US8] Job `aplicarRetencao` (02:00) no worker: anonimiza ou elimina dados e arquivos vencidos e grava no log [FR-042].
+- [ ] T110 [US8] Job `aplicarRetencao` (02:00) no worker: anonimiza ou elimina dados e arquivos vencidos e grava no log; **ignora a regra `LOG_AUDITORIA`** (eliminação dos logs adiada) [FR-042].
 - [ ] T111 [P] [US8] `apps/web`: telas `/dados-pessoais/*` (imagem, requisições, exportação, regras de retenção).
 
 **Checkpoint**: US8 funciona e é testável sozinha.
@@ -240,36 +260,37 @@
 ## Fase 11 — Polimento e transversais
 
 - [ ] T112 [P] Varredura de LGPD: nenhum CPF, nascimento, telefone ou senha em logs, URLs ou erros (`docker compose logs api web | grep -E "[0-9]{11}"` vazio); teste automatizado nos logs.
-- [ ] T113 [P] Acessibilidade: axe-core em todas as telas do painel e do terminal, teclado e contraste nos temas claro e escuro (constituição VIII).
-- [ ] T114 [P] Desempenho: busca < 1 s com 5.000 pessoas, situação < 300 ms, importação de 300 linhas < 2 min (teste de carga simples) [SC-002, SC-007].
+- [ ] T113 [P] Acessibilidade: axe-core em todas as telas do painel e do terminal, teclado e contraste nos temas claro e escuro, **e viewport de celular nas telas do terminal** (constituição VIII).
+- [ ] T114 [P] Desempenho: busca < 1 s com 5.000 pessoas, situação < 300 ms (teste de carga simples) [SC-002, SC-007]. *(A meta de importação de 300 linhas volta com a US7.)*
 - [ ] T115 Rodar a matriz completa nos dois bancos e fechar `db/portabilidade.md`; ensaiar a migração MySQL → PostgreSQL com script de cópia e conferência de contagens (plano de migração do `plan.md`).
 - [ ] T116 [P] Revisar a cobertura: todo cenário de aceite da spec tem teste; todo FR tem ao menos uma tarefa (tabela de rastreabilidade abaixo).
-- [ ] T117 Executar o `quickstart.md` completo em homologação com a AMTECH e registrar ajustes.
-- [ ] T118 [P] Atualizar spec, plano e esta lista com o que foi entregue; marcar spec como "Entregue" quando a DoD de todas as stories estiver cumprida.
+- [ ] T117 Executar o `quickstart.md` completo em homologação com a AMTECH e registrar ajustes (sem o roteiro da US7).
+- [ ] T118 [P] Atualizar spec, plano e esta lista com o que foi entregue; marcar spec como "Entregue" quando a DoD de todas as stories não adiadas estiver cumprida.
 
 ---
 
 ## Dependências e ordem de execução
 - **Setup (T001–T008)** → **Fundação (T009–T029)** → stories → **Polimento (T112–T118)**.
+- **Fase 2A**: T119 e T120 concluídas. A T119 era pré-requisito da US2 (T053); a US1 não dependia dela.
 - **US1** não depende de nenhuma outra story (a tabela `organizacao` é criada na T036 por causa da FK de `acao`; o cadastro de organizações em si é da US2). **US2** depende só da fundação.
-- **US3** depende de US1 e US2. **US4**, **US5** dependem de US3. **US6** depende só da fundação (pode rodar em paralelo a US1–US3 para liberar perfis e auditoria). **US7** depende de US2. **US8** depende de US2 (retenção usa `pessoa`, `arquivo`).
+- **US3** depende de US1 e US2. **US4**, **US5** dependem de US3. **US6** depende só da fundação (pode rodar em paralelo a US1–US3 para liberar perfis e auditoria). **US7** (adiada) depende de US2. **US8** depende de US2 (retenção usa `pessoa`, `arquivo`).
 - Dentro de cada story: testes (falhando) → migração e schema → contratos Zod → serviço → telas.
 - Tarefas `[P]` de uma mesma fase tocam arquivos diferentes e podem andar juntas.
-- Ordem sugerida de entrega: MVP (US1 → US2 → US3) → US6 → US4 → US5 → US7 → US8.
+- Ordem sugerida de entrega: MVP (US1 → US2 → US3) → US6 → US4 → US5 → US8; US7 quando for retomada.
 
 ## Rastreabilidade FR → tarefas
 | FR | Tarefas |
 |---|---|
 | FR-001 | T015 (instância única, sem inquilino), T036 |
 | FR-002, FR-003 | T030, T031, T036, T038, T040 |
-| FR-004, FR-004A, FR-005, FR-006, FR-007 | T032–T034, T036, T039, T041 |
-| FR-008 a FR-015 | T043–T047, T049, T051–T054 |
-| FR-016 a FR-022 | T055–T062, T064, T066–T071 |
+| FR-004, FR-004A, FR-005, FR-006, FR-007 | T032–T034, T036, T039, T041, T121 |
+| FR-008 a FR-015 | T043–T047, T049, T051–T054, T119, T122, T125 |
+| FR-016 a FR-022 | T055–T062, T064, T066–T071, T121, T123, T124, T126 |
 | FR-023 | T072, T073, T079, T080 |
-| FR-024 a FR-027 | T074–T076, T078, T079 |
+| FR-024 a FR-027 | T074–T076, T078, T079, T128 |
 | FR-028 a FR-032 | T082–T084, T086, T088, T089 |
-| FR-033 a FR-036 | T013, T020, T091–T093, T095 |
-| FR-037, FR-038 | T098, T100–T102 |
+| FR-033 a FR-036 | T013, T020, T091–T093, T095, T119, T120, T129 |
+| FR-037, FR-038 | ⏸ T098, T100–T102 (adiadas) |
 | FR-039 | T014, T022, T096 |
 | FR-040 a FR-042 | T104–T106, T108–T110 |
 
@@ -279,8 +300,21 @@
 | SC-001 | T063, T117 (cronometrar no roteiro) |
 | SC-002 | T061, T114 |
 | SC-003 | T055, T061, T089 |
-| SC-004 | T061 |
+| SC-004 | T061, T126 |
 | SC-005 | T084 |
-| SC-006 | T044, T061 |
+| SC-006 | T044, T061, T126 |
 | SC-007 | T046, T114 |
-| SC-008 | T012 |
+| SC-008 | T012, T053, T119 |
+
+## Rastreabilidade das decisões do `analyze.md`
+| Achado | Tarefas |
+|---|---|
+| A1 renovação antecipada | T064, T072, T079, T128 |
+| A2 aceite a atualizar | T055, T061, T065, T066, T070, T123 |
+| A3 permissões | T053, T119 |
+| M1 seeds de Regimento e Termo | T027 (reescrita), T042 |
+| M3 e B5 autenticação | T120 (conferido: bloqueio já só em `servidor`; sem 2FA) |
+| M4 testes faltantes | T121, T122, T125, T129 |
+| M5 contagem de vagas | T124 |
+| B4 mobile-first | T071, T113 |
+| M2 retenção do log, M6 importação | ⏸ adiados (T106, T110, Fase 9) |

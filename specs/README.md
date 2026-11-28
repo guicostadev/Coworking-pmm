@@ -19,11 +19,14 @@ Este projeto segue desenvolvimento orientado a especificações no estilo **GitH
 | `specs/referencias/decreto-1846-2026-regimento.md` | Texto do Regimento Interno (Decreto nº 1846/2026) | Referência principal |
 | `specs/referencias/controle-acesso-readme-v2.md` | README do levantamento do controle de acesso biométrico v2.0 | Referência complementar |
 | `specs/referencias/prototipo-coworking-maringa.md` | Resumo do protótipo "Coworking Maringá" (reservas, recepção, regras, perfis, relatórios, Design System PMM) e conflitos com as fontes superiores | Referência complementar |
-| `specs/001-credenciamento-e-autorizacoes/spec.md` | Feature 001: funcionamento, editais, modalidades, usuários, autorizações de uso, decisões, equipe | Aprovada em 2026-11-27 (emendas de login nas sessões 5 e 6) |
-| `specs/001-credenciamento-e-autorizacoes/plan.md` (+ `research.md`, `data-model.md`, `contracts/api-rest.md`, `quickstart.md`) | Plano técnico da 001: stack, decisões, modelo de dados, contratos, roteiro de validação | Plano concluído |
-| `specs/001-credenciamento-e-autorizacoes/tasks.md` | 118 tarefas (T001–T118) por fase e por story, testes primeiro, com rastreabilidade FR/SC → tarefas | Gerado em 2026-11-27; próxima etapa: analyze |
+| `specs/001-credenciamento-e-autorizacoes/spec.md` | Feature 001: funcionamento, editais, modalidades, usuários, autorizações de uso, decisões, equipe | **Em implementação** (aprovada em 2026-11-27; emendas das sessões 5, 6 e 7). US7 adiada |
+| `specs/001-credenciamento-e-autorizacoes/plan.md` (+ `research.md`, `data-model.md`, `contracts/api-rest.md`, `quickstart.md`) | Plano técnico da 001: stack, decisões, modelo de dados, contratos, roteiro de validação | Plano concluído; `data-model.md` e `contracts/` revisados em 2026-11-28 |
+| `specs/001-credenciamento-e-autorizacoes/tasks.md` | 129 tarefas (T001–T129) por fase e por story, testes primeiro, com rastreabilidade FR/SC → tarefas | Fases 1, 2 e 2A concluídas (T001–T029, T119, T120); **próxima: US1 (T030–T042)**. Fase 9 (US7) adiada |
+| `specs/001-credenciamento-e-autorizacoes/analyze.md` | Relatório de consistência da 001 (achados A1–A4, M1–M7, B1–B5) e como cada um foi resolvido | Concluído em 2026-11-28; correções aplicadas |
 
 **Referências pendentes**: edital do Programa Impulso Maringá; modelo do Termo de Autorização de Uso.
+
+**Adiados por decisão do responsável pelo produto (2026-11-28)**: importação de CSV (US7) e eliminação dos logs de auditoria pelo prazo de retenção. Voltam à pauta no futuro; a importação precisa antes de esclarecimento (o CSV traz a autorização de destino?).
 
 ---
 
@@ -40,7 +43,7 @@ constitution → specify → clarify → plan → [checklist] → tasks → anal
 | **plan** | `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md` | Constitution Check passou |
 | **checklist** *(opcional)* | Checklists de qualidade dos requisitos | Revisor humano aprovou |
 | **tasks** | `tasks.md` | Tarefas por fase e por story |
-| **analyze** | Relatório de consistência (não edita arquivos) | Sem conflitos críticos |
+| **analyze** | Relatório de consistência (`analyze.md`; não edita os outros arquivos) | Sem conflitos críticos |
 | **implement** | Código | Fases concluídas |
 | **converge** | Tarefas extras em `tasks.md`, se houver lacunas | Implementação bate com spec, plano e tarefas |
 
@@ -66,4 +69,4 @@ Em qualquer conversa do Projeto "Coworking":
 ---
 
 ## Quando houver repositório
-Os documentos daqui podem ser espelhados num repositório com o Spec Kit inicializado: a constituição vai para `.specify/memory/constitution.md` e cada feature para `specs/NNN-nome/`. A partir daí, os comandos `/speckit.*` podem ser usados diretamente no repositório.
+Os documentos daqui podem ser espelhados num repositório com o Spec Kit inicializado: a constituição vai para `.specify/memory/constitution.md` e cada feature para `specs/NNN-nome/`. A partir daí, os comandos `/speckit.*` podem ser usados diretamente no repositório. **Repositório atual**: https://github.com/guicostadev/Coworking-pmm (a pasta `specs/` espelha este Projeto).
