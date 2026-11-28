@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ArquivosModule } from './comum/arquivos/arquivos.module.js';
+import { CriptoModule } from './comum/cripto/cripto.module.js';
 import { AuditoriaModule } from './comum/auditoria/auditoria.module.js';
 import { FiltroDeErros } from './comum/erros/filtro-erros.js';
 import { LogsModule } from './comum/logs/logs.module.js';
@@ -9,6 +10,8 @@ import { SessaoGuard } from './comum/permissoes/sessao.guard.js';
 import { PrismaModule } from './comum/prisma/prisma.module.js';
 import { CoworkingModule } from './modulos/coworking/coworking.module.js';
 import { EditaisModule } from './modulos/editais/editais.module.js';
+import { OrganizacoesModule } from './modulos/organizacoes/organizacoes.module.js';
+import { PessoasModule } from './modulos/pessoas/pessoas.module.js';
 import { AuthModule } from './modulos/auth/auth.module.js';
 import { SaudeController } from './saude/saude.controller.js';
 
@@ -18,10 +21,13 @@ import { SaudeController } from './saude/saude.controller.js';
     PrismaModule,
     AuditoriaModule,
     NotificacoesModule,
+    CriptoModule,
     ArquivosModule,
     AuthModule,
     CoworkingModule,
     EditaisModule,
+    PessoasModule,
+    OrganizacoesModule,
   ],
   controllers: [SaudeController],
   providers: [

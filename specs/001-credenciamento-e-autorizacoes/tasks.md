@@ -102,19 +102,19 @@
 **Teste independente**: cadastrar startup com responsável e achá-la pelo CNPJ; cadastrar pessoa e achá-la pelo e-mail.
 
 ### Testes (escrever primeiro; devem falhar)
-- [ ] T043 [P] [US2] Integração: cadastro de pessoa com foto → situação "Sem autorização"; CPF inválido, CPF e e-mail duplicados com `pessoaId` (`US2-c1`, `US2-c2`) em `apps/api/test/integracao/pessoas.spec.ts` [FR-008, FR-010]
-- [ ] T044 [P] [US2] Integração: menor de 18 anos fica "Aguardando termo do responsável"; termo registrado libera a indicação (`US2-c3`) em `apps/api/test/integracao/menores.spec.ts` [FR-011]
-- [ ] T045 [P] [US2] Integração: organização com responsável; não aparece em busca de acesso; vínculo e desligamento (`US2-c4`) em `apps/api/test/integracao/organizacoes.spec.ts` [FR-009]
-- [ ] T046 [P] [US2] Integração: busca por nome, CPF (via `POST`), CNPJ, e-mail e projeto; resposta nunca traz CPF completo; busca sem acento; < 1 s com 5.000 pessoas (`SC-007`) em `apps/api/test/integracao/busca.spec.ts` [FR-012, FR-014]
-- [ ] T047 [P] [US2] Integração: alerta de histórico (descredenciada ou revogada) sem bloqueio (`US2-c5`) em `apps/api/test/integracao/alerta-historico.spec.ts` [FR-015]
+- [x] T043 [P] [US2] Integração: cadastro de pessoa com foto → situação "Sem autorização"; CPF inválido, CPF e e-mail duplicados com `pessoaId` (`US2-c1`, `US2-c2`) em `apps/api/test/integracao/pessoas.spec.ts` [FR-008, FR-010]
+- [x] T044 [P] [US2] Integração: menor de 18 anos fica "Aguardando termo do responsável"; termo registrado libera a indicação (`US2-c3`) em `apps/api/test/integracao/menores.spec.ts` [FR-011]
+- [x] T045 [P] [US2] Integração: organização com responsável; não aparece em busca de acesso; vínculo e desligamento (`US2-c4`) em `apps/api/test/integracao/organizacoes.spec.ts` [FR-009]
+- [x] T046 [P] [US2] Integração: busca por nome, CPF (via `POST`), CNPJ, e-mail e projeto; resposta nunca traz CPF completo; busca sem acento; < 1 s com 5.000 pessoas (`SC-007`) em `apps/api/test/integracao/busca.spec.ts` [FR-012, FR-014]
+- [ ] T047 [P] [US2] Integração: alerta de histórico (descredenciada ou revogada) sem bloqueio (`US2-c5`) em `apps/api/test/integracao/alerta-historico.spec.ts` [FR-015] _(adiada para a US5: depende de descredenciamento/revogação)_
 - [ ] T048 [P] [US2] E2E Playwright do fluxo de Carla (quickstart US2) + axe-core em `apps/web/e2e/us2-pessoas.spec.ts`
 
 ### Implementação
-- [ ] T049 [US2] Migração e schema: `pessoa`, `termo_responsavel`, `vinculo_organizacao` (a tabela `organizacao` já foi criada na T036).
-- [ ] T050 [P] [US2] `packages/contratos`: schemas de pessoa, organização, vínculo, termo e busca.
-- [ ] T051 [US2] `apps/api/src/modulos/pessoas/` (MVC+RS: controller, view, service e repository): cadastro com campos cifrados, `cpf_hmac`, `cpf_meio`, `e_menor_ate`, foto, termo do responsável, vínculos [FR-008 a FR-011].
-- [ ] T052 [US2] `apps/api/src/modulos/pessoas/busca.repository.ts`: repositório de busca com uma implementação por banco (collation no MySQL, `unaccent` no PostgreSQL), `POST /pessoas/busca` para CPF; resposta com `situacaoAcesso` mínima (cálculo completo na US3) [FR-012, FR-014].
-- [ ] T053 [US2] Ficha completa auditada (permissão `ver_ficha_completa`, ação de auditoria `pessoa.ver_ficha_completa`) para pessoas e organizações, e alerta de histórico; teste: Recepção recebe 403 ao pedir a ficha completa [FR-013, FR-015, FR-039; SC-008].
+- [x] T049 [US2] Migração e schema: `pessoa`, `termo_responsavel`, `vinculo_organizacao` (a tabela `organizacao` já foi criada na T036).
+- [x] T050 [P] [US2] `packages/contratos`: schemas de pessoa, organização, vínculo, termo e busca.
+- [x] T051 [US2] `apps/api/src/modulos/pessoas/` (MVC+RS: controller, view, service e repository): cadastro com campos cifrados, `cpf_hmac`, `cpf_meio`, `e_menor_ate`, foto, termo do responsável, vínculos [FR-008 a FR-011].
+- [x] T052 [US2] `apps/api/src/modulos/pessoas/busca.repository.ts`: repositório de busca com uma implementação por banco (collation no MySQL, `unaccent` no PostgreSQL), `POST /pessoas/busca` para CPF; resposta com `situacaoAcesso` mínima (cálculo completo na US3) [FR-012, FR-014]. _Desvio: sem implementação por banco; a busca usa a coluna normalizada `texto_busca` (sem acento, minúscula) em `pessoas.repository.ts`, igual nos dois bancos._
+- [x] T053 [US2] Ficha completa auditada (permissão `ver_ficha_completa`, ação de auditoria `pessoa.ver_ficha_completa`) para pessoas e organizações, e alerta de histórico; teste: Recepção recebe 403 ao pedir a ficha completa [FR-013, FR-015, FR-039; SC-008].
 - [ ] T054 [P] [US2] `apps/web`: telas `/pessoas/*` e `/organizacoes/*` (listas com CPF mascarado, ficha, cadastro, termo do responsável).
 
 **Checkpoint**: US2 funciona e é testável sozinha.

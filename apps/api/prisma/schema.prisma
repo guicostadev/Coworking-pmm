@@ -172,6 +172,9 @@ model Arquivo {
   criadoEm      DateTime             @default(now()) @map("criado_em")
   criadoPor     String?              @map("criado_por") @db.VarChar(36)
 
+  fotosDePessoas Pessoa[]
+  termos         TermoResponsavel[]
+
   @@index([eliminaApos])
   @@map("arquivo")
 }
@@ -412,12 +415,15 @@ model Organizacao {
   telefone         String?         @db.VarChar(30)
   projetoNome      String?         @map("projeto_nome") @db.VarChar(120)
   projetoDescricao String?         @map("projeto_descricao") @db.VarChar(500)
+  /// Razão social, fantasia, CNPJ e projeto sem acento e em minúsculas, para a busca (portável).
+  textoBusca       String          @default("") @map("texto_busca") @db.VarChar(700)
   criadoEm         DateTime        @default(now()) @map("criado_em")
   atualizadoEm     DateTime        @updatedAt @map("atualizado_em")
   criadoPor        String?         @map("criado_por") @db.VarChar(36)
   atualizadoPor    String?         @map("atualizado_por") @db.VarChar(36)
 
-  acoes Acao[]
+  acoes    Acao[]
+  vinculos VinculoOrganizacao[]
 
   @@map("organizacao")
 }
@@ -474,4 +480,105 @@ model DocumentoNormativo {
   @@unique([tipo, versao])
   @@index([tipo, vigenteDesde])
   @@map("documento_normativo")
+}
+
+// ───────── US2: pessoas, termo do responsável e vínculos ─────────
+
+enum PerfilPessoa {
+  EMPREENDEDOR
+  STARTUP
+  AUTONOMO
+  ESTUDANTE
+  PESQUISADOR
+  AGENTE_INOVACAO
+  ALUNO_ACAO
+  REPRESENTANTE_INSTITUICAO
+}
+
+enum SituacaoCadastro {
+  COMPLETO
+  AGUARDANDO_TERMO_RESPONSAVEL
+  RECUSADO
+  ANONIMIZADO
+}
+
+enum PapelVinculo {
+  RESPONSAVEL
+  INTEGRANTE
+}
+
+/// Pessoa que usa o espaço. CPF, nascimento e telefone ficam cifrados (AES-256-GCM); o CPF também
+/// vira HMAC (índice cego) para unicidade e busca exata (research R9).
+model Pessoa {
+  id                String           @id @db.VarChar(36)
+  nomeCompleto      String           @map("nome_completo") @db.VarChar(150)
+  nomeSocial        String?          @map("nome_social") @db.VarChar(150)
+  cpfCifrado        Bytes            @map("cpf_cifrado")
+  cpfHmac           String           @unique @map("cpf_hmac") @db.VarChar(64)
+  /// Dígitos 4 a 9 do CPF, só para a máscara `***.456.789-**`.
+  cpfMeio           String           @map("cpf_meio") @db.VarChar(6)
+  nascimentoCifrado Bytes            @map("nascimento_cifrado")
+  /// Data em que completa 18 anos; permite saber se é menor sem decifrar o nascimento.
+  eMenorAte         DateTime         @map("e_menor_ate") @db.Date
+  email             String           @unique @db.VarChar(254)
+  telefoneCifrado   Bytes            @map("telefone_cifrado")
+  perfil            PerfilPessoa
+  projetoNome       String?          @map("projeto_nome") @db.VarChar(120)
+  projetoDescricao  String?          @map("projeto_descricao") @db.VarChar(500)
+  fotoId            String?          @map("foto_id") @db.VarChar(36)
+  /// Nome, nome social, e-mail e projeto sem acento e em minúsculas, para a busca (portável).
+  textoBusca        String           @map("texto_busca") @db.VarChar(700)
+  situacaoCadastro  SituacaoCadastro @default(COMPLETO) @map("situacao_cadastro")
+  anonimizadoEm     DateTime?        @map("anonimizado_em")
+  criadoEm          DateTime         @default(now()) @map("criado_em")
+  atualizadoEm      DateTime         @updatedAt @map("atualizado_em")
+  criadoPor         String?          @map("criado_por") @db.VarChar(36)
+  atualizadoPor     String?          @map("atualizado_por") @db.VarChar(36)
+
+  foto     Arquivo?             @relation(fields: [fotoId], references: [id], onDelete: SetNull)
+  termo    TermoResponsavel?
+  vinculos VinculoOrganizacao[]
+
+  @@index([situacaoCadastro])
+  @@index([perfil])
+  @@map("pessoa")
+}
+
+/// Termo de consentimento do responsável legal de pessoa menor de 18 anos (LGPD, art. 14).
+model TermoResponsavel {
+  id                    String   @id @db.VarChar(36)
+  pessoaId              String   @unique @map("pessoa_id") @db.VarChar(36)
+  responsavelNome       String   @map("responsavel_nome") @db.VarChar(150)
+  responsavelCpfHmac    String   @map("responsavel_cpf_hmac") @db.VarChar(64)
+  responsavelCpfCifrado Bytes    @map("responsavel_cpf_cifrado")
+  parentesco            String   @db.VarChar(40)
+  arquivoId             String?  @map("arquivo_id") @db.VarChar(36)
+  registradoEm          DateTime @default(now()) @map("registrado_em")
+  registradoPor         String?  @map("registrado_por") @db.VarChar(36)
+
+  pessoa  Pessoa   @relation(fields: [pessoaId], references: [id], onDelete: Cascade)
+  arquivo Arquivo? @relation(fields: [arquivoId], references: [id], onDelete: SetNull)
+
+  @@map("termo_responsavel")
+}
+
+/// Pessoa ligada a uma organização (responsável ou integrante). Desligar preenche `fim`.
+model VinculoOrganizacao {
+  id            String       @id @db.VarChar(36)
+  organizacaoId String       @map("organizacao_id") @db.VarChar(36)
+  pessoaId      String       @map("pessoa_id") @db.VarChar(36)
+  papel         PapelVinculo
+  inicio        DateTime     @db.Date
+  fim           DateTime?    @db.Date
+  criadoEm      DateTime     @default(now()) @map("criado_em")
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em")
+  criadoPor     String?      @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?      @map("atualizado_por") @db.VarChar(36)
+
+  organizacao Organizacao @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+  pessoa      Pessoa      @relation(fields: [pessoaId], references: [id], onDelete: Cascade)
+
+  @@index([organizacaoId, pessoaId])
+  @@index([pessoaId])
+  @@map("vinculo_organizacao")
 }

@@ -35,6 +35,9 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
   process.env.APP_AMBIENTE = 'desenvolvimento';
   process.env.APP_URL = 'http://localhost';
   process.env.LOG_NIVEL = 'silent';
+  // Chaves fixas só de teste (32 bytes em base64): cifra de campo e índice cego do CPF.
+  process.env.CHAVE_CIFRA ??= Buffer.alloc(32, 7).toString('base64');
+  process.env.CHAVE_HMAC ??= Buffer.alloc(32, 9).toString('base64');
   process.env.SMTP_URL = 'memoria:';
   process.env.LIMITE_LOGIN_POR_MINUTO ??= '1000';
   const app = await criarApp(modulosExtras);
@@ -51,6 +54,10 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
     async limpar() {
       // Ordem respeita as chaves estrangeiras.
       await prisma.registroAuditoria.deleteMany();
+      await prisma.termoResponsavel.deleteMany();
+      await prisma.vinculoOrganizacao.deleteMany();
+      await prisma.pessoa.deleteMany();
+      await prisma.arquivo.deleteMany();
       await prisma.acaoHorario.deleteMany();
       await prisma.acao.deleteMany();
       await prisma.organizacao.deleteMany();
