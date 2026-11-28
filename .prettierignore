@@ -5,3 +5,5 @@ coverage
 pnpm-lock.yaml
 specs
 next-env.d.ts
+apps/api/src/gerado
+apps/api/prisma/schema.postgres.prisma

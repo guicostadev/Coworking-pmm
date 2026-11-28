@@ -9,3 +9,5 @@ coverage
 playwright-report
 test-results
 apps/web/next-env.d.ts
+apps/api/src/gerado
+apps/api/prisma/schema.postgres.prisma

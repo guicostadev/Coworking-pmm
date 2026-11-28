@@ -1,0 +1,237 @@
+// Esquema da API (feature 001 — fundação). Fonte única para MySQL (agora) e PostgreSQL (depois).
+// Regras de portabilidade: db/portabilidade.md. Só tipos nativos com equivalente nos dois bancos
+// (@db.VarChar, @db.Text, @db.Date); nada de colunas geradas, índices parciais ou triggers.
+// Para gerar a versão PostgreSQL: node scripts/schema-postgres.mjs
+generator client {
+  provider = "prisma-client"
+  output   = "../src/gerado/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ───────── Equipe e autenticação (Better Auth usa os nomes de campo em inglês) ─────────
+
+/// Servidor com conta no painel (FR-033, FR-035). Modelo `user` do Better Auth.
+model Servidor {
+  id               String    @id @db.VarChar(36)
+  name             String    @map("nome") @db.VarChar(150)
+  email            String    @unique @db.VarChar(254)
+  emailVerified    Boolean   @default(false) @map("email_verificado")
+  image            String?   @db.VarChar(500)
+  username         String?   @unique @map("usuario") @db.VarChar(60)
+  displayUsername  String?   @map("usuario_exibicao") @db.VarChar(60)
+  ativo            Boolean   @default(true)
+  desativadoEm     DateTime? @map("desativado_em")
+  deveTrocarSenha  Boolean   @default(false) @map("deve_trocar_senha")
+  tentativasFalhas Int       @default(0) @map("tentativas_falhas")
+  bloqueadoAte     DateTime? @map("bloqueado_ate")
+  createdAt        DateTime  @default(now()) @map("criado_em")
+  updatedAt        DateTime  @updatedAt @map("atualizado_em")
+
+  sessoes    Sessao[]
+  contas     Conta[]
+  perfis     ServidorPerfil[]
+  auditorias RegistroAuditoria[]
+
+  @@map("servidor")
+}
+
+/// Sessão do painel; desativar o servidor apaga as sessões (FR-035). Modelo `session`.
+model Sessao {
+  id        String   @id @db.VarChar(36)
+  expiresAt DateTime @map("expira_em")
+  token     String   @unique @db.VarChar(191)
+  ipAddress String?  @map("ip") @db.VarChar(45)
+  userAgent String?  @map("agente") @db.VarChar(500)
+  userId    String   @map("servidor_id") @db.VarChar(36)
+  createdAt DateTime @default(now()) @map("criado_em")
+  updatedAt DateTime @updatedAt @map("atualizado_em")
+
+  servidor Servidor @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessao")
+}
+
+/// Credencial do servidor (hash da senha guardado pelo Better Auth). Modelo `account`.
+model Conta {
+  id                    String    @id @db.VarChar(36)
+  accountId             String    @map("conta_externa_id") @db.VarChar(191)
+  providerId            String    @map("provedor") @db.VarChar(60)
+  userId                String    @map("servidor_id") @db.VarChar(36)
+  accessToken           String?   @map("token_acesso") @db.Text
+  refreshToken          String?   @map("token_renovacao") @db.Text
+  idToken               String?   @map("token_id") @db.Text
+  accessTokenExpiresAt  DateTime? @map("token_acesso_expira_em")
+  refreshTokenExpiresAt DateTime? @map("token_renovacao_expira_em")
+  scope                 String?   @db.VarChar(500)
+  password              String?   @map("senha_hash") @db.VarChar(500)
+  createdAt             DateTime  @default(now()) @map("criado_em")
+  updatedAt             DateTime  @updatedAt @map("atualizado_em")
+
+  servidor Servidor @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("conta")
+}
+
+/// Tokens de curta duração (redefinição de senha, códigos por e-mail). Modelo `verification`.
+model Verificacao {
+  id         String   @id @db.VarChar(36)
+  identifier String   @map("identificador") @db.VarChar(254)
+  value      String   @map("valor") @db.VarChar(500)
+  expiresAt  DateTime @map("expira_em")
+  createdAt  DateTime @default(now()) @map("criado_em")
+  updatedAt  DateTime @updatedAt @map("atualizado_em")
+
+  @@index([identifier])
+  @@map("verificacao")
+}
+
+/// Perfil interno configurável (FR-034). `sistema` marca os perfis padrão.
+model Perfil {
+  id            String   @id @db.VarChar(36)
+  nome          String   @unique @db.VarChar(60)
+  sistema       Boolean  @default(false)
+  criadoEm      DateTime @default(now()) @map("criado_em")
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+  criadoPor     String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?  @map("atualizado_por") @db.VarChar(36)
+
+  permissoes PerfilPermissao[]
+  servidores ServidorPerfil[]
+
+  @@map("perfil")
+}
+
+/// Permissão concedida a um perfil (códigos em `@coworking/contratos`).
+model PerfilPermissao {
+  perfilId  String @map("perfil_id") @db.VarChar(36)
+  permissao String @db.VarChar(60)
+
+  perfil Perfil @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+
+  @@id([perfilId, permissao])
+  @@map("perfil_permissao")
+}
+
+/// Um servidor pode ter mais de um perfil (FR-034).
+model ServidorPerfil {
+  servidorId String @map("servidor_id") @db.VarChar(36)
+  perfilId   String @map("perfil_id") @db.VarChar(36)
+
+  servidor Servidor @relation(fields: [servidorId], references: [id], onDelete: Cascade)
+  perfil   Perfil   @relation(fields: [perfilId], references: [id])
+
+  @@id([servidorId, perfilId])
+  @@index([perfilId])
+  @@map("servidor_perfil")
+}
+
+// ───────── Auditoria, arquivos, calendário, confirmações e retenção ─────────
+
+/// Log de auditoria, somente inserção (FR-039). `antes` e `depois` nunca levam CPF, nascimento ou telefone.
+model RegistroAuditoria {
+  id           String   @id @db.VarChar(36)
+  ocorridoEm   DateTime @default(now()) @map("ocorrido_em")
+  servidorId   String?  @map("servidor_id") @db.VarChar(36)
+  ator         String   @default("SERVIDOR") @db.VarChar(20)
+  acao         String   @db.VarChar(60)
+  entidade     String   @db.VarChar(40)
+  entidadeId   String?  @map("entidade_id") @db.VarChar(36)
+  antes        Json?
+  depois       Json?
+  requisicaoId String?  @map("requisicao_id") @db.VarChar(36)
+
+  servidor Servidor? @relation(fields: [servidorId], references: [id])
+
+  @@index([ocorridoEm])
+  @@index([entidade, entidadeId])
+  @@index([servidorId])
+  @@map("registro_auditoria")
+}
+
+enum ClassificacaoArquivo {
+  FOTO
+  TERMO
+  DOCUMENTO
+  IMPORTACAO
+}
+
+/// Metadados de arquivos guardados no volume criptografado (fotos, termos, planilhas).
+model Arquivo {
+  id            String               @id @db.VarChar(36)
+  caminho       String               @db.VarChar(500)
+  tipoMime      String               @map("tipo_mime") @db.VarChar(100)
+  tamanho       Int
+  sha256        String               @db.VarChar(64)
+  classificacao ClassificacaoArquivo
+  eliminaApos   DateTime?            @map("elimina_apos") @db.Date
+  criadoEm      DateTime             @default(now()) @map("criado_em")
+  criadoPor     String?              @map("criado_por") @db.VarChar(36)
+
+  @@index([eliminaApos])
+  @@map("arquivo")
+}
+
+enum AbrangenciaFeriado {
+  NACIONAL
+  ESTADUAL
+  MUNICIPAL
+  PONTO_FACULTATIVO
+}
+
+/// Feriados e pontos facultativos usados na contagem de dias úteis.
+model Feriado {
+  id            String             @id @db.VarChar(36)
+  data          DateTime           @unique @db.Date
+  descricao     String             @db.VarChar(120)
+  abrangencia   AbrangenciaFeriado
+  criadoEm      DateTime           @default(now()) @map("criado_em")
+  atualizadoEm  DateTime           @updatedAt @map("atualizado_em")
+  criadoPor     String?            @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?            @map("atualizado_por") @db.VarChar(36)
+
+  @@map("feriado")
+}
+
+enum FinalidadeCodigo {
+  ACEITE_TERMINAL
+}
+
+/// Código de 6 dígitos enviado por e-mail (aceite no terminal). Guarda só o hash.
+model CodigoConfirmacao {
+  id           String           @id @db.VarChar(36)
+  emailDestino String           @map("email_destino") @db.VarChar(254)
+  finalidade   FinalidadeCodigo
+  codigoHash   String           @map("codigo_hash") @db.VarChar(64)
+  expiraEm     DateTime         @map("expira_em")
+  tentativas   Int              @default(0)
+  usadoEm      DateTime?        @map("usado_em")
+  criadoEm     DateTime         @default(now()) @map("criado_em")
+
+  @@index([emailDestino, finalidade])
+  @@index([expiraEm])
+  @@map("codigo_confirmacao")
+}
+
+enum TipoRetencao {
+  CADASTRO_RECUSADO_OU_INCOMPLETO
+  MENOR_AGUARDANDO_TERMO
+  TERMO_RESPONSAVEL
+  FOTO_ROSTO
+  LOG_AUDITORIA
+}
+
+/// Prazos de retenção por tipo de dado (FR-042); padrões do README, a validar com o DPO.
+model RegraRetencao {
+  tipo          TipoRetencao @id
+  prazoDias     Int          @map("prazo_dias")
+  referencia    String       @db.VarChar(255)
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em")
+  atualizadoPor String?      @map("atualizado_por") @db.VarChar(36)
+
+  @@map("regra_retencao")
+}
