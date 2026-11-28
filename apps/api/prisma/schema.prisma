@@ -235,3 +235,243 @@ model RegraRetencao {
 
   @@map("regra_retencao")
 }
+
+// ───────── US1: funcionamento, espaços, programas, editais, modalidades, ações e documentos ─────────
+// Horários ficam em texto `HH:MM` (VARCHAR(5)): evita fuso e diferenças de TIME entre MySQL e
+// PostgreSQL, e a comparação `fim > inicio` funciona como texto.
+
+enum TipoExcecao {
+  FECHADO
+  HORARIO_ESPECIAL
+}
+
+enum TipoDocumentoNormativo {
+  REGIMENTO
+  TERMO_AUTORIZACAO
+}
+
+enum TipoOrganizacao {
+  EMPRESA
+  STARTUP
+  INSTITUICAO
+}
+
+/// Versão do horário semanal do coworking, com a data a partir da qual vale (FR-002).
+model ConfiguracaoFuncionamento {
+  id            String   @id @db.VarChar(36)
+  vigenteDesde  DateTime @unique @map("vigente_desde") @db.Date
+  observacao    String?  @db.VarChar(255)
+  criadoEm      DateTime @default(now()) @map("criado_em")
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+  criadoPor     String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?  @map("atualizado_por") @db.VarChar(36)
+
+  turnos Turno[]
+
+  @@map("configuracao_funcionamento")
+}
+
+/// Turno de um dia da semana (0 = domingo … 6 = sábado). `exigeReserva` marca o noturno.
+model Turno {
+  id             String   @id @db.VarChar(36)
+  configuracaoId String   @map("configuracao_id") @db.VarChar(36)
+  diaSemana      Int      @map("dia_semana") @db.SmallInt
+  nome           String   @db.VarChar(40)
+  inicio         String   @db.VarChar(5)
+  fim            String   @db.VarChar(5)
+  exigeReserva   Boolean  @default(false) @map("exige_reserva")
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em")
+
+  configuracao ConfiguracaoFuncionamento @relation(fields: [configuracaoId], references: [id])
+
+  @@index([configuracaoId, diaSemana])
+  @@map("turno")
+}
+
+/// Espaço de trabalho com capacidade em pessoas (FR-003).
+model EspacoTrabalho {
+  id            String   @id @db.VarChar(36)
+  nome          String   @unique @db.VarChar(80)
+  capacidade    Int      @db.SmallInt
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now()) @map("criado_em")
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+  criadoPor     String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?  @map("atualizado_por") @db.VarChar(36)
+
+  excecoes ExcecaoData[]
+
+  @@map("espaco_trabalho")
+}
+
+/// Fechamento ou horário especial numa data, do coworking inteiro (`espacoId` nulo) ou de um espaço.
+model ExcecaoData {
+  id            String      @id @db.VarChar(36)
+  data          DateTime    @db.Date
+  espacoId      String?     @map("espaco_id") @db.VarChar(36)
+  tipo          TipoExcecao
+  inicio        String?     @db.VarChar(5)
+  fim           String?     @db.VarChar(5)
+  motivo        String      @db.VarChar(255)
+  criadoEm      DateTime    @default(now()) @map("criado_em")
+  atualizadoEm  DateTime    @updatedAt @map("atualizado_em")
+  criadoPor     String?     @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?     @map("atualizado_por") @db.VarChar(36)
+
+  espaco EspacoTrabalho? @relation(fields: [espacoId], references: [id])
+
+  @@index([data])
+  @@index([espacoId])
+  @@map("excecao_data")
+}
+
+/// Política pública à qual o uso está ligado (ex.: Programa Impulso Maringá).
+model Programa {
+  id            String   @id @db.VarChar(36)
+  nome          String   @unique @db.VarChar(120)
+  descricao     String?  @db.Text
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now()) @map("criado_em")
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+  criadoPor     String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?  @map("atualizado_por") @db.VarChar(36)
+
+  editais Edital[]
+  acoes   Acao[]
+
+  @@map("programa")
+}
+
+/// Edital com vagas e regras de renovação, PJ e idade (FR-004, FR-006).
+model Edital {
+  id                  String   @id @db.VarChar(36)
+  programaId          String   @map("programa_id") @db.VarChar(36)
+  numero              String   @db.VarChar(20)
+  ano                 Int      @db.SmallInt
+  linkPublicacao      String?  @map("link_publicacao") @db.VarChar(500)
+  vigenciaInicio      DateTime @map("vigencia_inicio") @db.Date
+  vigenciaFim         DateTime @map("vigencia_fim") @db.Date
+  vagasTotal          Int      @map("vagas_total") @db.SmallInt
+  vigenciaPadraoMeses Int      @default(6) @map("vigencia_padrao_meses") @db.SmallInt
+  permiteRenovacao    Boolean  @default(true) @map("permite_renovacao")
+  exigePjRenovacaoPf  Boolean  @default(false) @map("exige_pj_renovacao_pf")
+  idadeMinima         Int      @default(0) @map("idade_minima") @db.SmallInt
+  aceitaMenores       Boolean  @default(false) @map("aceita_menores")
+  criadoEm            DateTime @default(now()) @map("criado_em")
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em")
+  criadoPor           String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor       String?  @map("atualizado_por") @db.VarChar(36)
+
+  programa    Programa     @relation(fields: [programaId], references: [id])
+  modalidades Modalidade[]
+
+  @@unique([programaId, numero, ano])
+  @@map("edital")
+}
+
+/// Forma de ocupação de um edital: frequência semanal, carga horária (minutos), turnos e vagas (FR-005).
+model Modalidade {
+  id                      String   @id @db.VarChar(36)
+  editalId                String   @map("edital_id") @db.VarChar(36)
+  nome                    String   @db.VarChar(80)
+  frequenciaMinDiasSemana Int      @map("frequencia_min_dias_semana") @db.SmallInt
+  cargaHorariaSemanalMin  Int      @map("carga_horaria_semanal_min") @db.SmallInt
+  vagas                   Int      @db.SmallInt
+  criadoEm                DateTime @default(now()) @map("criado_em")
+  atualizadoEm            DateTime @updatedAt @map("atualizado_em")
+  criadoPor               String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor           String?  @map("atualizado_por") @db.VarChar(36)
+
+  edital Edital            @relation(fields: [editalId], references: [id])
+  turnos ModalidadeTurno[]
+
+  @@unique([editalId, nome])
+  @@map("modalidade")
+}
+
+/// Turnos (por nome) em que a modalidade pode usar o espaço.
+model ModalidadeTurno {
+  modalidadeId String @map("modalidade_id") @db.VarChar(36)
+  nomeTurno    String @map("nome_turno") @db.VarChar(40)
+
+  modalidade Modalidade @relation(fields: [modalidadeId], references: [id], onDelete: Cascade)
+
+  @@id([modalidadeId, nomeTurno])
+  @@map("modalidade_turno")
+}
+
+/// PJ titular ou de vínculo; não é usuária (FR-009). Cadastro completo na US2.
+model Organizacao {
+  id               String          @id @db.VarChar(36)
+  tipo             TipoOrganizacao
+  cnpj             String          @unique @db.VarChar(14)
+  razaoSocial      String          @map("razao_social") @db.VarChar(150)
+  nomeFantasia     String?         @map("nome_fantasia") @db.VarChar(150)
+  email            String?         @db.VarChar(254)
+  telefone         String?         @db.VarChar(30)
+  projetoNome      String?         @map("projeto_nome") @db.VarChar(120)
+  projetoDescricao String?         @map("projeto_descricao") @db.VarChar(500)
+  criadoEm         DateTime        @default(now()) @map("criado_em")
+  atualizadoEm     DateTime        @updatedAt @map("atualizado_em")
+  criadoPor        String?         @map("criado_por") @db.VarChar(36)
+  atualizadoPor    String?         @map("atualizado_por") @db.VarChar(36)
+
+  acoes Acao[]
+
+  @@map("organizacao")
+}
+
+/// Ação, projeto ou curso de uma instituição parceira; faz o papel de edital e modalidade (FR-004A).
+model Acao {
+  id            String   @id @db.VarChar(36)
+  nome          String   @db.VarChar(120)
+  organizacaoId String   @map("organizacao_id") @db.VarChar(36)
+  programaId    String?  @map("programa_id") @db.VarChar(36)
+  periodoInicio DateTime @map("periodo_inicio") @db.Date
+  periodoFim    DateTime @map("periodo_fim") @db.Date
+  vagas         Int      @db.SmallInt
+  criadoEm      DateTime @default(now()) @map("criado_em")
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+  criadoPor     String?  @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?  @map("atualizado_por") @db.VarChar(36)
+
+  organizacao Organizacao   @relation(fields: [organizacaoId], references: [id])
+  programa    Programa?     @relation(fields: [programaId], references: [id])
+  horarios    AcaoHorario[]
+
+  @@index([organizacaoId])
+  @@index([programaId])
+  @@map("acao")
+}
+
+/// Dia da semana e turno (por nome) de uso da ação.
+model AcaoHorario {
+  acaoId    String @map("acao_id") @db.VarChar(36)
+  diaSemana Int    @map("dia_semana") @db.SmallInt
+  nomeTurno String @map("nome_turno") @db.VarChar(40)
+
+  acao Acao @relation(fields: [acaoId], references: [id], onDelete: Cascade)
+
+  @@id([acaoId, diaSemana, nomeTurno])
+  @@map("acao_horario")
+}
+
+/// Versão do Regimento ou do Termo de Autorização de Uso; uma vigente por tipo (FR-007).
+model DocumentoNormativo {
+  id            String                 @id @db.VarChar(36)
+  tipo          TipoDocumentoNormativo
+  identificacao String                 @db.VarChar(120)
+  versao        String                 @db.VarChar(20)
+  vigenteDesde  DateTime               @map("vigente_desde") @db.Date
+  link          String?                @db.VarChar(500)
+  textoHash     String                 @map("texto_hash") @db.VarChar(64)
+  criadoEm      DateTime               @default(now()) @map("criado_em")
+  atualizadoEm  DateTime               @updatedAt @map("atualizado_em")
+  criadoPor     String?                @map("criado_por") @db.VarChar(36)
+  atualizadoPor String?                @map("atualizado_por") @db.VarChar(36)
+
+  @@unique([tipo, versao])
+  @@index([tipo, vigenteDesde])
+  @@map("documento_normativo")
+}
