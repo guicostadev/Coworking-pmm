@@ -1,8 +1,6 @@
 import { PrismaClient } from '../../src/gerado/prisma/client.js';
 import { inject } from 'vitest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { gerarGrants, tabelasDoSchema } from '../../scripts/gerar-grants.mjs';
-import { readFileSync } from 'node:fs';
 import { AuditoriaService } from '../../src/comum/auditoria/auditoria.service.js';
 import { criarAdaptador } from '../../src/comum/prisma/adaptador.js';
 import { novoId } from '../../src/comum/ids.js';
@@ -75,34 +73,9 @@ describe('log de auditoria (FR-039)', () => {
   });
 
   it('o usuário da aplicação só consegue inserir e consultar a auditoria (sem UPDATE nem DELETE)', async () => {
-    const tipo = inject('bancoTipo');
-    const url = new URL(inject('bancoUrl'));
-    const banco = url.pathname.replace('/', '');
-    const usuario = 'app_teste';
-    const senha = 'app-teste-senha';
-    const tabelas = tabelasDoSchema(
-      readFileSync(new URL('../../prisma/schema.prisma', import.meta.url), 'utf8'),
-    );
-    // Criar usuário e conceder privilégios exige administrador: no MySQL do contêiner é o root;
-    // no PostgreSQL o usuário do teste já é superusuário.
-    const urlAdmin = new URL(url);
-    if (tipo === 'mysql' && !process.env.TEST_DATABASE_URL) {
-      urlAdmin.username = 'root';
-      urlAdmin.password = 'root';
-    }
-    const admin = new PrismaClient({ adapter: criarAdaptador(urlAdmin.toString()) });
-    try {
-      if (tipo === 'mysql') await admin.$executeRawUnsafe(`DROP USER IF EXISTS '${usuario}'@'%'`);
-      for (const sql of gerarGrants({ dialeto: tipo, usuario, senha, banco, tabelas })) {
-        await admin.$executeRawUnsafe(sql);
-      }
-    } finally {
-      await admin.$disconnect();
-    }
-    const restrita = new URL(url);
-    restrita.username = usuario;
-    restrita.password = senha;
-    const app = new PrismaClient({ adapter: criarAdaptador(restrita.toString()) });
+    // O usuário restrito é criado no globalSetup, igual ao de produção (scripts/gerar-grants.mjs).
+    const restrita = inject('bancoUrlRestrita');
+    const app = new PrismaClient({ adapter: criarAdaptador(restrita) });
     try {
       await app.registroAuditoria.create({
         data: { id: novoId(), acao: 'teste', entidade: 'teste' },
