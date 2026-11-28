@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile --filter @coworking/api...
 COPY packages/contratos packages/contratos
 COPY apps/api apps/api
 RUN pnpm --filter @coworking/contratos build && pnpm --filter @coworking/api build
-RUN pnpm --filter @coworking/api deploy --prod /out
+RUN pnpm --filter @coworking/api deploy --legacy --prod /out
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
