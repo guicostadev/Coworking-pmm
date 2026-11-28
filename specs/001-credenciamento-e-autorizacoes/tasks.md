@@ -39,7 +39,7 @@
 - [ ] T014 [P] Teste de integração da auditoria: gravação na mesma transação (rollback não deixa registro), sem CPF em claro em `antes`/`depois`, tabela só aceita INSERT e SELECT para o usuário da API em `apps/api/test/integracao/auditoria.spec.ts` [FR-039]
 
 ### Implementação
-- [ ] T015 `apps/api/prisma/schema.prisma` e primeira migração: tabelas transversais (`servidor`, `perfil`, `perfil_permissao`, `servidor_perfil`, tabelas do Better Auth, `registro_auditoria`, `arquivo`, `feriado`, `codigo_confirmacao`, `regra_retencao`) conforme `data-model.md`. Executar nos dois bancos.
+- [x] T015 `apps/api/prisma/schema.prisma` e primeira migração: tabelas transversais (`servidor`, `perfil`, `perfil_permissao`, `servidor_perfil`, tabelas do Better Auth, `registro_auditoria`, `arquivo`, `feriado`, `codigo_confirmacao`, `regra_retencao`) conforme `data-model.md`. Executar nos dois bancos.
 - [x] T016 [P] `packages/contratos`: enum de permissões (lista do `data-model.md`, seção 5, sem `exige_2fa`), códigos de erro, schemas de paginação e de erro padrão.
 - [x] T017 [P] `apps/api/src/comum/cripto/`: AES-256-GCM, HMAC-SHA-256, chaves por variável de ambiente; testes T010 passando.
 - [x] T018 [P] `apps/api/src/comum/calendario/`: `somarDiasUteis` e consulta de feriados; testes T009 passando.
