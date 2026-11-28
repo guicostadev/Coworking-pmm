@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     globals: false,
+    env: { LOG_NIVEL: 'silent' },
     include: ['test/*.spec.ts', 'test/unit/**/*.spec.ts', 'test/contrato/**/*.spec.ts'],
     testTimeout: 30000,
   },

@@ -19,6 +19,11 @@ services:
       APP_AMBIENTE: homologacao
       DATABASE_URL: mysql://coworking:coworking@mysql:3306/coworking
       SMTP_URL: smtp://mailpit:1025
+      APP_URL: http://localhost:8080
+      # Só para homologação local. Em produção os segredos vêm do orquestrador.
+      AUTH_SECRET: homologacao-troque-este-segredo-com-32-ou-mais-caracteres
+      CHAVE_CIFRA: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      CHAVE_HMAC: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
       LOG_NIVEL: info
     depends_on:
       mysql: { condition: service_healthy }

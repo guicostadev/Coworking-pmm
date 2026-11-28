@@ -34,9 +34,9 @@
 - [x] T009 [P] Teste unitário `somarDiasUteis` com feriados municipais, fim de semana e prazo de 10 dias úteis em `apps/api/test/unit/dias-uteis.spec.ts` [FR-030]
 - [x] T010 [P] Teste unitário de criptografia de campo e HMAC de CPF (cifra e decifra, índice cego estável, máscara `***.456.789-**`) em `apps/api/test/unit/cripto.spec.ts` [FR-014]
 - [x] T011 [P] Teste unitário de validação de CPF e CNPJ em `packages/contratos/test/documentos.spec.ts` [FR-010]
-- [ ] T012 [P] Teste de integração do guard de permissões: perfil sem permissão recebe 403 em 100% dos endpoints marcados (varredura automática da lista de rotas) em `apps/api/test/integracao/permissoes.spec.ts` [SC-008]
-- [ ] T013 [P] Teste de integração de login: usuário e senha, senha provisória força troca, bloqueio de 15 min após 5 erros, senha < 12 caracteres recusada, desativar conta derruba sessões em `apps/api/test/integracao/auth.spec.ts` [FR-033, FR-035]
-- [ ] T014 [P] Teste de integração da auditoria: gravação na mesma transação (rollback não deixa registro), sem CPF em claro em `antes`/`depois`, tabela só aceita INSERT e SELECT para o usuário da API em `apps/api/test/integracao/auditoria.spec.ts` [FR-039]
+- [x] T012 [P] Teste de integração do guard de permissões: perfil sem permissão recebe 403 em 100% dos endpoints marcados (varredura automática da lista de rotas) em `apps/api/test/integracao/permissoes.spec.ts` [SC-008]
+- [x] T013 [P] Teste de integração de login: usuário e senha, senha provisória força troca, bloqueio de 15 min após 5 erros, senha < 12 caracteres recusada, desativar conta derruba sessões em `apps/api/test/integracao/auth.spec.ts` [FR-033, FR-035]
+- [x] T014 [P] Teste de integração da auditoria: gravação na mesma transação (rollback não deixa registro), sem CPF em claro em `antes`/`depois`, tabela só aceita INSERT e SELECT para o usuário da API em `apps/api/test/integracao/auditoria.spec.ts` [FR-039]
 
 ### Implementação
 - [x] T015 `apps/api/prisma/schema.prisma` e primeira migração: tabelas transversais (`servidor`, `perfil`, `perfil_permissao`, `servidor_perfil`, tabelas do Better Auth, `registro_auditoria`, `arquivo`, `feriado`, `codigo_confirmacao`, `regra_retencao`) conforme `data-model.md`. Executar nos dois bancos.
@@ -44,9 +44,9 @@
 - [x] T017 [P] `apps/api/src/comum/cripto/`: AES-256-GCM, HMAC-SHA-256, chaves por variável de ambiente; testes T010 passando.
 - [x] T018 [P] `apps/api/src/comum/calendario/`: `somarDiasUteis` e consulta de feriados; testes T009 passando.
 - [x] T019 [P] `packages/contratos/src/documentos.ts`: validadores de CPF e CNPJ; testes T011 passando.
-- [ ] T020 `apps/api/src/modulos/auth/`: Better Auth montado por controlador próprio com plugin `username`, adaptador Prisma, política de senha, bloqueio, troca obrigatória, sessão com expiração de 8 h de inatividade, `GET /eu`; testes T013 passando [FR-033].
-- [ ] T021 `apps/api/src/comum/permissoes/`: decorador `@Permissao()`, guard, carga das permissões efetivas por servidor; testes T012 passando.
-- [ ] T022 `apps/api/src/comum/auditoria/`: interceptador e serviço de auditoria dentro da transação do Prisma; GRANT restrito à tabela; testes T014 passando [FR-039].
+- [x] T020 `apps/api/src/modulos/auth/`: Better Auth montado por controlador próprio com plugin `username`, adaptador Prisma, política de senha, bloqueio, troca obrigatória, sessão com expiração de 8 h de inatividade, `GET /eu`; testes T013 passando [FR-033].
+- [x] T021 `apps/api/src/comum/permissoes/`: decorador `@Permissao()`, guard, carga das permissões efetivas por servidor; testes T012 passando.
+- [x] T022 `apps/api/src/comum/auditoria/`: serviço de auditoria (`emTransacao`, `registrar`, `sanitizar`) dentro da transação do Prisma; `scripts/gerar-grants.mjs` para o usuário da API sem UPDATE/DELETE no log; GRANT restrito à tabela; testes T014 passando [FR-039].
 - [ ] T023 [P] `apps/api/src/comum/erros/`: filtro de exceções no formato `{ erro: { codigo, mensagem, campos } }`, mensagens pt-BR sem dados pessoais; proteção CSRF e limite de tentativas no login.
 - [ ] T024 [P] `apps/api/src/comum/arquivos/`: adaptador `ArmazenamentoArquivos` em volume criptografado, validação de tipo e tamanho (JPEG/PNG ≤ 5 MB).
 - [ ] T025 [P] `apps/api/src/comum/notificacoes/`: interface `CanalNotificacao` e canal e-mail (`nodemailer`, Mailpit em homologação).
