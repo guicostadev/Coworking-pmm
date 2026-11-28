@@ -67,7 +67,7 @@ Cada item: decisão, motivo, alternativas. Versões conferidas em 2026-11-27; os
 - **Decisão**: tabela `feriado` mantida pelo Administrador; função `somarDiasUteis(data, n)` na API (prazo de recurso, FR-030).
 
 ## R13. Interface
-- **Decisão**: Design System PMM v1.4 (CSS) com componentes React finos no `apps/web`; sem outra biblioteca de UI.
+- **Decisão**: Design System PMM v1.5.0 (CSS e JS oficiais, constituição IX) com componentes React finos que emitem as classes `mn-*` no `apps/web`; sem outra biblioteca de UI.
 
 ## R14. Testes
 - **Decisão**: API: Jest ou Vitest conforme o padrão do NestJS 12 (Vitest, segundo o roadmap da v12) para unitários; testes de integração com Testcontainers em **MySQL e PostgreSQL**; testes de contrato da API com Supertest. Frontend: Vitest + Testing Library; ponta a ponta com Playwright + axe-core.

@@ -23,7 +23,7 @@
 
 - [x] T001 Criar monorepo pnpm com `apps/web`, `apps/api`, `packages/contratos`, TypeScript `strict`, ESLint, Prettier e scripts raiz (`build`, `lint`, `typecheck`, `test`). Fixar versões nos `package.json`.
 - [x] T002 [P] Criar `apps/api` com NestJS 12 (Express), prefixo `/api/v1`, `@nestjs/swagger` (só em homologação), `helmet`, `nestjs-pino` sem dados pessoais e rota `/api/v1/saude`.
-- [x] T003 [P] Criar `apps/web` com Next.js 16 (App Router), React 19, React Hook Form e o CSS do Design System PMM v1.4 (tema claro e escuro) em `apps/web/src/ui/ds-pmm/`.
+- [x] T003 [P] Criar `apps/web` com Next.js 16 (App Router), React 19, React Hook Form e o CSS do Design System PMM (tema claro e escuro; reaplicado na v1.5.0 pela T130) em `apps/web/src/ui/ds-pmm/`.
 - [x] T004 [P] Criar `packages/contratos` com Zod, estrutura para schemas, tipos, enum de permissões e códigos de erro; configurar consumo pelos dois apps.
 - [x] T005 [P] Criar `docker/` com Dockerfiles de `web`, `api` e `worker`, nginx (`/` → web, `/api` → api) e `docker-compose.yml` com `mysql`, `postgres` (perfil de teste) e `mailpit`.
 - [x] T006 [P] Configurar Vitest (api e web), Supertest, Testcontainers com matriz MySQL e PostgreSQL, Playwright + axe-core e utilitário de data simulada `APP_HOJE` (só homologação).
@@ -65,6 +65,7 @@
 
 - [x] T119 Permissões (analyze A3): em `packages/contratos` e no seed (`src/seed/`), acrescentar `ver_ficha_completa` e dar `cadastrar_pessoas` e `ver_ficha_completa` ao Administrador, `ver_ficha_completa` ao Autorizador e ao Atendimento; Recepção não recebe `ver_ficha_completa`. Entregue na PR #2 (testes em `packages/contratos/test/permissoes.spec.ts`; o seed usa `PERMISSOES_PERFIL_PADRAO`). O teste de 403 da Recepção na ficha completa entra com a T053 [FR-013, FR-034; SC-008]
 - [x] T120 Autenticação (analyze M3, B5): **conferido, sem mudança de código.** Não existe tabela de segundo fator; o bloqueio por tentativas já está só em `servidor` (`tentativas_falhas`, `bloqueado_ate`), gerido pelo controlador de login, com testes (T013). O `data-model.md` §5 foi corrigido para refletir isso [FR-033]
+- [ ] T130 Design System (constituição IX, v3.1.0): reaplicar o **Design System PMM v1.5.0** em `apps/web` com o pacote oficial (`bundle.css`, `bundle.js`, tokens gerados de `tokens.json`, fontes Inter e logotipos, instalados pela skill `maringa-design-system`) em `apps/web/src/ui/ds-pmm/`; migrar login, troca de senha e moldura do painel para `mn-*` (app shell com `mn-sidebar`, ícones `mn-icon`, tema claro e escuro); remover os tokens provisórios; `suppressHydrationWarning` no `<html>` e script via `next/script`. **Bloqueia T040, T041 e T035** (e toda tela nova). Pendente: o repositório `design-system-pmm` está em rede privada; o pacote deve ser commitado por quem tem acesso ou instalado em ambiente com acesso.
 
 **Checkpoint 2A**: permissões e documentação de autenticação coerentes com o código.
 
@@ -80,15 +81,15 @@
 - [x] T032 [P] [US1] Integração: edital, modalidade "Residente 3x", soma de vagas das modalidades ≤ vagas do edital, recusa de modalidade incompatível (`US1-c3`, `US1-c4`) em `apps/api/test/integracao/editais.spec.ts` [FR-004 a FR-006]
 - [x] T033 [P] [US1] Integração: ação de instituição com período, horários e vagas; recusa se a organização não for instituição ou se o horário estiver fora do funcionamento (`US1-c5`; a instituição é criada por fixture de teste, pois o cadastro é da US2) em `apps/api/test/integracao/acoes.spec.ts` [FR-004A]
 - [x] T034 [P] [US1] Integração: versões do Regimento e do Termo, uma vigente por vez, `texto_hash` em `apps/api/test/integracao/documentos-normativos.spec.ts` [FR-007]
-- [ ] T035 [P] [US1] E2E Playwright do fluxo de Ana (quickstart US1) + axe-core em `apps/web/e2e/us1-configuracao.spec.ts`
+- [ ] T035 [P] [US1] *(depende da T130, T040 e T041)* E2E Playwright do fluxo de Ana (quickstart US1) + axe-core em `apps/web/e2e/us1-configuracao.spec.ts`
 
 ### Implementação
 - [x] T036 [US1] Migração e schema: `configuracao_funcionamento`, `turno`, `excecao_data`, `espaco_trabalho`, `programa`, `edital`, `modalidade`, `modalidade_turno`, `acao`, `acao_horario`, `documento_normativo` e também `organizacao` (necessária à FK de `acao`; a US2 só acrescenta `vinculo_organizacao` e os serviços) (CHECKs em SQL padrão, registrados em `db/portabilidade.md`).
 - [x] T037 [P] [US1] `packages/contratos`: schemas Zod de funcionamento, exceção, espaço, feriado, programa, edital, modalidade, ação e documento.
 - [x] T038 [US1] `apps/api/src/modulos/coworking/`: funcionamento vigente por data, exceções, espaços, feriados (endpoints da seção A) [FR-002, FR-003].
 - [x] T039 [US1] `apps/api/src/modulos/editais/`: programas, editais, modalidades, ações e documentos normativos (seção B), com validação de compatibilidade da carga horária [FR-004 a FR-007].
-- [ ] T040 [P] [US1] `apps/web`: telas `/coworking/*` (funcionamento, exceções, espaços, feriados).
-- [ ] T041 [P] [US1] `apps/web`: telas `/editais/*` (programas, editais, modalidades, ações, documentos normativos).
+- [ ] T040 [P] [US1] *(depende da T130)* `apps/web`: telas `/coworking/*` (funcionamento, exceções, espaços, feriados).
+- [ ] T041 [P] [US1] *(depende da T130)* `apps/web`: telas `/editais/*` (programas, editais, modalidades, ações, documentos normativos).
 - [x] T042 [US1] Seed de homologação: horário padrão (README), 20 espaços de exemplo, **Regimento vigente (Decreto nº 1846/2026) e um Termo de exemplo** (`documento_normativo`, com `texto_hash`), como o quickstart pressupõe; conferir testes T030–T035. *(Inclui o que antes constava na T027.)*
 
 **Checkpoint**: US1 funciona e é testável sozinha.
