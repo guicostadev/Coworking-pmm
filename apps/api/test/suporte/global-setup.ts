@@ -48,6 +48,9 @@ async function criarUsuarioRestrito(banco: BancoDeTeste): Promise<string> {
     tabelas,
   });
   for (const sql of comandos) await banco.admin(sql);
+  // MySQL 8.4 autentica por caching_sha2_password: o primeiro login de um usuário novo, sem TLS,
+  // precisa buscar a chave pública do servidor. Em produção, prefira TLS na conexão com o banco.
+  if (banco.tipo === 'mysql') url.searchParams.set('allowPublicKeyRetrieval', 'true');
   url.username = USUARIO_RESTRITO;
   url.password = SENHA_RESTRITA;
   return url.toString();
