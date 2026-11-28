@@ -83,9 +83,13 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @coworking/contratos build
-      - name: Gerar cliente Prisma para PostgreSQL
-        if: matrix.db == 'postgres'
-        run: pnpm --filter @coworking/api gerar:postgres
+      - name: Gerar cliente Prisma do dialeto testado
+        run: |
+          if [ "${{ matrix.db }}" = "postgres" ]; then
+            pnpm --filter @coworking/api gerar:postgres
+          else
+            pnpm --filter @coworking/api gerar
+          fi
       - run: pnpm --filter @coworking/api test:integracao
         env:
           DB: ${{ matrix.db }}
