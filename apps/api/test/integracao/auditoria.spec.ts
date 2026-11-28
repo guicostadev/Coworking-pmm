@@ -83,10 +83,21 @@ describe('log de auditoria (FR-039)', () => {
     const tabelas = tabelasDoSchema(
       readFileSync(new URL('../../prisma/schema.prisma', import.meta.url), 'utf8'),
     );
-    if (tipo === 'mysql')
-      await amb.prisma.$executeRawUnsafe(`DROP USER IF EXISTS '${usuario}'@'%'`);
-    for (const sql of gerarGrants({ dialeto: tipo, usuario, senha, banco, tabelas })) {
-      await amb.prisma.$executeRawUnsafe(sql);
+    // Criar usuário e conceder privilégios exige administrador: no MySQL do contêiner é o root;
+    // no PostgreSQL o usuário do teste já é superusuário.
+    const urlAdmin = new URL(url);
+    if (tipo === 'mysql' && !process.env.TEST_DATABASE_URL) {
+      urlAdmin.username = 'root';
+      urlAdmin.password = 'root';
+    }
+    const admin = new PrismaClient({ adapter: criarAdaptador(urlAdmin.toString()) });
+    try {
+      if (tipo === 'mysql') await admin.$executeRawUnsafe(`DROP USER IF EXISTS '${usuario}'@'%'`);
+      for (const sql of gerarGrants({ dialeto: tipo, usuario, senha, banco, tabelas })) {
+        await admin.$executeRawUnsafe(sql);
+      }
+    } finally {
+      await admin.$disconnect();
     }
     const restrita = new URL(url);
     restrita.username = usuario;
