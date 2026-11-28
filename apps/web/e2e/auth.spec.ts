@@ -20,7 +20,9 @@ test('senha errada mostra o alerta, acessível, e mantém a pessoa na tela', asy
   await page.getByLabel('Usuário').fill('ana');
   await page.getByLabel('Senha').fill('senha-errada-123');
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('alert')).toContainText('Usuário ou senha incorretos');
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Usuário ou senha incorretos' }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/entrar$/);
   await semViolacoes(page);
 });
