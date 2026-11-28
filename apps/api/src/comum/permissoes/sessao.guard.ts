@@ -4,14 +4,9 @@ import type { Permissao } from '@coworking/contratos';
 import type { Request } from 'express';
 import { fromNodeHeaders } from 'better-auth/node';
 import { AuthService } from '../../modulos/auth/auth.service.js';
+import { ServidoresService } from '../../modulos/auth/servidores.service.js';
 import { ErroNegocio } from '../erros/erro-negocio.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import {
-  POLITICA_AUTENTICADO,
-  POLITICA_PERMISSOES,
-  POLITICA_PUBLICA,
-  type ServidorAtual,
-} from './politica.js';
+import { POLITICA_AUTENTICADO, POLITICA_PERMISSOES, POLITICA_PUBLICA } from './politica.js';
 
 /** Rotas que um servidor com senha provisória ainda pode usar (FR-033). */
 const LIBERADAS_COM_SENHA_PROVISORIA = new Set([
@@ -31,7 +26,7 @@ export class SessaoGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly authService: AuthService,
-    private readonly prisma: PrismaService,
+    private readonly servidores: ServidoresService,
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
@@ -57,7 +52,7 @@ export class SessaoGuard implements CanActivate {
     });
     if (!sessao) throw new ErroNegocio(401, 'NAO_AUTENTICADO', 'É preciso entrar para continuar.');
 
-    const servidor = await this.carregar(sessao.user.id);
+    const servidor = await this.servidores.carregarAtual(sessao.user.id);
     if (!servidor)
       throw new ErroNegocio(401, 'NAO_AUTENTICADO', 'É preciso entrar para continuar.');
     req.servidor = servidor;
@@ -74,24 +69,5 @@ export class SessaoGuard implements CanActivate {
       throw new ErroNegocio(403, 'SEM_PERMISSAO', 'Você não tem permissão para esta ação.');
     }
     return true;
-  }
-
-  private async carregar(id: string): Promise<ServidorAtual | null> {
-    const s = await this.prisma.servidor.findUnique({
-      where: { id },
-      include: { perfis: { include: { perfil: { include: { permissoes: true } } } } },
-    });
-    if (!s || !s.ativo) return null; // conta desativada perde o acesso na hora (FR-035)
-    return {
-      id: s.id,
-      nome: s.name,
-      usuario: s.username,
-      email: s.email,
-      deveTrocarSenha: s.deveTrocarSenha,
-      perfis: s.perfis.map((p) => p.perfil.nome),
-      permissoes: new Set(
-        s.perfis.flatMap((p) => p.perfil.permissoes.map((x) => x.permissao as Permissao)),
-      ),
-    };
   }
 }

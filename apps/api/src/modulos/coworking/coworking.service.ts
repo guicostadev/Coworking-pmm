@@ -9,9 +9,9 @@ import { Injectable } from '@nestjs/common';
 import { hojeIso } from '../../comum/config/ambiente.js';
 import { AuditoriaService } from '../../comum/auditoria/auditoria.service.js';
 import { ErroNegocio } from '../../comum/erros/erro-negocio.js';
-import { novoId } from '../../comum/ids.js';
-import { PrismaService } from '../../comum/prisma/prisma.service.js';
-import { deData, paraData } from '../../comum/validacao.js';
+import { ehViolacaoDeUnicidade } from '../../comum/prisma/erros.js';
+import { CoworkingRepository } from './coworking.repository.js';
+import { CoworkingView } from './coworking.view.js';
 import { validarTurnos } from './regras-funcionamento.js';
 
 const MENSAGENS = {
@@ -19,51 +19,25 @@ const MENSAGENS = {
   FIM_ANTES_INICIO: 'O fim do turno deve ser depois do início.',
 } as const;
 
-const ehUnico = (e: unknown) => (e as { code?: string })?.code === 'P2002';
-
 @Injectable()
 export class CoworkingService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly repositorio: CoworkingRepository,
     private readonly auditoria: AuditoriaService,
   ) {}
 
   /** Configuração vigente na data (a de `vigenteDesde` mais recente que não passa da data). */
   async vigente(data: string) {
-    const conf = await this.prisma.configuracaoFuncionamento.findFirst({
-      where: { vigenteDesde: { lte: paraData(data) } },
-      orderBy: { vigenteDesde: 'desc' },
-      include: { turnos: true },
-    });
-    return conf;
+    return this.repositorio.configuracaoVigente(data);
   }
 
   async funcionamento(data = hojeIso()) {
-    const conf = await this.vigente(data);
-    const excecoes = await this.prisma.excecaoData.findMany({ where: { data: paraData(data) } });
-    const feriado = await this.prisma.feriado.findUnique({ where: { data: paraData(data) } });
-    return {
-      data,
-      vigenteDesde: conf ? deData(conf.vigenteDesde) : null,
-      turnos: (conf?.turnos ?? [])
-        .map((t) => ({
-          diaSemana: t.diaSemana,
-          nome: t.nome,
-          inicio: t.inicio,
-          fim: t.fim,
-          exigeReserva: t.exigeReserva,
-        }))
-        .sort((a, b) => a.diaSemana - b.diaSemana || a.inicio.localeCompare(b.inicio)),
-      excecoes: excecoes.map((e) => ({
-        id: e.id,
-        espacoId: e.espacoId,
-        tipo: e.tipo,
-        inicio: e.inicio,
-        fim: e.fim,
-        motivo: e.motivo,
-      })),
-      feriado: feriado ? { descricao: feriado.descricao, abrangencia: feriado.abrangencia } : null,
-    };
+    const [conf, excecoes, feriado] = await Promise.all([
+      this.repositorio.configuracaoVigente(data),
+      this.repositorio.excecoesDoDia(data),
+      this.repositorio.feriadoDoDia(data),
+    ]);
+    return CoworkingView.funcionamento(data, conf, excecoes, feriado);
   }
 
   async definirFuncionamento(entrada: NovaConfiguracao, servidorId: string) {
@@ -71,19 +45,15 @@ export class CoworkingService {
     if (erro) throw new ErroNegocio(422, erro, MENSAGENS[erro]);
     try {
       return await this.auditoria.emTransacao(async (tx, auditar) => {
-        const id = novoId();
-        await tx.configuracaoFuncionamento.create({
-          data: {
-            id,
-            vigenteDesde: paraData(entrada.vigenteDesde),
+        const id = await this.repositorio.criarConfiguracao(
+          {
+            vigenteDesde: entrada.vigenteDesde,
             observacao: entrada.observacao ?? null,
-            criadoPor: servidorId,
-            atualizadoPor: servidorId,
-            turnos: {
-              create: entrada.turnos.map((t) => ({ id: novoId(), ...t })),
-            },
+            turnos: entrada.turnos,
           },
-        });
+          servidorId,
+          tx,
+        );
         await auditar({
           servidorId,
           acao: 'funcionamento.definir',
@@ -91,10 +61,10 @@ export class CoworkingService {
           entidadeId: id,
           depois: entrada,
         });
-        return { id, vigenteDesde: entrada.vigenteDesde };
+        return CoworkingView.configuracaoCriada(id, entrada.vigenteDesde);
       });
     } catch (e) {
-      if (ehUnico(e)) {
+      if (ehViolacaoDeUnicidade(e)) {
         throw new ErroNegocio(
           409,
           'DATA_DUPLICADA',
@@ -115,20 +85,19 @@ export class CoworkingService {
       }
     }
     return this.auditoria.emTransacao(async (tx, auditar) => {
-      const id = novoId();
-      await tx.excecaoData.create({
-        data: {
-          id,
-          data: paraData(entrada.data),
+      const especial = entrada.tipo === 'HORARIO_ESPECIAL';
+      const id = await this.repositorio.criarExcecao(
+        {
+          data: entrada.data,
           espacoId: entrada.espacoId ?? null,
           tipo: entrada.tipo,
-          inicio: entrada.tipo === 'HORARIO_ESPECIAL' ? (entrada.inicio ?? null) : null,
-          fim: entrada.tipo === 'HORARIO_ESPECIAL' ? (entrada.fim ?? null) : null,
+          inicio: especial ? (entrada.inicio ?? null) : null,
+          fim: especial ? (entrada.fim ?? null) : null,
           motivo: entrada.motivo.trim(),
-          criadoPor: servidorId,
-          atualizadoPor: servidorId,
         },
-      });
+        servidorId,
+        tx,
+      );
       await auditar({
         servidorId,
         acao: 'excecao_data.criar',
@@ -136,18 +105,13 @@ export class CoworkingService {
         entidadeId: id,
         depois: entrada,
       });
-      return { id };
+      return CoworkingView.excecaoCriada(id);
     });
   }
 
   // ── Espaços ──
   async listarEspacos() {
-    const itens = await this.prisma.espacoTrabalho.findMany({ orderBy: { nome: 'asc' } });
-    return { itens: itens.map((e) => this.espaco(e)), total: itens.length, pagina: 1 };
-  }
-
-  private espaco(e: { id: string; nome: string; capacidade: number; ativo: boolean }) {
-    return { id: e.id, nome: e.nome, capacidade: e.capacidade, ativo: e.ativo };
+    return CoworkingView.espacos(await this.repositorio.listarEspacos());
   }
 
   private conferirCapacidade(c: number) {
@@ -164,9 +128,7 @@ export class CoworkingService {
     this.conferirCapacidade(entrada.capacidade);
     try {
       return await this.auditoria.emTransacao(async (tx, auditar) => {
-        const e = await tx.espacoTrabalho.create({
-          data: { id: novoId(), ...entrada, criadoPor: servidorId, atualizadoPor: servidorId },
-        });
+        const e = await this.repositorio.criarEspaco(entrada, servidorId, tx);
         await auditar({
           servidorId,
           acao: 'espaco.criar',
@@ -174,10 +136,10 @@ export class CoworkingService {
           entidadeId: e.id,
           depois: entrada,
         });
-        return this.espaco(e);
+        return CoworkingView.espaco(e);
       });
     } catch (e) {
-      if (ehUnico(e))
+      if (ehViolacaoDeUnicidade(e))
         throw new ErroNegocio(409, 'NOME_DUPLICADO', 'Já existe um espaço com esse nome.');
       throw e;
     }
@@ -187,24 +149,21 @@ export class CoworkingService {
     this.conferirCapacidade(entrada.capacidade);
     try {
       return await this.auditoria.emTransacao(async (tx, auditar) => {
-        const antes = await tx.espacoTrabalho.findUnique({ where: { id } });
+        const antes = await this.repositorio.espacoPorId(id, tx);
         if (!antes) throw new ErroNegocio(404, 'NAO_ENCONTRADO', 'Espaço não encontrado.');
-        const e = await tx.espacoTrabalho.update({
-          where: { id },
-          data: { ...entrada, atualizadoPor: servidorId },
-        });
+        const e = await this.repositorio.atualizarEspaco(id, entrada, servidorId, tx);
         await auditar({
           servidorId,
           acao: 'espaco.alterar',
           entidade: 'espaco_trabalho',
           entidadeId: id,
-          antes: this.espaco(antes),
-          depois: this.espaco(e),
+          antes: CoworkingView.espaco(antes),
+          depois: CoworkingView.espaco(e),
         });
-        return this.espaco(e);
+        return CoworkingView.espaco(e);
       });
     } catch (e) {
-      if (ehUnico(e))
+      if (ehViolacaoDeUnicidade(e))
         throw new ErroNegocio(409, 'NOME_DUPLICADO', 'Já existe um espaço com esse nome.');
       throw e;
     }
@@ -212,31 +171,13 @@ export class CoworkingService {
 
   // ── Feriados ──
   async listarFeriados() {
-    const itens = await this.prisma.feriado.findMany({ orderBy: { data: 'asc' } });
-    return {
-      itens: itens.map((f) => ({
-        id: f.id,
-        data: deData(f.data),
-        descricao: f.descricao,
-        abrangencia: f.abrangencia,
-      })),
-      total: itens.length,
-      pagina: 1,
-    };
+    return CoworkingView.feriados(await this.repositorio.listarFeriados());
   }
 
   async criarFeriado(entrada: FeriadoEntrada, servidorId: string) {
     try {
       return await this.auditoria.emTransacao(async (tx, auditar) => {
-        const f = await tx.feriado.create({
-          data: {
-            id: novoId(),
-            ...entrada,
-            data: paraData(entrada.data),
-            criadoPor: servidorId,
-            atualizadoPor: servidorId,
-          },
-        });
+        const f = await this.repositorio.criarFeriado(entrada, servidorId, tx);
         await auditar({
           servidorId,
           acao: 'feriado.criar',
@@ -244,10 +185,10 @@ export class CoworkingService {
           entidadeId: f.id,
           depois: entrada,
         });
-        return { id: f.id, data: entrada.data, descricao: f.descricao, abrangencia: f.abrangencia };
+        return CoworkingView.feriado(f);
       });
     } catch (e) {
-      if (ehUnico(e))
+      if (ehViolacaoDeUnicidade(e))
         throw new ErroNegocio(409, 'DATA_DUPLICADA', 'Já existe um feriado nessa data.');
       throw e;
     }
@@ -255,15 +196,15 @@ export class CoworkingService {
 
   async removerFeriado(id: string, servidorId: string) {
     await this.auditoria.emTransacao(async (tx, auditar) => {
-      const antes = await tx.feriado.findUnique({ where: { id } });
+      const antes = await this.repositorio.feriadoPorId(id, tx);
       if (!antes) throw new ErroNegocio(404, 'NAO_ENCONTRADO', 'Feriado não encontrado.');
-      await tx.feriado.delete({ where: { id } });
+      await this.repositorio.removerFeriado(id, tx);
       await auditar({
         servidorId,
         acao: 'feriado.remover',
         entidade: 'feriado',
         entidadeId: id,
-        antes: { data: deData(antes.data), descricao: antes.descricao },
+        antes: { data: CoworkingView.feriado(antes).data, descricao: antes.descricao },
       });
     });
   }
