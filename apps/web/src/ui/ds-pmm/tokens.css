@@ -1,0 +1,17 @@
+/*
+ * Tokens provisórios do Design System PMM (v1.4). Os valores definitivos virão do pacote
+ * oficial do DS PMM quando ele for incorporado (tarefa de interface da US1); os nomes
+ * `--mn-*` já seguem o padrão para que a troca seja só de valores. Contraste mínimo AA.
+ */
+:root {
+  --mn-color-fundo: #ffffff;
+  --mn-color-texto: #1a1a1a;
+  --mn-color-foco: #0b57d0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mn-color-fundo: #121212;
+    --mn-color-texto: #f2f2f2;
+    --mn-color-foco: #8ab4f8;
+  }
+}

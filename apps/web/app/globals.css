@@ -1,0 +1,28 @@
+@import '../src/ui/ds-pmm/tokens.css';
+
+body {
+  margin: 0;
+  font-family: var(--mn-font-family, system-ui, sans-serif);
+  background: var(--mn-color-fundo);
+  color: var(--mn-color-texto);
+}
+main {
+  padding: 1.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.pular-conteudo {
+  position: absolute;
+  left: -999px;
+}
+.pular-conteudo:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  background: var(--mn-color-fundo);
+  padding: 0.5rem;
+  z-index: 10;
+}
+:focus-visible {
+  outline: 3px solid var(--mn-color-foco);
+  outline-offset: 2px;
+}
