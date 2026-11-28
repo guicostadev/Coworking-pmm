@@ -24,4 +24,16 @@ describe('permissões', () => {
   it('Recepção só consulta', () => {
     expect(PERMISSOES_PERFIL_PADRAO.Recepção).toEqual(['consultar_situacao']);
   });
+
+  it('ficha completa: Administrador, Autorizador e Atendimento têm; Recepção não (FR-013, FR-034)', () => {
+    expect(PERMISSOES).toContain('ver_ficha_completa');
+    for (const perfil of ['Administrador', 'Autorizador', 'Atendimento'] as const) {
+      expect(PERMISSOES_PERFIL_PADRAO[perfil]).toContain('ver_ficha_completa');
+    }
+    expect(PERMISSOES_PERFIL_PADRAO.Recepção).not.toContain('ver_ficha_completa');
+  });
+
+  it('Administrador também cadastra pessoas e organizações (FR-034)', () => {
+    expect(PERMISSOES_PERFIL_PADRAO.Administrador).toContain('cadastrar_pessoas');
+  });
 });
