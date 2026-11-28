@@ -19,7 +19,9 @@ import { SaudeController } from './saude/saude.controller.js';
     AuditoriaModule,
     NotificacoesModule,
     ArquivosModule,
-    AuthModule, CoworkingModule, EditaisModule
+    AuthModule,
+    CoworkingModule,
+    EditaisModule,
   ],
   controllers: [SaudeController],
   providers: [
