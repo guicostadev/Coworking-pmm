@@ -2,7 +2,7 @@
 
 > Documento de contexto que orienta todas as specs. Não contém requisitos testáveis: esses vivem em `specs/NNN-*/spec.md`.
 
-**Status**: Rascunho | **Atualizado em**: 2026-11-27
+**Status**: Rascunho | **Atualizado em**: 2026-11-28
 
 ---
 
@@ -28,7 +28,7 @@ Um sistema web para a equipe da AMTECH gerir usuários, autorizações de uso, f
 
 | Persona | Quem é | O que precisa |
 |---|---|---|
-| **Administrador** | Coordenação do espaço e do programa | Configurar funcionamento, editais, modalidades, perfis e retenção; registrar decisões; acompanhar indicadores |
+| **Administrador** | Coordenação do espaço e do programa | Configurar funcionamento, editais, modalidades, perfis e retenção; cadastrar pessoas e organizações; registrar decisões; acompanhar indicadores |
 | **Autorizador (gestor)** | Servidor designado para aprovar | Aprovar ou recusar inscrições, pessoas indicadas, aceites via SEI, visitas e reservas |
 | **Atendimento** | Equipe no terminal interno | Cadastro presencial, indicações, aceites presenciais, termos de responsável |
 | **Recepção** | Equipe na porta | Ocupação em tempo real, coleta de biometria, liberações manuais justificadas |
@@ -66,7 +66,7 @@ Ordem sugerida de especificação. Cada linha vira `specs/NNN-nome/` quando for 
 
 | # | Feature | Resumo | Depende de | Status |
 |---|---|---|---|---|
-| 001 | Credenciamento e autorizações de uso | Funcionamento do espaço, programas, editais, modalidades, usuários PF/PJ, autorização de uso com aceite, situação de acesso, equipe e papéis, LGPD e imagem | — | Spec aprovada; plano concluído |
+| 001 | Credenciamento e autorizações de uso | Funcionamento do espaço, programas, editais, modalidades, usuários PF/PJ, autorização de uso com aceite, situação de acesso, equipe e papéis, LGPD e imagem | — | **Em implementação** (setup, fundação e ajustes pós-análise concluídos; próxima: US1). US7 (importação de CSV) e eliminação dos logs de auditoria adiadas |
 | 002 | Editais e inscrições | Inscrição pelo site (CPF + código por e-mail) com escolha de modalidade, classificação por critérios objetivos, aceite pelo gestor, resultado público, lista de espera | 001 | Confirmada; não iniciada |
 | 003 | Controle de acesso e frequência | Biometria facial (por adaptador) e QR Code com antipassback, passagem na porta, modo offline, saída nunca bloqueada, liberação manual, check-in e check-out por reserva, faltas após tolerância, correção de presença com motivo, ocupação em tempo real, lista de evacuação, cálculo de frequência mínima por modalidade, alertas | 001, 004 | Não iniciada |
 | 004 | Reservas de espaços, áreas comuns e eventos | Reserva de vaga em espaço por bloco de 1 hora, limitada aos turnos da modalidade, com regras parametrizáveis (limites por dia e semana, antecedência, cancelamento), chegada sem reserva, efeito de fechamentos e desativações (cancelamento e aviso), reserva noturna com lista de espera, autorização de eventos, modo evento | 001 | Não iniciada |
@@ -92,8 +92,11 @@ Ordem sugerida de especificação. Cada linha vira `specs/NNN-nome/` quando for 
 1. Edital do Programa Impulso Maringá: modalidades, frequência mínima, vagas, vigência e regras de renovação. Pedir o arquivo.
 2. Modelo do Termo de Autorização de Uso. Pedir o arquivo.
 3. Pendências herdadas do README: fornecedor da biometria (P01), retenção x tabela de temporalidade (P03), base legal (P04), resposta a incidentes (P10), formulário de direitos do titular (P12), indicadores de transparência (P14).
+4. **Adiadas em 2026-11-28**: importação de CSV (feature 001, US7; esclarecer se o CSV traz a autorização de destino) e eliminação dos logs de auditoria pelo prazo de retenção (usuário de banco do worker, saneamento do JSON do log).
 
 **Resolvidas em 2026-11-27**: alunos e representantes de instituição entram como participantes de ações, projetos ou cursos (art. 5º, III); colaboradores do terminal ficam para quando o Regimento os previr; inscrições no sistema, aceitas pelo gestor; acesso físico por biometria facial e QR Code; login externo com CPF + código por e-mail; hospedagem no datacenter da Prefeitura.
+
+**Resolvidas em 2026-11-28 (analyze da 001)**: renovação antecipada transfere a vaga e a unicidade para a nova autorização; nova versão do Regimento não bloqueia o acesso ("aceite a atualizar"); permissão própria para a ficha completa e Administrador também cadastra pessoas e organizações; contagem de vagas definida.
 
 ## Glossário
 - **AMTECH**: Agência Maringaense de Tecnologia e Inovação, que opera o espaço.
@@ -105,6 +108,7 @@ Ordem sugerida de especificação. Cada linha vira `specs/NNN-nome/` quando for 
 - **Titular**: pessoa física ou jurídica que recebe a autorização.
 - **Pessoa autorizada / credenciado**: pessoa física com direito de acesso, pessoal e intransferível.
 - **Situação de acesso**: se a pessoa pode ou não entrar no espaço naquele momento (ativa, suspensa, sem autorização).
+- **Aceite a atualizar**: aviso de que a pessoa aceitou uma versão anterior do Regimento ou do Termo; não bloqueia o acesso.
 - **Processo SEI**: processo administrativo eletrônico da Prefeitura onde tramitam intimações, manifestações e decisões.
 - **Área comum**: ambiente agendável (sala de reunião, auditório, estúdio etc.).
 - **Equipe**: servidores habilitados que usam o painel, com perfis Administrador, Autorizador, Atendimento ou Recepção.

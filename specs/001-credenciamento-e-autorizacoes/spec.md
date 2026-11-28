@@ -1,8 +1,8 @@
 # Especificação da Feature: Credenciamento e autorizações de uso
 
 **Pasta / branch**: `001-credenciamento-e-autorizacoes`
-**Criada em**: 2026-11-27 | **Atualizada em**: 2026-11-27
-**Status**: Aprovada em 2026-11-27 pelo responsável pelo produto
+**Criada em**: 2026-11-27 | **Atualizada em**: 2026-11-28
+**Status**: Em implementação (aprovada em 2026-11-27 pelo responsável pelo produto; emendas das sessões 5, 6 e 7). **US7 (importação de CSV) adiada.**
 **Entrada**: "Sistema de gestão do Coworking Público Impulso Maringá (AMTECH), espaço gratuito regido pelo Decreto nº 1846/2026. Primeira feature: a base de cadastro, com funcionamento do espaço, editais e modalidades de ocupação, pessoas e organizações, autorização de uso com aprovação e aceite do regimento, situação de acesso, equipe e perfis."
 
 **Fontes, em ordem de prevalência**:
@@ -55,7 +55,7 @@ A equipe emite a autorização de uso para um titular (pessoa ou organização),
 3. **Dado** uma pessoa "Aguardando aceite", **quando** ela faz o aceite eletrônico do Regimento e do Termo vigentes no terminal interno, **então** o sistema registra versões, data e hora, e ela fica com acesso liberado a partir da data de início.
 4. **Dado** uma pessoa "Aguardando aceite", **quando** a equipe informa que o aceite foi feito no SEI e registra o número do processo, **então** o aceite fica "Aguardando aprovação do gestor"; **quando** o Autorizador aprova, **então** o aceite vale como registrado.
 5. **Dado** uma pessoa com acesso liberado, **quando** a recepção busca o nome ou CPF dela, **então** vê "Acesso liberado", com foto, modalidade, turnos e vigência.
-6. **Dado** uma pessoa sem acesso, **quando** a recepção a busca, **então** vê "Sem acesso" e o motivo (sem autorização, aguardando aprovação, aguardando aceite, aguardando termo do responsável, suspensa até tal data, encerrada, descredenciada, revogada ou recusada).
+6. **Dado** uma pessoa sem acesso, **quando** a recepção a busca, **então** vê "Sem acesso" e o motivo (sem autorização, aguardando aprovação, aguardando aceite, aguardando aprovação do gestor, aguardando termo do responsável, aguardando início, suspensa até tal data, encerrada, descredenciada, revogada ou recusada).
 7. **Dado** uma modalidade sem vagas, **quando** o Autorizador tenta aprovar mais uma pessoa nela, **então** o sistema recusa e informa que não há vagas.
 8. **Dado** uma pessoa já em uma autorização vigente, **quando** é indicada em outra, **então** o sistema recusa, porque o acesso é pessoal e único (art. 6º).
 9. **Dado** a ação "Curso de programação — turma 1", **quando** a instituição indica um aluno e o Autorizador aprova e o aceite é registrado, **então** o aluno tem acesso liberado só nos dias e turnos do curso e só até 30/06.
@@ -74,6 +74,7 @@ O gestor acompanha autorizações perto do fim, troca a modalidade quando necess
 4. **Dado** um edital que exige PJ para renovar autorizações de pessoa física, **quando** o gestor tenta renovar a autorização de uma pessoa sem organização vinculada, **então** o sistema bloqueia e explica a exigência.
 5. **Dado** uma organização titular, **quando** o responsável indica a saída de uma pessoa e a entrada de outra, **então** a que sai perde o acesso na data informada e a nova fica "Aguardando aprovação".
 6. **Dado** uma autorização ativa, **quando** o gestor registra a desistência do titular, **então** ela é encerrada na data e as vagas são liberadas.
+7. **Dado** uma autorização ativa até 31/07 com pessoas com acesso liberado, **quando** o gestor a renova em 15/07 (antes do fim), **então** a nova autorização começa em 01/08, as pessoas continuam autorizadas sem lacuna e sem nova aprovação, a vaga de cada pessoa passa para a nova autorização e até 31/07 o acesso segue pela anterior.
 
 ### User Story 5 — Registrar decisões administrativas (Prioridade: P2)
 O administrador registra as decisões da autoridade competente tomadas no processo SEI: advertência, suspensão, descredenciamento, resultado de recurso e revogação por interesse público. O sistema aplica os efeitos no acesso, mas nunca decide sozinho.
@@ -105,8 +106,11 @@ O administrador cria as contas dos servidores no próprio sistema (usuário e se
 4. **Dado** um usuário habilitado com sessão aberta, **quando** o administrador o desabilita, **então** a sessão é encerrada e novos logins são recusados.
 5. **Dado** que só há um administrador ativo, **quando** ele tenta retirar o próprio perfil, **então** o sistema impede e explica o motivo.
 6. **Dado** o administrador na matriz de permissões, **quando** cria o perfil "Auditoria" só com "ver log de auditoria", **então** quem recebe esse perfil vê apenas o log, e a criação fica registrada no log.
+7. **Dado** um servidor que esqueceu a senha, **quando** pede a redefinição pelo link enviado ao e-mail dele, **então** define uma nova senha forte e as sessões anteriores são encerradas.
 
-### User Story 7 — Importar cadastros de planilha (Prioridade: P3)
+### User Story 7 — Importar cadastros de planilha (Prioridade: P3) — **ADIADA**
+> **Adiada em 2026-11-28** por decisão do responsável pelo produto: será tratada no futuro. Fica fora da entrega atual da 001; IDs, requisitos e cenários abaixo permanecem reservados. Pendente de esclarecimento antes de retomar: se o CSV traz a autorização de destino (FR-037 fala em indicações; a US2 diz que todo cadastro nasce "Sem autorização").
+
 O administrador importa pessoas e organizações já atendidas a partir de um CSV no modelo do sistema, vendo os erros antes de confirmar. As pessoas importadas entram como indicadas e passam pela aprovação do Autorizador como qualquer outra.
 
 **Por que esta prioridade**: as inscrições serão feitas no sistema (feature 002); a importação serve só para a carga inicial.
@@ -132,7 +136,7 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 
 ### Casos de borda
 - Suspensão que passa do fim da vigência: a autorização termina no fim normal; a suspensão não prorroga a vigência.
-- Nova versão do Regimento ou do Termo: autorizações seguem valendo; quem aceitou versão anterior aparece como "aceite a atualizar", sem bloqueio.
+- Nova versão do Regimento ou do Termo: autorizações seguem valendo e o acesso **não é bloqueado**; quem aceitou versão anterior aparece com o aviso "aceite a atualizar" (a situação de acesso continua "Acesso liberado").
 - Pessoa física que formaliza PJ durante a vigência: a organização é vinculada sem perder histórico; a renovação pode ser feita em nome dela.
 - Pessoa abaixo da idade mínima do edital: não pode ser indicada.
 - Menor que completa 18 anos durante a vigência: segue autorizado; o termo do responsável fica guardado pelo prazo de retenção.
@@ -142,6 +146,7 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 - Recurso registrado depois de 10 dias úteis: o sistema avisa que está fora do prazo, mas registra, porque a decisão é da autoridade.
 - Edital encerrado com autorizações ativas: elas seguem até o próprio término; não se emitem novas.
 - Aceite via SEI recusado pelo gestor: a pessoa volta a "Aguardando aceite", com o motivo registrado.
+- Renovação feita antes do fim da vigência: ver FR-025 e US4, cenário 7.
 
 ---
 
@@ -167,24 +172,24 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 - **FR-010**: O sistema DEVE validar CPF e CNPJ e impedir duplicidade de CPF, CNPJ e e-mail de pessoa.
 - **FR-011**: Cadastro de pessoa menor de 18 anos DEVE ficar "Aguardando termo do responsável" até o registro do termo de consentimento do responsável legal; sem ele, a pessoa não pode ser indicada (README; LGPD, art. 14).
 - **FR-012**: O sistema DEVE permitir buscar pessoas e organizações por nome, CPF, CNPJ, e-mail ou projeto, e filtrar por situação de acesso, edital, modalidade e perfil.
-- **FR-013**: O sistema DEVE exibir a ficha da pessoa e da organização com dados, vínculos, autorizações, decisões e histórico.
+- **FR-013**: O sistema DEVE exibir a ficha da pessoa e da organização com dados, vínculos, autorizações, decisões e histórico. A ficha completa exige permissão própria (ver FR-034) e cada abertura fica no log.
 - **FR-014**: O sistema DEVE exibir o CPF mascarado nas listas e na busca; completo só na ficha.
 - **FR-015**: O sistema DEVE alertar, sem bloquear, quando uma pessoa ou organização com histórico de descredenciamento ou revogação é aberta ou indicada.
 
 **Autorizações de uso**
 - **FR-016**: O sistema DEVE permitir emitir autorização de uso para um titular (pessoa ou organização), ligada a um edital e uma modalidade **ou** a uma ação (FR-004A), com data de início e término (padrão: vigência do edital ou período da ação). Quando ligada a uma ação, o acesso vale só nos dias e turnos dela.
 - **FR-017**: A autorização DEVE cobrir só as pessoas indicadas pelo titular (o responsável, no caso de organização; a própria pessoa, no caso de pessoa física). Cada pessoa indicada DEVE ser aprovada ou recusada, com motivo, pelo Autorizador.
-- **FR-018**: Cada pessoa aprovada ocupa uma vaga; o sistema DEVE impedir aprovações acima das vagas da modalidade e do edital.
-- **FR-019**: Uma pessoa só pode estar em uma autorização vigente por vez (art. 6º).
+- **FR-018**: Cada pessoa aprovada ocupa uma vaga; o sistema DEVE impedir aprovações acima das vagas da modalidade e do edital. A vaga é contada enquanto a pessoa está aprovada, não foi retirada e a autorização não terminou; deixam de contar (liberam a vaga) a retirada ou substituição, a desistência, o fim da vigência, o descredenciamento e a revogação. Na renovação a vaga passa para a nova autorização (FR-025).
+- **FR-019**: Uma pessoa só pode estar em uma autorização vigente por vez (art. 6º). A renovação é a única forma de a mesma pessoa passar de uma autorização para outra sem esperar o fim da anterior (FR-025).
 - **FR-020**: Cada pessoa aprovada DEVE registrar o aceite do Regimento e do Termo vigentes de uma destas formas (arts. 3º e 26):
   - **eletrônico no sistema**, com versões, data e hora (no terminal interno nesta feature; pelo portal na feature 008);
   - **via SEI**, com o número do processo SEI, ficando pendente até a aprovação do Autorizador.
-  Para menores, o aceite inclui o do responsável legal.
+  Para menores, o aceite inclui o do responsável legal. Quando surgir nova versão do Regimento ou do Termo, o aceite anterior continua valendo e a pessoa fica marcada como "aceite a atualizar", sem perder o acesso.
 - **FR-021**: O sistema DEVE controlar a situação de cada pessoa na autorização: Aguardando aprovação, Recusada, Aguardando aceite, Ativa, Suspensa, Encerrada, Descredenciada e Revogada. Mudanças por data ocorrem no fuso do espaço.
-- **FR-022**: O sistema DEVE mostrar, para qualquer pessoa, a situação de acesso ("Acesso liberado" ou "Sem acesso"), com motivo, foto e, quando houver, a data em que muda. Só tem acesso liberado quem está Ativa em uma autorização vigente.
+- **FR-022**: O sistema DEVE mostrar, para qualquer pessoa, a situação de acesso ("Acesso liberado" ou "Sem acesso"), com motivo, foto e, quando houver, a data em que muda, e o aviso "aceite a atualizar" quando existir. Só tem acesso liberado quem está Ativa em uma autorização vigente.
 - **FR-023**: O sistema DEVE encerrar automaticamente as autorizações no fim da vigência e listar as que terminam nos próximos 30 dias.
 - **FR-024**: O sistema DEVE permitir registrar revisão de modalidade com data de efeito e motivo, preservando o histórico (art. 15, parágrafo único).
-- **FR-025**: O sistema DEVE permitir renovar uma autorização a partir da anterior, respeitando o edital, inclusive a exigência de PJ (art. 18).
+- **FR-025**: O sistema DEVE permitir renovar uma autorização a partir da anterior, respeitando o edital, inclusive a exigência de PJ (art. 18). A renovação pode ser feita antes do fim da vigência: a nova autorização começa no dia seguinte ao término da anterior, as pessoas ainda aprovadas e não retiradas (exceto descredenciadas ou revogadas) passam à nova sem nova fila, a vaga e a unicidade de autorização vigente (FR-019) passam para a nova autorização, e o acesso até o término segue pela anterior. A decisão de renovar é do Autorizador.
 - **FR-026**: O sistema DEVE permitir ao titular substituir pessoas indicadas: a que sai perde o acesso na data informada; a que entra passa pela aprovação do Autorizador.
 - **FR-027**: O sistema DEVE permitir registrar desistência do titular, encerrando a autorização e liberando as vagas.
 
@@ -198,23 +203,23 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 **Equipe e perfis internos**
 - **FR-033**: Somente servidores com conta ativa DEVEM acessar o painel, com **usuário e senha do próprio sistema** (sem LDAP ou domínio corporativo), senha forte, troca obrigatória da senha provisória no primeiro acesso, bloqueio temporário após tentativas erradas, redefinição pelo administrador ou por link enviado ao e-mail do servidor, sem verificação em duas etapas (decisão do responsável pelo produto, que prevalece sobre o README).
 - **FR-034**: Os perfis internos DEVEM ser configuráveis: o Administrador cria perfis e marca as permissões de cada um numa matriz (README; protótipo). O perfil Administrador nunca perde a permissão de gerir perfis. O sistema vem com estes perfis padrão:
-  - **Administrador**: configura espaço, editais, modalidades, documentos, perfis e retenção; registra decisões administrativas; importa e exporta dados.
-  - **Autorizador (gestor)**: aprova ou recusa pessoas indicadas, aceites via SEI, revisões, renovações, substituições e desistências.
-  - **Atendimento**: cadastra pessoas e organizações, emite autorizações, registra indicações, aceites eletrônicos presenciais, termos de responsável e autorizações de imagem.
-  - **Recepção**: consulta a situação de acesso e a foto; não altera cadastros nem autorizações.
+  - **Administrador**: configura espaço, editais, modalidades, documentos, perfis e retenção; cadastra pessoas e organizações; vê a ficha completa; registra decisões administrativas; importa e exporta dados.
+  - **Autorizador (gestor)**: aprova ou recusa pessoas indicadas, aceites via SEI, revisões, renovações, substituições e desistências; vê a ficha completa.
+  - **Atendimento**: cadastra pessoas e organizações, vê a ficha completa, emite autorizações, registra indicações, aceites eletrônicos presenciais, termos de responsável e autorizações de imagem.
+  - **Recepção**: consulta a situação de acesso e a foto; não altera cadastros nem autorizações e não vê a ficha completa.
   Uma pessoa da equipe pode ter mais de um perfil. Toda mudança de permissão fica no log de auditoria.
 - **FR-035**: Administradores DEVEM poder criar contas de servidores, desativá-las, reativá-las, redefinir senhas e alterar perfis; desativar encerra as sessões abertas.
 - **FR-036**: O sistema DEVE manter sempre pelo menos um Administrador e um Autorizador ativos.
 
-**Importação**
-- **FR-037**: O sistema DEVE fornecer um modelo de CSV e permitir importar pessoas, organizações, vínculos e indicações para autorizações, com pré-visualização e validação linha a linha; pessoas importadas entram como "Aguardando aprovação".
-- **FR-038**: Cada linha DEVE ser gravada por inteiro ou não ser gravada; o relatório final lista as não importadas e o motivo.
+**Importação** *(adiada; ver US7)*
+- **FR-037**: O sistema DEVE fornecer um modelo de CSV e permitir importar pessoas, organizações, vínculos e indicações para autorizações, com pré-visualização e validação linha a linha; pessoas importadas entram como "Aguardando aprovação". *(Adiado.)*
+- **FR-038**: Cada linha DEVE ser gravada por inteiro ou não ser gravada; o relatório final lista as não importadas e o motivo. *(Adiado.)*
 
 **Auditoria, dados pessoais e imagem**
 - **FR-039**: O sistema DEVE registrar em log de auditoria toda criação, alteração, consulta a ficha completa, exportação e eliminação de dados pessoais, além de mudanças em configurações, editais, autorizações, decisões e perfis, com autor, data e hora, valores anteriores e novos (README).
 - **FR-040**: O sistema DEVE registrar, separada e opcionalmente, a autorização de uso de imagem de cada pessoa, com data, revogável a qualquer momento (art. 23).
 - **FR-041**: O sistema DEVE permitir exportar os dados pessoais de uma pessoa em formato legível por máquina, vinculado a uma requisição registrada (README).
-- **FR-042**: O sistema DEVE permitir configurar prazos de retenção por tipo de dado e eliminar automaticamente os dados vencidos, registrando a eliminação no log. Padrões iniciais (README, sujeitos à tabela de temporalidade): cadastros recusados ou não concluídos, 90 dias; cadastro de menor aguardando termo, 30 dias; termo de consentimento do menor, vínculo + 5 anos; foto de rosto, mesmo prazo do cadastro; logs de auditoria, 5 anos.
+- **FR-042**: O sistema DEVE permitir configurar prazos de retenção por tipo de dado e eliminar automaticamente os dados vencidos, registrando a eliminação no log. Padrões iniciais (README, sujeitos à tabela de temporalidade): cadastros recusados ou não concluídos, 90 dias; cadastro de menor aguardando termo, 30 dias; termo de consentimento do menor, vínculo + 5 anos; foto de rosto, mesmo prazo do cadastro; logs de auditoria, 5 anos. **A eliminação dos próprios logs de auditoria fica para o futuro** (decisão de 2026-11-28): o prazo é registrado, mas a rotina não elimina logs por ora.
 
 ### Entidades-chave
 - **Configuração do coworking**: funcionamento, turnos, turnos com reserva, exceções por data.
@@ -231,6 +236,18 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 - **Aceite**: pessoa, documentos e versões, forma (eletrônico ou SEI), data, aprovação do gestor quando via SEI.
 - **Decisão administrativa**: tipo, processo SEI, autoridade, data, fundamentação, efeito.
 - **Autorização de imagem**, **Servidor habilitado** (perfis), **Registro de auditoria**, **Regra de retenção**.
+
+---
+
+## Finalidade e base legal *(constituição, princípio V; pendente de confirmação do DPO)*
+| Dado pessoal | Finalidade | Base legal proposta |
+|---|---|---|
+| Nome, CPF, nascimento, e-mail, telefone, perfil e projeto | Identificar quem pode usar o espaço e conferir a autorização (arts. 5º e 6º) | Execução de política pública (LGPD, art. 7º, III e art. 23) |
+| Foto de rosto | Conferência visual na recepção | Execução de política pública; coleta restrita ao necessário |
+| Dados de menores e termo do responsável | Permitir o uso por menor com consentimento do responsável | LGPD, art. 14 (consentimento específico do responsável) |
+| Autorização de imagem | Divulgação do programa (art. 23 do Regimento) | Consentimento, opcional e revogável |
+| Decisões administrativas e log de auditoria | Devido processo, rastreabilidade e segurança | Cumprimento de obrigação legal e execução de política pública |
+| Dados de servidores (usuário, nome, e-mail) | Controle de acesso ao painel e responsabilização | Execução de política pública; legítimo interesse da Administração na segurança |
 
 ---
 
@@ -264,6 +281,7 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 - Ocorrências e prazos do processo de penalidade → feature 006.
 - Relatórios de evolução dos projetos → feature 007.
 - Integração automática com o SEI.
+- **Adiados (2026-11-28)**: importação de CSV (US7, FR-037, FR-038) e eliminação dos logs de auditoria pelo prazo de retenção (parte de FR-042).
 
 ## Esclarecimentos
 
@@ -280,17 +298,29 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 - P: O aceite é feito no SEI ou no sistema? → R: Das duas formas. Via SEI, basta indicar o processo, e o gestor aprova. (FR-020)
 - Diretriz: o Regimento é sempre a regra principal. O README do controle de acesso v2.0 é fonte complementar: dele vieram o horário padrão, os perfis internos, a autenticação, foto de rosto, termo para menores, log de auditoria e prazos de retenção. (FR-002, FR-008, FR-011, FR-033 a FR-036, FR-039 a FR-042)
 
-### Sessão 2026-11-27 (5) — emenda após aprovação
-- Decisão do responsável pelo produto: login da equipe por **usuário e senha do próprio sistema, sem LDAP**. Substitui o login pelo domínio corporativo vindo do README. (FR-033, FR-035, US6 cenário 1) O restante da spec não muda.
-- Decisão do responsável pelo produto (sessão 6): **sem verificação em duas etapas (2FA)** para a equipe interna; substitui a exigência do README para Administradores e Autorizadores. Login dos usuários externos (features 002/008) permanece CPF + código por e-mail, conforme o README. (FR-033, US6 cenário 1)
+### Sessão 2026-11-27 (3)
+- Fonte complementar: protótipo "Coworking Maringá" (agendamento e presenças), abaixo do README na prevalência. Dele vieram o cadastro de espaços com capacidade, fechamentos por espaço com motivo e os perfis configuráveis por matriz de permissões. (FR-002, FR-003, FR-034) As regras de reserva, check-in, faltas e relatórios do protótipo vão para as features 003, 004 e 009. Login com senha e cadastro aberto ao público não foram adotados, porque o README e o Regimento definem outra coisa.
 
 ### Sessão 2026-11-27 (4)
 - P: Colaboradores do terminal, representantes de instituição e alunos (README) entram no sistema? → R: Sim, mas vale o que o Regimento prevê. O que não estiver previsto nele fica para uma atualização futura do sistema.
   - **Alunos** e **representantes de instituição** entram agora, como participantes de ações, projetos ou cursos vinculados ao espaço e como agentes de inovação (art. 5º, I e III). (FR-004A, FR-008, FR-009, FR-016)
   - **Colaboradores do terminal** não estão previstos no Regimento: ficam fora desta versão e voltam à pauta se o Regimento for alterado (art. 25).
 
-### Sessão 2026-11-27 (3)
-- Fonte complementar: protótipo "Coworking Maringá" (agendamento e presenças), abaixo do README na prevalência. Dele vieram o cadastro de espaços com capacidade, fechamentos por espaço com motivo e os perfis configuráveis por matriz de permissões. (FR-002, FR-003, FR-034) As regras de reserva, check-in, faltas e relatórios do protótipo vão para as features 003, 004 e 009. Login com senha e cadastro aberto ao público não foram adotados, porque o README e o Regimento definem outra coisa.
+### Sessão 2026-11-27 (5) — emenda após aprovação
+- Decisão do responsável pelo produto: login da equipe por **usuário e senha do próprio sistema, sem LDAP**. Substitui o login pelo domínio corporativo vindo do README. (FR-033, FR-035, US6 cenário 1) O restante da spec não muda.
+
+### Sessão 2026-11-27 (6) — emenda após aprovação
+- Decisão do responsável pelo produto: **sem verificação em duas etapas (2FA)** para a equipe interna; substitui a exigência do README para Administradores e Autorizadores. Login dos usuários externos (features 002/008) permanece CPF + código por e-mail, conforme o README. (FR-033, US6 cenário 1)
+
+### Sessão 2026-11-28 (7) — emenda após a análise de consistência (`analyze.md`)
+- **Renovação antecipada (A1)**: ao renovar antes do fim, a nova autorização começa no dia seguinte ao término da anterior, as pessoas passam à nova sem nova fila e a vaga e a unicidade de autorização vigente passam para a nova. (FR-019, FR-025, US4 cenário 7)
+- **Nova versão do Regimento ou do Termo (A2)**: não bloqueia o acesso; a pessoa fica com o aviso "aceite a atualizar". (FR-020, FR-022)
+- **Permissões (A3)**: a ficha completa tem permissão própria (Administrador, Autorizador e Atendimento) e o Administrador também cadastra pessoas e organizações. (FR-013, FR-034)
+- **Contagem de vagas (M5)**: definida no FR-018.
+- **Base legal (M7)**: seção "Finalidade e base legal", pendente do DPO.
+- **Redefinição de senha por link (M4)**: incluída como cenário 7 da US6. (FR-033)
+- **Motivos de "Sem acesso" (B1)**: lista do cenário 6 da US3 completada.
+- **Adiados**: importação de CSV (US7, FR-037, FR-038) e eliminação dos logs de auditoria pelo prazo de retenção (parte de FR-042), a serem tratados no futuro.
 
 ## Checklist de qualidade da spec
 - [x] Sem detalhes de implementação (linguagens, frameworks, APIs, tabelas)
@@ -301,4 +331,5 @@ A equipe registra se a pessoa autoriza o uso de sua imagem em divulgações (art
 - [x] Todas as stories com teste independente e cenários de aceite
 - [x] Casos de borda identificados
 - [x] Escopo delimitado; premissas e dependências explícitas
+- [x] Finalidade e base legal declaradas (pendente de confirmação do DPO)
 - [x] Nenhum `[NEEDS CLARIFICATION]` restante
