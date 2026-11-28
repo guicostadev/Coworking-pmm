@@ -73,6 +73,13 @@ export class ArquivosService {
     return readFile(this.absoluto(linha.caminho));
   }
 
+  /** Conteúdo e tipo do arquivo, para servir a imagem ao navegador. */
+  async obter(id: string): Promise<{ conteudo: Buffer; tipoMime: string }> {
+    const linha = await this.repositorio.porId(id);
+    if (!linha) throw new ErroNegocio(404, 'NAO_ENCONTRADO', 'Arquivo não encontrado.');
+    return { conteudo: await readFile(this.absoluto(linha.caminho)), tipoMime: linha.tipoMime };
+  }
+
   async remover(id: string): Promise<void> {
     const linha = await this.repositorio.porId(id);
     if (!linha) return;
