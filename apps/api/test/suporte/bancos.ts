@@ -64,8 +64,12 @@ export async function iniciarBanco(tipo: TipoBanco = tipoBancoAtual()): Promise<
       tipo,
       url: c.getConnectionUri(),
       novo: true,
-      // `executeQuery` roda dentro do contêiner como root.
-      admin: async (sql) => void (await c.executeQuery(sql)),
+      // Roda o cliente `mysql` dentro do contêiner, como root.
+      admin: async (sql) => {
+        const r = await c.exec(['mysql', '-uroot', '-proot', '-e', sql]);
+        if (r.exitCode !== 0)
+          throw new Error(`SQL de administrador falhou: ${r.output.slice(0, 300)}`);
+      },
       parar: async () => void (await c.stop()),
     };
   }
