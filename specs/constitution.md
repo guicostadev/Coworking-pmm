@@ -2,7 +2,7 @@
 
 > Princípios não negociáveis que todas as specs, planos, tarefas e código deste projeto devem respeitar. As etapas `plan`, `analyze` e `converge` verificam a aderência a este documento.
 
-**Versão**: 3.0.1 | **Ratificada em**: 2026-11-27 | **Última emenda**: 2026-11-27
+**Versão**: 3.1.0 | **Ratificada em**: 2026-11-27 | **Última emenda**: 2026-11-28
 
 **Contexto**: sistema de gestão do Espaço Coworking Público Impulso Maringá, operado pela AMTECH (Prefeitura de Maringá-PR). Espaço de uso compartilhado e **gratuito**, regido pelo Decreto nº 1846/2026 (Regimento Interno), pelos editais e pelos Termos de Autorização de Uso. Ver `specs/referencias/decreto-1846-2026-regimento.md`.
 
@@ -60,8 +60,23 @@
 - Interface em português do Brasil, com formatos locais (dd/mm/aaaa; 24h).
 - Interfaces seguem eMAG e WCAG 2.2 nível AA, em linha com as exigências de acessibilidade para serviços públicos digitais (Lei Brasileira de Inclusão).
 - O usuário externo usa um site responsivo, sem aplicativo.
-- Toda interface usa o **Design System PMM** (Prefeitura de Maringá, v1.4.0 ou posterior): tokens, componentes `mn-`, tema claro e escuro. Nada de cores ou componentes soltos fora dele.
+- Toda interface usa o **Design System PMM** (Prefeitura de Maringá), na versão vigente do artefato oficial, e segue **todas** as suas regras, na seção *Design System* abaixo. Nada de cores, fontes, ícones ou componentes soltos fora dele.
 - Telas para o usuário do espaço são mobile-first; o painel da equipe é pensado para desktop, mas utilizável em tablet.
+
+### IX. Design System PMM é a fonte única da interface
+- **Fonte oficial**: o artefato *Design System PMM* — https://claude.ai/code/artifact/ab0d8ef6-6c8b-402f-974f-88ea2f57fba6?org=7da5adb3-3936-440f-a674-acd50667dd70. A versão vigente é a publicada nesse artefato (hoje v1.5.0, em `tokens.json` → `meta.ref`). Nenhuma outra biblioteca de interface é usada.
+- **Obrigatório em toda tela**, sem exceção: painel da equipe, terminal de aceite, área do usuário, páginas públicas, login e troca de senha, erros 404 e 500, relatórios e qualquer painel gerado por framework. Exceção só por decisão do responsável pelo produto, registrada no `plan.md`.
+- **As regras do artefato valem como parte desta constituição** e prevalecem sobre preferência de quem desenha ou implementa. Em especial (o texto do artefato é o que vale; este resumo não o substitui):
+  - Telas montadas só com classes `mn-*` documentadas, `components/bundle.css`, tokens (`tokens.css` gerado do `tokens.json`) e `components/bundle.js`. Proibido inventar classes ou redesenhar botão, campo, tabela ou modal.
+  - Cores só por `var(--token)`, nunca em hexadecimal. Paleta restrita ao Manual da Marca 2025; sem gradientes nem cinzas inventados.
+  - Tipografia pelos tokens (Inter para leitura; Made Tommy só em títulos principais e destaques, quando licenciada). Nunca `font-family` ou tamanho fixo.
+  - App shell nas telas internas (`mn-app`, `mn-sidebar`, `mn-app-toolbar`, `mn-app-content`); um único `<h1>` por página; `mn-skip-link`; `lang="pt-BR"`.
+  - Ícones só os do grupo *Icons*, logotipos só os do grupo *Logos* (com slogan, sem recolorir), simbologia só por `mn-pictogram`. Sem emoji nem ícones de outras bibliotecas.
+  - Situação sempre em `mn-badge` com texto, conforme a tabela de situações do artefato; ação destrutiva com confirmação e `mn-btn-danger` ou `mn-btn-outline-danger`.
+  - Textos conforme o tom de voz do artefato: pt-BR, frases curtas, mensagens de erro que dizem o que fazer; datas `24/11/2026`, horas `14:10`, CPF mascarado.
+  - Acessibilidade WCAG 2.2 AA com os pares de contraste do artefato, foco visível e tema claro e escuro.
+- **Componente que o design system não tem**: não se improvisa. Registra-se a necessidade no `plan.md` (*Rastreamento de complexidade*) e solicita-se a inclusão no design system; até lá, compõe-se com os componentes e tokens existentes.
+- **Conferência**: o *Constitution Check* do `plan.md` e a etapa `analyze` verificam a aderência; PR de interface que descumpra uma regra do artefato não é aceito. Ao implementar telas, leia sempre o artefato (README, tokens e a ficha do componente) em vez de memória.
 
 ---
 
@@ -70,6 +85,7 @@
 | Área | Decisão |
 |---|---|
 | Linguagem | TypeScript em modo `strict` |
+| Interface | Design System PMM, artefato oficial (ver princípio IX): classes `mn-*`, tokens, fontes e ícones dele |
 | Frontend | Next.js (App Router), versão estável vigente, fixada no `plan.md` da feature 001 |
 | Backend | NestJS (API REST documentada em OpenAPI), versão estável vigente, fixada no `plan.md` da feature 001 |
 | Banco de dados | MySQL no início, com migração prevista para PostgreSQL (portabilidade obrigatória) |
@@ -128,6 +144,7 @@ Mudar qualquer linha desta tabela exige emenda a esta constituição.
 ## Histórico de emendas
 | Versão | Data | Mudança |
 |---|---|---|
+| 3.1.0 | 2026-11-28 | Decisão do responsável pelo produto: o artefato *Design System PMM* passa a ser a fonte única da interface e **todas as suas regras** são obrigatórias (novo princípio IX; princípio VIII e tabela de restrições remetem a ele). |
 | 3.0.0 | 2026-11-27 | Decisão do responsável pelo produto: frontend (Next.js) e backend (NestJS) separados; login por usuário e senha, sem LDAP; MySQL no início com migração prevista para PostgreSQL. Princípio VII redefinido (duas aplicações, regras só no backend, banco portável). Decisões técnicas do responsável pelo produto passam a prevalecer sobre README e protótipo. |
 | 3.0.1 | 2026-11-27 | Decisão do responsável pelo produto: removida a verificação em duas etapas (2FA) da equipe interna; login por usuário e senha apenas. |
 | 2.2.0 | 2026-11-27 | Protótipo "Coworking Maringá" incluído na hierarquia das fontes (abaixo do README). Design System PMM obrigatório nas interfaces. |
