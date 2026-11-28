@@ -55,7 +55,7 @@ services:
     command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci']
     volumes: ['mysql-dados:/var/lib/mysql']
     healthcheck:
-      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-uroot', '-proot']
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-proot']
       interval: 5s
       retries: 20
 
