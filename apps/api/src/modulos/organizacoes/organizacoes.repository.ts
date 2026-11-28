@@ -85,6 +85,19 @@ export class OrganizacoesRepository {
     return tx.vinculoOrganizacao.findFirst({ where: { organizacaoId, pessoaId, fim: null } });
   }
 
+  /** Vínculo em vigor na data (início já passou e ainda não foi encerrado). */
+  vinculoVigente(organizacaoId: string, pessoaId: string, data: string, tx?: Tx) {
+    const d = paraData(data);
+    return this.cliente(tx).vinculoOrganizacao.findFirst({
+      where: {
+        organizacaoId,
+        pessoaId,
+        inicio: { lte: d },
+        OR: [{ fim: null }, { fim: { gte: d } }],
+      },
+    });
+  }
+
   vinculoDaOrganizacao(id: string, organizacaoId: string, tx: Tx) {
     return tx.vinculoOrganizacao.findFirst({ where: { id, organizacaoId } });
   }

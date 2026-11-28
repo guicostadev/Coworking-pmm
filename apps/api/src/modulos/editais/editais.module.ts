@@ -8,5 +8,6 @@ import { EditaisService } from './editais.service.js';
   imports: [CoworkingModule],
   controllers: [EditaisController],
   providers: [EditaisService, EditaisRepository],
+  exports: [EditaisService],
 })
 export class EditaisModule {}

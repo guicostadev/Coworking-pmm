@@ -1,0 +1,73 @@
+import { z } from 'zod';
+import { dataIsoSchema } from './coworking.js';
+import { normalizarDocumento } from './documentos.js';
+
+export const CODIGOS_ERRO_US3 = [
+  'TITULAR_INVALIDO',
+  'VINCULO_INVALIDO',
+  'EDITAL_ENCERRADO',
+  'ACAO_ENCERRADA',
+  'VIGENCIA_INVALIDA',
+  'MODALIDADE_DE_OUTRO_EDITAL',
+  'PESSOA_JA_EM_AUTORIZACAO_VIGENTE',
+  'PESSOA_JA_INDICADA',
+  'PESSOA_AGUARDA_TERMO_RESPONSAVEL',
+  'IDADE_ABAIXO_DO_MINIMO',
+  'MENOR_NAO_ACEITO_NO_EDITAL',
+  'PESSOA_NAO_VINCULADA_AO_TITULAR',
+  'AUTORIZACAO_ENCERRADA',
+  'INDICACAO_JA_DECIDIDA',
+  'SEM_VAGAS',
+] as const;
+
+const idSchema = z.string().min(1);
+
+/** Titular: exatamente uma pessoa ou uma organização. */
+const titularSchema = z
+  .object({ pessoaId: idSchema.optional(), organizacaoId: idSchema.optional() })
+  .refine((t) => Number(Boolean(t.pessoaId)) + Number(Boolean(t.organizacaoId)) === 1, {
+    message: 'Informe a pessoa ou a organização titular.',
+  });
+
+/** Vínculo: modalidade de edital ou ação de instituição. */
+const vinculoSchema = z
+  .object({
+    editalId: idSchema.optional(),
+    modalidadeId: idSchema.optional(),
+    acaoId: idSchema.optional(),
+  })
+  .refine(
+    (v) =>
+      (Boolean(v.editalId) && Boolean(v.modalidadeId) && !v.acaoId) ||
+      (Boolean(v.acaoId) && !v.editalId && !v.modalidadeId),
+    { message: 'Informe edital e modalidade ou uma ação.' },
+  );
+
+export const novaAutorizacaoSchema = z.object({
+  titular: titularSchema,
+  vinculo: vinculoSchema,
+  /** Sem início vale hoje; sem fim vale a vigência padrão do edital (ou o período da ação). */
+  inicio: dataIsoSchema.optional(),
+  fim: dataIsoSchema.optional(),
+});
+export type NovaAutorizacao = z.infer<typeof novaAutorizacaoSchema>;
+
+export const novaIndicacaoSchema = z.object({ pessoaId: idSchema });
+export type NovaIndicacao = z.infer<typeof novaIndicacaoSchema>;
+
+export const decisaoIndicacaoSchema = z
+  .object({
+    decisao: z.enum(['APROVAR', 'RECUSAR']),
+    motivo: z.string().trim().min(1).max(255).optional(),
+  })
+  .refine((d) => d.decisao === 'APROVAR' || Boolean(d.motivo), {
+    message: 'Informe o motivo da recusa.',
+    path: ['motivo'],
+  });
+export type DecisaoIndicacao = z.infer<typeof decisaoIndicacaoSchema>;
+
+/** O CPF vai no corpo, nunca na URL. */
+export const situacaoPorCpfSchema = z.object({
+  cpf: z.string().min(1).transform(normalizarDocumento),
+});
+export type SituacaoPorCpf = z.infer<typeof situacaoPorCpfSchema>;

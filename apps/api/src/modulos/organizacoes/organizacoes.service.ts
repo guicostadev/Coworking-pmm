@@ -6,13 +6,14 @@ import {
   type NovoVinculo,
   validarCnpj,
 } from '@coworking/contratos';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { AuditoriaService } from '../../comum/auditoria/auditoria.service.js';
 import { montarTextoBusca, termosDeBusca } from '../../comum/busca/normalizar.js';
 import { hojeIso } from '../../comum/config/ambiente.js';
 import { ErroNegocio } from '../../comum/erros/erro-negocio.js';
 import { ehViolacaoDeUnicidade } from '../../comum/prisma/erros.js';
 import { deData } from '../../comum/validacao.js';
+import { AutorizacoesService } from '../autorizacoes/autorizacoes.service.js';
 import { PessoasService } from '../pessoas/pessoas.service.js';
 import { OrganizacoesRepository } from './organizacoes.repository.js';
 import { OrganizacoesView } from './organizacoes.view.js';
@@ -25,6 +26,8 @@ export class OrganizacoesService {
     private readonly repositorio: OrganizacoesRepository,
     private readonly auditoria: AuditoriaService,
     private readonly pessoas: PessoasService,
+    @Inject(forwardRef(() => AutorizacoesService))
+    private readonly autorizacoes: AutorizacoesService,
   ) {}
 
   // ───────── Cadastro ─────────
@@ -154,6 +157,16 @@ export class OrganizacoesService {
     });
   }
 
+  /** Para outros módulos: a organização precisa existir. */
+  async garantirExiste(id: string): Promise<void> {
+    if (!(await this.repositorio.porId(id))) throw naoEncontrada();
+  }
+
+  /** Para outros módulos: a pessoa tem vínculo em vigor com a organização na data. */
+  async pessoaVinculada(organizacaoId: string, pessoaId: string, data: string): Promise<boolean> {
+    return (await this.repositorio.vinculoVigente(organizacaoId, pessoaId, data)) !== null;
+  }
+
   // ───────── Vínculos (FR-009) ─────────
   async vincular(organizacaoId: string, entrada: NovoVinculo, servidorId: string) {
     if (!(await this.repositorio.porId(organizacaoId))) throw naoEncontrada();
@@ -185,8 +198,8 @@ export class OrganizacoesService {
   }
 
   /**
-   * Preenche a data de fim do vínculo. A retirada das indicações da pessoa nas autorizações da
-   * organização (FR-009) entra com a US3, quando existirem autorizações.
+   * Preenche a data de fim do vínculo e retira, na mesma transação e na mesma data, as indicações
+   * da pessoa nas autorizações da organização (FR-009).
    */
   async desligar(
     organizacaoId: string,
@@ -207,6 +220,14 @@ export class OrganizacoesService {
         );
       }
       await this.repositorio.encerrarVinculo(vinculoId, fim, servidorId, tx);
+      await this.autorizacoes.retirarPorDesligamento(
+        organizacaoId,
+        v.pessoaId,
+        fim,
+        servidorId,
+        tx,
+        auditar,
+      );
       const view = {
         id: v.id,
         pessoaId: v.pessoaId,

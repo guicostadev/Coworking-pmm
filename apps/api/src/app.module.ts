@@ -10,6 +10,7 @@ import { SessaoGuard } from './comum/permissoes/sessao.guard.js';
 import { PrismaModule } from './comum/prisma/prisma.module.js';
 import { CoworkingModule } from './modulos/coworking/coworking.module.js';
 import { EditaisModule } from './modulos/editais/editais.module.js';
+import { AutorizacoesModule } from './modulos/autorizacoes/autorizacoes.module.js';
 import { OrganizacoesModule } from './modulos/organizacoes/organizacoes.module.js';
 import { PessoasModule } from './modulos/pessoas/pessoas.module.js';
 import { AuthModule } from './modulos/auth/auth.module.js';
@@ -28,6 +29,7 @@ import { SaudeController } from './saude/saude.controller.js';
     EditaisModule,
     PessoasModule,
     OrganizacoesModule,
+    AutorizacoesModule,
   ],
   controllers: [SaudeController],
   providers: [
