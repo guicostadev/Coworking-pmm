@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Coworking Impulso Maringá',
+  title: { default: 'Coworking Impulso Maringá', template: '%s — Coworking Impulso Maringá' },
   description: 'Gestão do Espaço Coworking Público Impulso Maringá',
 };
 
@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="pular-conteudo" href="#conteudo">
           Pular para o conteúdo
         </a>
-        <main id="conteudo">{children}</main>
+        {children}
       </body>
     </html>
   );

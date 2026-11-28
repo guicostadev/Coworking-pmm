@@ -105,6 +105,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: docker compose up -d --build --wait proxy
+      - name: Carga inicial de homologação (inclui a conta com senha provisória)
+        run: docker compose run --rm -e SEED_CONTA_PROVISORIA=1 api node dist/seed.js
       - run: pnpm --filter @coworking/web exec playwright install --with-deps chromium
       - run: pnpm --filter @coworking/web exec playwright test
       - if: failure()

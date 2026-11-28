@@ -13,6 +13,13 @@ services:
     environment:
       API_INTERNA_URL: http://api:3001
 
+  migrar:
+    build: { context: ., dockerfile: docker/api.Dockerfile, target: migrar }
+    environment:
+      DATABASE_URL: mysql://coworking:coworking@mysql:3306/coworking
+    depends_on:
+      mysql: { condition: service_healthy }
+
   api:
     build: { context: ., dockerfile: docker/api.Dockerfile }
     environment: &ambiente-api
@@ -25,15 +32,18 @@ services:
       CHAVE_CIFRA: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       CHAVE_HMAC: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
       LOG_NIVEL: info
+      ARQUIVOS_DIR: /dados/arquivos
+    volumes: ['arquivos-dados:/dados/arquivos']
     depends_on:
-      mysql: { condition: service_healthy }
+      migrar: { condition: service_completed_successfully }
 
   worker:
     build: { context: ., dockerfile: docker/api.Dockerfile }
     command: ['node', 'dist/worker.js']
     environment: *ambiente-api
+    volumes: ['arquivos-dados:/dados/arquivos']
     depends_on:
-      mysql: { condition: service_healthy }
+      migrar: { condition: service_completed_successfully }
 
   mysql:
     image: mysql:8.4
@@ -65,3 +75,4 @@ services:
 volumes:
   mysql-dados:
   postgres-dados:
+  arquivos-dados:

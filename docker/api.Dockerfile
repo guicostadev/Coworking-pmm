@@ -13,11 +13,17 @@ COPY apps/api apps/api
 RUN pnpm --filter @coworking/contratos build && pnpm --filter @coworking/api build
 RUN pnpm --filter @coworking/api deploy --legacy --prod /out
 
+# Alvo `migrar`: aplica as migrações (precisa do Prisma CLI, que fica fora da imagem de execução).
+FROM build AS migrar
+WORKDIR /repo/apps/api
+CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /out ./
 COPY --from=build /repo/apps/api/dist ./dist
+RUN mkdir -p /dados/arquivos && chown node:node /dados/arquivos
 USER node
 EXPOSE 3001
 CMD ["node", "dist/main.js"]

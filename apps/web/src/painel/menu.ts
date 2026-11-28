@@ -1,0 +1,15 @@
+import type { Permissao } from '@coworking/contratos';
+
+export interface ItemMenu {
+  rotulo: string;
+  href: string;
+  /** Sem permissão declarada, o item aparece para qualquer pessoa autenticada. */
+  permissao?: Permissao;
+}
+
+/** Cada story acrescenta aqui os seus itens, já com a permissão que os libera. */
+export const ITENS_MENU: ItemMenu[] = [{ rotulo: 'Início', href: '/painel' }];
+
+export function filtrarMenu(itens: ItemMenu[], permissoes: readonly string[]): ItemMenu[] {
+  return itens.filter((i) => !i.permissao || permissoes.includes(i.permissao));
+}

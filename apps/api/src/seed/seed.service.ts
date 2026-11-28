@@ -66,6 +66,7 @@ export class SeedService {
     await this.perfis();
     await this.retencao();
     await this.servidores();
+    if (process.env.SEED_CONTA_PROVISORIA === '1') await this.contaProvisoria();
     this.log.log('carga inicial concluída');
   }
 
@@ -94,6 +95,18 @@ export class SeedService {
         update: {}, // prazo já ajustado pelo administrador é mantido
       });
     }
+  }
+
+  /** Só para o teste ponta a ponta: conta com senha provisória, que obriga a troca no primeiro acesso. */
+  private async contaProvisoria(): Promise<void> {
+    if (await this.prisma.servidor.findUnique({ where: { username: 'provisoria' } })) return;
+    await this.contas.criarConta({
+      usuario: 'provisoria',
+      nome: 'Conta com senha provisória',
+      email: 'provisoria@homologacao.coworking.local',
+      senha: SeedService.SENHA_HOMOLOGACAO,
+      deveTrocarSenha: true,
+    });
   }
 
   private async servidores(): Promise<void> {

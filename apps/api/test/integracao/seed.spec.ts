@@ -72,6 +72,23 @@ describe('carga inicial (seed)', () => {
     expect(await amb.prisma.regraRetencao.count()).toBe(5);
   });
 
+  it('com SEED_CONTA_PROVISORIA=1 cria também a conta que obriga a troca de senha', async () => {
+    process.env.SEED_CONTA_PROVISORIA = '1';
+    try {
+      await seed.semear();
+    } finally {
+      delete process.env.SEED_CONTA_PROVISORIA;
+    }
+    const s = await amb.prisma.servidor.findUniqueOrThrow({ where: { username: 'provisoria' } });
+    expect(s.deveTrocarSenha).toBe(true);
+    const res = await amb
+      .http()
+      .post('/api/v1/auth/sign-in/username')
+      .send({ usuario: 'provisoria', senha: SeedService.SENHA_HOMOLOGACAO })
+      .expect(200);
+    expect(res.body).toEqual({ deveTrocarSenha: true });
+  });
+
   it('recusa criar servidores fictícios em produção', async () => {
     process.env.APP_AMBIENTE = 'producao';
     try {

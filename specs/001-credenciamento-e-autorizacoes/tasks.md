@@ -47,13 +47,13 @@
 - [x] T020 `apps/api/src/modulos/auth/`: Better Auth montado por controlador próprio com plugin `username`, adaptador Prisma, política de senha, bloqueio, troca obrigatória, sessão com expiração de 8 h de inatividade, `GET /eu`; testes T013 passando [FR-033].
 - [x] T021 `apps/api/src/comum/permissoes/`: decorador `@Permissao()`, guard, carga das permissões efetivas por servidor; testes T012 passando.
 - [x] T022 `apps/api/src/comum/auditoria/`: serviço de auditoria (`emTransacao`, `registrar`, `sanitizar`) dentro da transação do Prisma; `scripts/gerar-grants.mjs` para o usuário da API sem UPDATE/DELETE no log; GRANT restrito à tabela; testes T014 passando [FR-039].
-- [ ] T023 [P] `apps/api/src/comum/erros/`: filtro de exceções no formato `{ erro: { codigo, mensagem, campos } }`, mensagens pt-BR sem dados pessoais; proteção CSRF e limite de tentativas no login.
-- [ ] T024 [P] `apps/api/src/comum/arquivos/`: adaptador `ArmazenamentoArquivos` em volume criptografado, validação de tipo e tamanho (JPEG/PNG ≤ 5 MB).
-- [ ] T025 [P] `apps/api/src/comum/notificacoes/`: interface `CanalNotificacao` e canal e-mail (`nodemailer`, Mailpit em homologação).
-- [ ] T026 `apps/api/src/worker.ts` e `docker/worker`: aplicação NestJS sem HTTP com `@nestjs/schedule` e registro das rotinas (vazio por enquanto).
-- [ ] T027 `apps/api/prisma/seed.ts`: perfis padrão (Administrador, Autorizador, Atendimento, Recepção) com suas permissões, regras de retenção do README (marcadas "a validar com o DPO"), regimento vigente (Decreto nº 1846/2026) e quatro servidores fictícios de homologação.
-- [ ] T028 `apps/web`: layout do painel, tela `/entrar`, `/trocar-senha`, cliente HTTP tipado (`src/api-cliente/`) com cookie e CSRF, menu filtrado por `GET /eu`, tratamento padrão de erros.
-- [ ] T029 [P] Teste ponta a ponta de login e troca de senha provisória com axe-core em `apps/web/e2e/auth.spec.ts`.
+- [x] T023 [P] `apps/api/src/comum/erros/`: filtro de exceções no formato `{ erro: { codigo, mensagem, campos } }`, mensagens pt-BR sem dados pessoais; proteção CSRF e limite de tentativas no login.
+- [x] T024 [P] `apps/api/src/comum/arquivos/`: adaptador `ArmazenamentoArquivos` em volume criptografado, validação de tipo e tamanho (JPEG/PNG ≤ 5 MB).
+- [x] T025 [P] `apps/api/src/comum/notificacoes/`: interface `CanalNotificacao` e canal e-mail (`nodemailer`, Mailpit em homologação).
+- [x] T026 `apps/api/src/worker.ts` e `docker/worker`: aplicação NestJS sem HTTP com `@nestjs/schedule` e registro das rotinas (vazio por enquanto).
+- [x] T027 `apps/api/src/seed.ts` e `src/seed/` (`pnpm db:seed` após o build): perfis padrão (Administrador, Autorizador, Atendimento, Recepção) com suas permissões, regras de retenção do README (marcadas "a validar com o DPO"), regimento vigente (Decreto nº 1846/2026) e quatro servidores fictícios de homologação (Regimento, horário, espaços e Termo de exemplo entram com as tabelas da US1/US2).
+- [x] T028 `apps/web`: layout do painel, tela `/entrar`, `/trocar-senha`, cliente HTTP tipado (`src/api-cliente/`) com cookie e CSRF, menu filtrado por `GET /eu`, tratamento padrão de erros.
+- [x] T029 [P] Teste ponta a ponta de login e troca de senha provisória com axe-core em `apps/web/e2e/auth.spec.ts`.
 
 **Checkpoint**: servidor entra com usuário e senha, permissões e auditoria funcionam, os dois bancos migram. Stories podem começar.
 
