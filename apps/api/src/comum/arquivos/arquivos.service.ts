@@ -2,10 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { Injectable } from '@nestjs/common';
-import type { ClassificacaoArquivo } from '../../gerado/prisma/client.js';
 import { ErroNegocio } from '../erros/erro-negocio.js';
 import { novoId } from '../ids.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { ArquivosRepository, type ClassificacaoArquivo } from './arquivos.repository.js';
 import { validarImagem } from './validar-imagem.js';
 
 export interface ArquivoSalvo {
@@ -23,7 +22,7 @@ export interface ArquivoSalvo {
  */
 @Injectable()
 export class ArquivosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly repositorio: ArquivosRepository) {}
 
   private raiz(): string {
     return resolve(process.env.ARQUIVOS_DIR ?? './dados/arquivos');
@@ -51,17 +50,15 @@ export class ArquivosService {
     await writeFile(destino, conteudo, { flag: 'wx', mode: 0o600 });
     const sha256 = createHash('sha256').update(conteudo).digest('hex');
     try {
-      await this.prisma.arquivo.create({
-        data: {
-          id,
-          caminho,
-          tipoMime,
-          tamanho: conteudo.length,
-          sha256,
-          classificacao: opcoes.classificacao,
-          eliminaApos: opcoes.eliminaApos ?? null,
-          criadoPor: opcoes.criadoPor,
-        },
+      await this.repositorio.criar({
+        id,
+        caminho,
+        tipoMime,
+        tamanho: conteudo.length,
+        sha256,
+        classificacao: opcoes.classificacao,
+        eliminaApos: opcoes.eliminaApos ?? null,
+        criadoPor: opcoes.criadoPor,
       });
     } catch (e) {
       await rm(destino, { force: true }); // sem registro, o arquivo não pode ficar órfão
@@ -71,15 +68,15 @@ export class ArquivosService {
   }
 
   async ler(id: string): Promise<Buffer> {
-    const linha = await this.prisma.arquivo.findUnique({ where: { id } });
+    const linha = await this.repositorio.porId(id);
     if (!linha) throw new ErroNegocio(404, 'NAO_ENCONTRADO', 'Arquivo não encontrado.');
     return readFile(this.absoluto(linha.caminho));
   }
 
   async remover(id: string): Promise<void> {
-    const linha = await this.prisma.arquivo.findUnique({ where: { id } });
+    const linha = await this.repositorio.porId(id);
     if (!linha) return;
     await rm(this.absoluto(linha.caminho), { force: true });
-    await this.prisma.arquivo.delete({ where: { id } });
+    await this.repositorio.excluir(id);
   }
 }

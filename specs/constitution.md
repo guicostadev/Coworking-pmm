@@ -58,7 +58,7 @@
   - **Service** (`*.service.ts`): regras de negócio, transações e chamada da auditoria. Orquestra repositórios; **não importa o cliente do ORM**.
   - **Repository** (`*.repository.ts`): a **única** camada que fala com o banco (consultas, gravações, travas `SELECT … FOR UPDATE`, diferenças entre MySQL e PostgreSQL). Recebe a transação por parâmetro e não contém regra de negócio.
   - Dependência em uma direção só: controller → service → repository → banco. Um módulo usa outro módulo pelo **service** dele, nunca pelo repository.
-  - A regra é imposta por lint (importar o ORM fora de `*.repository.ts` e de `comum/prisma/` reprova o CI) e conferida no `analyze` e no Constitution Check.
+  - A regra é imposta por lint (importar o ORM ou o `PrismaService` fora de `*.repository.ts`, de `comum/prisma/`, da carga inicial (`seed/`) e da ligação do Better Auth com o banco (`auth.config.ts`, `auth.service.ts`) reprova o CI) e conferida no `analyze` e no Constitution Check.
 - Regras de negócio vivem **só no backend**. O frontend valida para dar retorno rápido, mas quem decide é a API.
 - Banco portável: o sistema começa em MySQL e deve poder migrar para PostgreSQL. Recursos exclusivos de um banco só entram com equivalente documentado para o outro, e os testes de integração rodam nos dois.
 - Nenhuma abstração especulativa ("um dia vamos precisar"). Toda complexidade extra é justificada na seção *Rastreamento de complexidade* do `plan.md`.

@@ -1,7 +1,7 @@
 import { usuarioSchema } from '@coworking/contratos';
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../comum/prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
+import { ServidoresRepository } from './servidores.repository.js';
 
 export interface NovaConta {
   usuario: string;
@@ -19,7 +19,7 @@ export interface NovaConta {
 @Injectable()
 export class ServidoresContaService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly repositorio: ServidoresRepository,
     private readonly authService: AuthService,
   ) {}
 
@@ -44,29 +44,17 @@ export class ServidoresContaService {
       password: hash,
     });
     if (dados.deveTrocarSenha) {
-      await this.prisma.servidor.update({
-        where: { id: user.id },
-        data: { deveTrocarSenha: true },
-      });
+      await this.repositorio.definirTrocaDeSenha(user.id, true);
     }
     return { id: user.id };
   }
 
   /** Desativa a conta e encerra todas as sessões abertas na hora (FR-035; US6 cenário 4). */
   async desativar(servidorId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.servidor.update({
-        where: { id: servidorId },
-        data: { ativo: false, desativadoEm: new Date() },
-      }),
-      this.prisma.sessao.deleteMany({ where: { userId: servidorId } }),
-    ]);
+    await this.repositorio.desativar(servidorId);
   }
 
   async reativar(servidorId: string): Promise<void> {
-    await this.prisma.servidor.update({
-      where: { id: servidorId },
-      data: { ativo: true, desativadoEm: null, tentativasFalhas: 0, bloqueadoAte: null },
-    });
+    await this.repositorio.reativar(servidorId);
   }
 }
