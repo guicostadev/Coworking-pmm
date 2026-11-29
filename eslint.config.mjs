@@ -4,7 +4,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/gerado/**', '**/dist/**', '**/.next/**', '**/coverage/**', '**/node_modules/**'],
+    ignores: [
+      '**/gerado/**',
+      '**/dist/**',
+      '**/.next/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/ds-pmm/**',
+      '**/public/ds-pmm/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

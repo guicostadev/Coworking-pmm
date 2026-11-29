@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { entrar } from '../../src/api-cliente/auth';
 import { mensagemDeErro } from '../../src/api-cliente';
+import { Alerta } from '../../src/ui/Alerta';
 import { Campo } from '../../src/ui/Campo';
-import { Principal } from '../../src/ui/Principal';
+import { TelaDeAcesso } from '../../src/ui/TelaDeAcesso';
 
 export default function Entrar() {
   const router = useRouter();
@@ -32,11 +33,11 @@ export default function Entrar() {
   }
 
   return (
-    <Principal>
-      <h1>Entrar</h1>
+    <TelaDeAcesso>
+      <h1 className="mn-h2">Entrar</h1>
       <p>Acesso da equipe do Espaço Coworking, com o usuário e a senha do sistema.</p>
-      {erro ? <p role="alert">{erro}</p> : null}
-      <form onSubmit={enviar} noValidate={false}>
+      {erro ? <Alerta>{erro}</Alerta> : null}
+      <form className="mn-form" onSubmit={enviar}>
         <Campo
           id="usuario"
           rotulo="Usuário"
@@ -47,22 +48,25 @@ export default function Entrar() {
           value={usuario}
           onChange={(e) => setUsuario(e.target.value)}
         />
-        <div className="campo">
-          <label htmlFor="senha">Senha</label>
-          <input
-            id="senha"
-            ref={campoSenha}
-            type="password"
-            autoComplete="current-password"
-            required
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-          />
-        </div>
-        <button type="submit" disabled={enviando}>
+        <Campo
+          id="senha"
+          rotulo="Senha"
+          ref={campoSenha}
+          type="password"
+          autoComplete="current-password"
+          required
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+        />
+        <button
+          type="submit"
+          className="mn-btn mn-btn-primary"
+          disabled={enviando}
+          aria-busy={enviando}
+        >
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
-    </Principal>
+    </TelaDeAcesso>
   );
 }
