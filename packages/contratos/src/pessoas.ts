@@ -113,5 +113,34 @@ export const consultaBuscaSchema = z.object({
 });
 export type ConsultaBusca = z.infer<typeof consultaBuscaSchema>;
 
+/** Códigos de situação de acesso aceitos no filtro da busca de pessoas (FR-012). */
+export const SITUACOES_ACESSO = [
+  'SEM_AUTORIZACAO',
+  'AGUARDANDO_TERMO_RESPONSAVEL',
+  'CADASTRO_ANONIMIZADO',
+  'AGUARDANDO_APROVACAO',
+  'RECUSADA',
+  'RETIRADA',
+  'REVOGADA',
+  'DESCREDENCIADA',
+  'ENCERRADA',
+  'AGUARDANDO_ACEITE',
+  'AGUARDANDO_APROVACAO_GESTOR',
+  'AGUARDANDO_INICIO',
+  'SUSPENSA',
+  'ATIVA',
+] as const;
+
+/** Parâmetros de `GET /pessoas`: busca, perfil e filtros por situação de acesso, edital e modalidade. */
+export const consultaPessoasSchema = consultaBuscaSchema.extend({
+  /** Situação exata (ex.: `AGUARDANDO_ACEITE`). */
+  situacao: z.enum(SITUACOES_ACESSO).optional(),
+  /** Atalho: só quem pode entrar ou só quem não pode. */
+  acesso: z.enum(['LIBERADO', 'SEM_ACESSO']).optional(),
+  editalId: z.string().min(1).optional(),
+  modalidadeId: z.string().min(1).optional(),
+});
+export type ConsultaPessoas = z.infer<typeof consultaPessoasSchema>;
+
 /** Parâmetro `?ficha=completa` das fichas de pessoa e de organização. */
 export const fichaSchema = z.enum(['completa']).optional();
