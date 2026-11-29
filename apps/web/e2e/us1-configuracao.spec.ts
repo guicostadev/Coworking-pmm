@@ -136,7 +136,7 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
     await outra.getByLabel('Vagas da modalidade').fill('10');
     await outra.getByRole('checkbox', { name: 'Manhã' }).check();
     await outra.getByRole('button', { name: 'Adicionar modalidade' }).click();
-    await expect(page.getByRole('alert')).toContainText('não cabe nos turnos');
+    await expect(page.getByRole('alert').filter({ hasText: 'não cabe nos turnos' })).toBeVisible();
     await semViolacoes(page);
 
     // 4. Instituição (o cadastro pela tela é da US2: aqui entra pela API) e a ação do curso
