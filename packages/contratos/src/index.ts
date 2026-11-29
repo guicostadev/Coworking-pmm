@@ -6,4 +6,5 @@ export * from './paginacao.js';
 export * from './coworking.js';
 export * from './pessoas.js';
 export * from './autorizacoes.js';
+export * from './lgpd.js';
 export * from './equipe.js';

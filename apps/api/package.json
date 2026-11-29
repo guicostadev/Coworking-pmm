@@ -7,6 +7,7 @@
     "build": "pnpm gerar && tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "start:worker": "node dist/worker.js",
+    "worker:retencao": "node dist/retencao-cli.js",
     "typecheck": "pnpm gerar && tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test scripts",
     "test": "pnpm gerar && vitest run --passWithNoTests",
