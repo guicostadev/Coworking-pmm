@@ -390,6 +390,8 @@ model Modalidade {
   edital       Edital            @relation(fields: [editalId], references: [id])
   turnos       ModalidadeTurno[]
   autorizacoes Autorizacao[]
+  revisoesDe   RevisaoModalidade[] @relation("RevisaoAnterior")
+  revisoesPara RevisaoModalidade[] @relation("RevisaoNova")
 
   @@unique([editalId, nome])
   @@map("modalidade")
@@ -641,6 +643,7 @@ model Autorizacao {
   renovadaDe         Autorizacao?  @relation("Renovacao", fields: [renovadaDeId], references: [id], onDelete: Restrict)
   renovacoes         Autorizacao[] @relation("Renovacao")
   indicacoes         Indicacao[]
+  revisoes           RevisaoModalidade[]
 
   @@index([titularPessoaId])
   @@index([titularOrganizacaoId])
@@ -682,6 +685,29 @@ model Indicacao {
   @@index([pessoaId])
   @@index([autorizacaoId, ocupaVaga])
   @@map("indicacao")
+}
+
+/// Revisão de modalidade com data de efeito (FR-024). A autorização guarda a modalidade de origem
+/// em `modalidade_id`; a modalidade em vigor numa data é a da última revisão com `efeito_em` até
+/// essa data, e o histórico das duas fica aqui.
+model RevisaoModalidade {
+  id                   String   @id @db.VarChar(36)
+  autorizacaoId        String   @map("autorizacao_id") @db.VarChar(36)
+  modalidadeAnteriorId String   @map("modalidade_anterior_id") @db.VarChar(36)
+  modalidadeNovaId     String   @map("modalidade_nova_id") @db.VarChar(36)
+  efeitoEm             DateTime @map("efeito_em") @db.Date
+  motivo               String   @db.VarChar(255)
+  aprovadoPor          String?  @map("aprovado_por") @db.VarChar(36)
+  criadoEm             DateTime @default(now()) @map("criado_em")
+
+  autorizacao        Autorizacao @relation(fields: [autorizacaoId], references: [id], onDelete: Restrict)
+  modalidadeAnterior Modalidade  @relation("RevisaoAnterior", fields: [modalidadeAnteriorId], references: [id], onDelete: Restrict)
+  modalidadeNova     Modalidade  @relation("RevisaoNova", fields: [modalidadeNovaId], references: [id], onDelete: Restrict)
+
+  @@index([autorizacaoId, efeitoEm])
+  @@index([modalidadeAnteriorId])
+  @@index([modalidadeNovaId])
+  @@map("revisao_modalidade")
 }
 
 /// Uma autorização vigente por pessoa (FR-019): a chave primária é `pessoa_id`, então o banco

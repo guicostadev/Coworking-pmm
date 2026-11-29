@@ -65,6 +65,15 @@ export function somarDias(data: string, dias: number): string {
   return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
 }
 
+/** Dias corridos de `de` até `ate` (AAAA-MM-DD), sem depender do fuso da máquina. */
+export function diasEntre(de: string, ate: string): number {
+  const ms = (d: string) => {
+    const [a, m, dia] = d.split('-').map(Number) as [number, number, number];
+    return Date.UTC(a, m - 1, dia);
+  };
+  return Math.round((ms(ate) - ms(de)) / 86_400_000);
+}
+
 const MOTIVOS: Record<SituacaoCodigo, string> = {
   SEM_AUTORIZACAO: 'Sem autorização',
   AGUARDANDO_TERMO_RESPONSAVEL: 'Aguardando o termo do responsável legal',

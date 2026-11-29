@@ -28,6 +28,13 @@ export const CODIGOS_ERRO_US3 = [
   'ACEITE_JA_REGISTRADO',
   'ACEITE_JA_DECIDIDO',
   'PROCESSO_SEI_INVALIDO',
+  'EDITAL_NAO_PERMITE_RENOVACAO',
+  'EDITAL_EXIGE_PJ',
+  'AUTORIZACAO_JA_RENOVADA',
+  'RENOVACAO_INVALIDA',
+  'REVISAO_INVALIDA',
+  'INDICACAO_NAO_SUBSTITUIVEL',
+  'DESISTENCIA_INVALIDA',
 ] as const;
 
 const idSchema = z.string().min(1);
@@ -103,3 +110,35 @@ export type AceiteSei = z.infer<typeof aceiteSeiSchema>;
 
 export const decisaoAceiteSchema = decisaoIndicacaoSchema;
 export type DecisaoAceite = z.infer<typeof decisaoAceiteSchema>;
+
+// ───────── US4: revisão, renovação, substituição e desistência (FR-023 a FR-027) ─────────
+export const revisaoModalidadeSchema = z.object({
+  modalidadeNovaId: idSchema,
+  efeitoEm: dataIsoSchema,
+  motivo: z.string().trim().min(1).max(255),
+});
+export type RevisaoModalidadeEntrada = z.infer<typeof revisaoModalidadeSchema>;
+
+export const renovacaoSchema = z.object({
+  novoFim: dataIsoSchema,
+  /** Organização que passa a ser a titular quando o edital exige PJ na renovação de pessoa física. */
+  titularPjId: idSchema.optional(),
+});
+export type RenovacaoEntrada = z.infer<typeof renovacaoSchema>;
+
+export const substituicaoSchema = z.object({
+  dataSaida: dataIsoSchema,
+  pessoaEntraId: idSchema,
+});
+export type SubstituicaoEntrada = z.infer<typeof substituicaoSchema>;
+
+export const desistenciaSchema = z.object({
+  data: dataIsoSchema,
+  motivo: z.string().trim().min(1).max(255),
+});
+export type DesistenciaEntrada = z.infer<typeof desistenciaSchema>;
+
+export const consultaAVencerSchema = z.object({
+  dias: z.coerce.number().int().min(1).max(365).default(30),
+});
+export type ConsultaAVencer = z.infer<typeof consultaAVencerSchema>;

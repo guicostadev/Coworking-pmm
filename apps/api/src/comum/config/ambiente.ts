@@ -10,9 +10,22 @@ export function homologacaoOuDev(): boolean {
   return ambienteAtual() !== 'producao';
 }
 
-/** Data de hoje (UTC, AAAA-MM-DD). Em homologação pode ser simulada por `APP_HOJE`. */
+/** Fuso do espaço: as mudanças por data acontecem à meia-noite daqui (FR-021). */
+export const FUSO_DO_ESPACO = 'America/Sao_Paulo';
+
+const FORMATO_DATA = new Intl.DateTimeFormat('en-CA', {
+  timeZone: FUSO_DO_ESPACO,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/**
+ * Data civil de hoje no fuso do espaço (AAAA-MM-DD), e não em UTC: às 22h em Maringá já é o dia
+ * seguinte em UTC. Em homologação pode ser simulada por `APP_HOJE`.
+ */
 export function hojeIso(agora: Date = new Date()): string {
   const simulada = process.env.APP_HOJE;
   if (simulada && homologacaoOuDev() && /^\d{4}-\d{2}-\d{2}$/.test(simulada)) return simulada;
-  return agora.toISOString().slice(0, 10);
+  return FORMATO_DATA.format(agora);
 }

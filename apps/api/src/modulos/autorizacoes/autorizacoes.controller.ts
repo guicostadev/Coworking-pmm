@@ -1,14 +1,20 @@
 import {
+  consultaAVencerSchema,
   decisaoIndicacaoSchema,
+  desistenciaSchema,
   novaAutorizacaoSchema,
   novaIndicacaoSchema,
+  renovacaoSchema,
+  revisaoModalidadeSchema,
   situacaoPorCpfSchema,
+  substituicaoSchema,
 } from '@coworking/contratos';
-import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { Permissoes } from '../../comum/permissoes/politica.js';
 import { analisar } from '../../comum/validacao.js';
 import { AutorizacoesService } from './autorizacoes.service.js';
+import { MudancasService } from './mudancas.service.js';
 import { SituacaoService } from './situacao.service.js';
 
 @Controller()
@@ -16,12 +22,20 @@ export class AutorizacoesController {
   constructor(
     private readonly servico: AutorizacoesService,
     private readonly situacao: SituacaoService,
+    private readonly mudancas: MudancasService,
   ) {}
 
   @Permissoes('emitir_autorizacao')
   @Post('autorizacoes')
   emitir(@Body() corpo: unknown, @Req() req: Request) {
     return this.servico.emitir(analisar(novaAutorizacaoSchema, corpo), req.servidor!.id);
+  }
+
+  /** Antes de `autorizacoes/:id`, para a rota fixa não ser lida como um id. */
+  @Permissoes('aprovar_mudanca_autorizacao')
+  @Get('autorizacoes/a-vencer')
+  aVencer(@Query() consulta: unknown) {
+    return this.mudancas.aVencer(analisar(consultaAVencerSchema, consulta).dias);
   }
 
   @Permissoes('consultar_situacao')
@@ -55,5 +69,35 @@ export class AutorizacoesController {
   @HttpCode(200)
   situacaoPorCpf(@Body() corpo: unknown) {
     return this.situacao.porCpf(analisar(situacaoPorCpfSchema, corpo).cpf);
+  }
+
+  @Permissoes('aprovar_mudanca_autorizacao')
+  @Post('autorizacoes/:id/revisao-modalidade')
+  revisar(@Param('id') id: string, @Body() corpo: unknown, @Req() req: Request) {
+    return this.mudancas.revisarModalidade(
+      id,
+      analisar(revisaoModalidadeSchema, corpo),
+      req.servidor!.id,
+    );
+  }
+
+  @Permissoes('aprovar_mudanca_autorizacao')
+  @Post('autorizacoes/:id/renovacao')
+  renovar(@Param('id') id: string, @Body() corpo: unknown, @Req() req: Request) {
+    return this.mudancas.renovar(id, analisar(renovacaoSchema, corpo), req.servidor!.id);
+  }
+
+  @Permissoes('aprovar_mudanca_autorizacao')
+  @Post('indicacoes/:id/substituicao')
+  @HttpCode(200)
+  substituir(@Param('id') id: string, @Body() corpo: unknown, @Req() req: Request) {
+    return this.mudancas.substituir(id, analisar(substituicaoSchema, corpo), req.servidor!.id);
+  }
+
+  @Permissoes('aprovar_mudanca_autorizacao')
+  @Post('autorizacoes/:id/desistencia')
+  @HttpCode(200)
+  desistir(@Param('id') id: string, @Body() corpo: unknown, @Req() req: Request) {
+    return this.mudancas.desistir(id, analisar(desistenciaSchema, corpo), req.servidor!.id);
   }
 }
