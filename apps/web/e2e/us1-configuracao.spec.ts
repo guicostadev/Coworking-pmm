@@ -171,7 +171,9 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
       .getByRole('navigation', { name: 'Editais e ações' })
       .getByRole('link', { name: 'Documentos normativos' })
       .click();
-    await expect(page.getByText(/Decreto nº 1846\/2026/)).toBeVisible();
+    await expect(
+      page.getByRole('listitem').filter({ hasText: /Regimento:.*Decreto nº 1846\/2026/ }),
+    ).toBeVisible();
     await semViolacoes(page);
   });
 });
