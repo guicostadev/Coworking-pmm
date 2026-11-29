@@ -8,12 +8,13 @@ import { AuditoriaModule } from './comum/auditoria/auditoria.module.js';
 import { LogsModule } from './comum/logs/logs.module.js';
 import { NotificacoesModule } from './comum/notificacoes/notificacoes.module.js';
 import { PrismaModule } from './comum/prisma/prisma.module.js';
+import { RetencaoModule } from './modulos/retencao/retencao.module.js';
 import { ManutencaoModule } from './modulos/manutencao/manutencao.module.js';
 
 /**
  * Entrada do contêiner `worker`: mesma base do NestJS, sem HTTP, com banco, auditoria, arquivos e
- * notificações disponíveis. As rotinas agendadas (`@Cron`) entram aqui com cada story: por ora a
- * liberação de ocupações vencidas e a limpeza de códigos expirados.
+ * notificações disponíveis. As rotinas agendadas (`@Cron`) entram aqui com cada story: a
+ * manutenção das autorizações (vagas, revisões, avisos) e a retenção de dados pessoais (02:00).
  */
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ManutencaoModule } from './modulos/manutencao/manutencao.module.js';
     ArquivosModule,
     ScheduleModule.forRoot(),
     ManutencaoModule,
+    RetencaoModule,
   ],
   providers: [],
 })

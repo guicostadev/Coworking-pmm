@@ -550,6 +550,8 @@ model Pessoa {
   autorizacoesTitular Autorizacao[]        @relation("TitularPessoa")
   indicacoes          Indicacao[]
   ocupacao            OcupacaoVigente?
+  imagens             AutorizacaoImagem[]
+  requisicoesDados    RequisicaoDados[]
 
   @@index([situacaoCadastro])
   @@index([perfil])
@@ -752,4 +754,50 @@ model Aceite {
   @@index([regimentoId])
   @@index([termoId])
   @@map("aceite")
+}
+
+// ───────── US8: dados pessoais (LGPD) ─────────
+
+/// Autorização de uso de imagem, separada e revogável (FR-040). Guarda o histórico: cada revogação
+/// fecha a linha (`revogada_em`) e uma nova autorização abre outra. `vigente` é `true` só na linha
+/// aberta e nulo nas demais; a unicidade (pessoa, vigente) garante uma autorização aberta por pessoa
+/// em qualquer banco, já que NULL não colide.
+model AutorizacaoImagem {
+  id            String    @id @db.VarChar(36)
+  pessoaId      String    @map("pessoa_id") @db.VarChar(36)
+  autorizadaEm  DateTime  @map("autorizada_em") @db.Date
+  revogadaEm    DateTime? @map("revogada_em") @db.Date
+  vigente       Boolean?
+  registradoPor String?   @map("registrado_por") @db.VarChar(36)
+  revogadoPor   String?   @map("revogado_por") @db.VarChar(36)
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+
+  pessoa Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+
+  @@unique([pessoaId, vigente])
+  @@map("autorizacao_imagem")
+}
+
+enum TipoRequisicaoDados {
+  ACESSO
+  CORRECAO
+  PORTABILIDADE
+  TERCEIRO
+}
+
+/// Requisição de titular ou de terceiro sobre dados pessoais (FR-041); a exportação exige uma.
+model RequisicaoDados {
+  id              String              @id @db.VarChar(36)
+  pessoaId        String              @map("pessoa_id") @db.VarChar(36)
+  tipo            TipoRequisicaoDados
+  numeroProtocolo String              @unique @map("numero_protocolo") @db.VarChar(60)
+  solicitante     String              @db.VarChar(150)
+  registradaEm    DateTime            @default(now()) @map("registrada_em")
+  registradaPor   String?             @map("registrada_por") @db.VarChar(36)
+  atendidaEm      DateTime?           @map("atendida_em")
+
+  pessoa Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+
+  @@index([pessoaId])
+  @@map("requisicao_dados")
 }
