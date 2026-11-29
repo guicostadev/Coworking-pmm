@@ -43,6 +43,30 @@ export class AutorizacoesRepository {
     return tx ?? this.prisma;
   }
 
+  // ── Organização titular (leitura; o cadastro é do módulo de organizações) ──
+  // Ficam aqui para este módulo não depender do de organizações: a dependência é de um lado só
+  // (organizações → autorizações, no desligamento de vínculo), sem ciclo de módulos.
+  async organizacaoExiste(id: string): Promise<boolean> {
+    return (
+      (await this.prisma.organizacao.findUnique({ where: { id }, select: { id: true } })) !== null
+    );
+  }
+
+  /** A pessoa tem vínculo em vigor com a organização na data. */
+  async pessoaVinculada(organizacaoId: string, pessoaId: string, data: string): Promise<boolean> {
+    const d = paraData(data);
+    const v = await this.prisma.vinculoOrganizacao.findFirst({
+      where: {
+        organizacaoId,
+        pessoaId,
+        inicio: { lte: d },
+        OR: [{ fim: null }, { fim: { gte: d } }],
+      },
+      select: { id: true },
+    });
+    return v !== null;
+  }
+
   // ── Autorizações ──
   criar(dados: AutorizacaoGravar, servidorId: string, tx: Tx) {
     return tx.autorizacao.create({
