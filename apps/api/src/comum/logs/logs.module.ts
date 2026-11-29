@@ -17,6 +17,14 @@ export const CAMPOS_SIGILOSOS = [
   'telefone',
 ];
 
+/** Mascara CPF (com ou sem pontuação) caso algum cliente o coloque no caminho da URL. */
+export function mascararDocumentosNaUrl(url: string | undefined): string | undefined {
+  return url
+    ?.split('?')[0]
+    ?.replace(/\d{3}\.\d{3}\.\d{3}-\d{2}/g, '[removido]')
+    .replace(/(?<!\d)\d{11}(?!\d)/g, '[removido]');
+}
+
 /**
  * Destino das linhas de log. Em produção vai para a saída padrão; os testes trocam `destino`
  * para inspecionar o que realmente foi escrito (varredura de LGPD, T112).
@@ -39,7 +47,7 @@ export const saidaDeLogs: { destino: (linha: string) => void } = {
           req: (req: { id?: string; method?: string; url?: string }) => ({
             id: req.id,
             method: req.method,
-            url: req.url?.split('?')[0],
+            url: mascararDocumentosNaUrl(req.url),
           }),
           res: (res: { statusCode?: number }) => ({ statusCode: res.statusCode }),
         },

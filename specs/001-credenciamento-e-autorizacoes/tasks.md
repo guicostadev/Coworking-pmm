@@ -262,7 +262,7 @@
 
 ## Fase 11 — Polimento e transversais
 
-- [ ] T112 [P] Varredura de LGPD: nenhum CPF, nascimento, telefone ou senha em logs, URLs ou erros (`docker compose logs api web | grep -E "[0-9]{11}"` vazio); teste automatizado nos logs. _Teste `varredura-lgpd.spec.ts` escrito (sobe a API com log em `info` e confere CPF, nascimento, telefone, senha e cookies); aguarda o CI. Marcar ao ficar verde._
+- [x] T112 [P] Varredura de LGPD: nenhum CPF, nascimento, telefone ou senha em logs, URLs ou erros (`docker compose logs api web | grep -E "[0-9]{11}"` vazio); teste automatizado nos logs. _Teste `varredura-lgpd.spec.ts` escrito (sobe a API com log em `info` e confere CPF, nascimento, telefone, senha e cookies); CI verde; também mascara CPF no caminho da URL logada._
 - [ ] T113 [P] Acessibilidade: axe-core em todas as telas do painel e do terminal, teclado e contraste nos temas claro e escuro, **e viewport de celular nas telas do terminal** (constituição VIII).
 - [x] T114 [P] Desempenho: busca < 1 s com 5.000 pessoas, situação < 300 ms (teste de carga simples) [SC-002, SC-007]. *(A meta de importação de 300 linhas volta com a US7.)* _Já coberto por `busca.spec.ts` (5.000 pessoas, < 1 s) e `situacao-api.spec.ts` (< 300 ms); conferido em 2026-11-29._
 - [ ] T115 Rodar a matriz completa nos dois bancos e fechar `db/portabilidade.md`; ensaiar a migração MySQL → PostgreSQL com script de cópia e conferência de contagens (plano de migração do `plan.md`). _Parcial (2026-11-29): CHECK da suspensão registrado em `db/portabilidade.md`; matriz já roda no CI. Falta o script de cópia MySQL → PostgreSQL e o ensaio, que pedem os dois bancos._
