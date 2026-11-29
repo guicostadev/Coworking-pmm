@@ -121,6 +121,44 @@ describe('vagas e ocupação vigente (US3, FR-018, FR-019)', () => {
     await aprovar(rafael, outra).expect(200);
   });
 
+  it('a vaga é liberada na retirada da indicação, mesmo antes do worker rodar (FR-018)', async () => {
+    const { ana, carla, rafael } = await criarEquipe(amb);
+    const edital = await criarEdital(ana, { vagas: 1 });
+    const { indicacoes } = await org(carla, edital, 2);
+    await aprovar(rafael, indicacoes[0]!).expect(200);
+    await aprovar(rafael, indicacoes[1]!).expect(409);
+    // Retirada com data de hoje: ocupa_vaga continua true, mas a contagem já ignora a indicação.
+    await amb.prisma.indicacao.update({
+      where: { id: indicacoes[0]! },
+      data: { retiradaEm: new Date('2026-03-10') },
+    });
+    await aprovar(rafael, indicacoes[1]!).expect(200);
+  });
+
+  it('retirada com data futura ainda ocupa a vaga até o dia (FR-018)', async () => {
+    const { ana, carla, rafael } = await criarEquipe(amb);
+    const edital = await criarEdital(ana, { vagas: 1 });
+    const { indicacoes } = await org(carla, edital, 2);
+    await aprovar(rafael, indicacoes[0]!).expect(200);
+    await amb.prisma.indicacao.update({
+      where: { id: indicacoes[0]! },
+      data: { retiradaEm: new Date('2026-03-11') },
+    });
+    await aprovar(rafael, indicacoes[1]!).expect(409);
+  });
+
+  it('a contagem usa ocupa_vaga: indicação aprovada que já não ocupa vaga não conta', async () => {
+    const { ana, carla, rafael } = await criarEquipe(amb);
+    const edital = await criarEdital(ana, { vagas: 1 });
+    const { indicacoes } = await org(carla, edital, 2);
+    await aprovar(rafael, indicacoes[0]!).expect(200);
+    await amb.prisma.indicacao.update({
+      where: { id: indicacoes[0]! },
+      data: { ocupaVaga: false },
+    });
+    await aprovar(rafael, indicacoes[1]!).expect(200);
+  });
+
   /** Segunda organização, uma pessoa indicada; devolve o id da indicação. */
   async function org2(
     carla: Awaited<ReturnType<typeof criarEquipe>>['carla'],
