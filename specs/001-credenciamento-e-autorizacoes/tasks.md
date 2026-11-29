@@ -262,11 +262,11 @@
 
 ## Fase 11 — Polimento e transversais
 
-- [ ] T112 [P] Varredura de LGPD: nenhum CPF, nascimento, telefone ou senha em logs, URLs ou erros (`docker compose logs api web | grep -E "[0-9]{11}"` vazio); teste automatizado nos logs.
+- [x] T112 [P] Varredura de LGPD: nenhum CPF, nascimento, telefone ou senha em logs, URLs ou erros (`docker compose logs api web | grep -E "[0-9]{11}"` vazio); teste automatizado nos logs. _Teste `varredura-lgpd.spec.ts` escrito (sobe a API com log em `info` e confere CPF, nascimento, telefone, senha e cookies); CI verde; também mascara CPF no caminho da URL logada._
 - [ ] T113 [P] Acessibilidade: axe-core em todas as telas do painel e do terminal, teclado e contraste nos temas claro e escuro, **e viewport de celular nas telas do terminal** (constituição VIII).
-- [ ] T114 [P] Desempenho: busca < 1 s com 5.000 pessoas, situação < 300 ms (teste de carga simples) [SC-002, SC-007]. *(A meta de importação de 300 linhas volta com a US7.)*
-- [ ] T115 Rodar a matriz completa nos dois bancos e fechar `db/portabilidade.md`; ensaiar a migração MySQL → PostgreSQL com script de cópia e conferência de contagens (plano de migração do `plan.md`).
-- [ ] T116 [P] Revisar a cobertura: todo cenário de aceite da spec tem teste; todo FR tem ao menos uma tarefa (tabela de rastreabilidade abaixo).
+- [x] T114 [P] Desempenho: busca < 1 s com 5.000 pessoas, situação < 300 ms (teste de carga simples) [SC-002, SC-007]. *(A meta de importação de 300 linhas volta com a US7.)* _Já coberto por `busca.spec.ts` (5.000 pessoas, < 1 s) e `situacao-api.spec.ts` (< 300 ms); conferido em 2026-11-29._
+- [ ] T115 Rodar a matriz completa nos dois bancos e fechar `db/portabilidade.md`; ensaiar a migração MySQL → PostgreSQL com script de cópia e conferência de contagens (plano de migração do `plan.md`). _Parcial (2026-11-29): CHECK da suspensão registrado em `db/portabilidade.md`; matriz já roda no CI. Falta o script de cópia MySQL → PostgreSQL e o ensaio, que pedem os dois bancos._
+- [x] T116 [P] Revisar a cobertura: todo cenário de aceite da spec tem teste; todo FR tem ao menos uma tarefa (tabela de rastreabilidade abaixo). _Relatório em `cobertura.md` (2026-11-29): nenhum FR não adiado sem teste; lacunas listadas._
 - [ ] T117 Executar o `quickstart.md` completo em homologação com a AMTECH e registrar ajustes (sem o roteiro da US7).
 - [ ] T118 [P] Atualizar spec, plano e esta lista com o que foi entregue; marcar spec como "Entregue" quando a DoD de todas as stories não adiadas estiver cumprida.
 
