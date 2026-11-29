@@ -14,6 +14,7 @@ import { AutorizacoesModule } from './modulos/autorizacoes/autorizacoes.module.j
 import { OrganizacoesModule } from './modulos/organizacoes/organizacoes.module.js';
 import { PessoasModule } from './modulos/pessoas/pessoas.module.js';
 import { AuthModule } from './modulos/auth/auth.module.js';
+import { DecisoesModule } from './modulos/decisoes/decisoes.module.js';
 import { LgpdModule } from './modulos/lgpd/lgpd.module.js';
 import { RetencaoModule } from './modulos/retencao/retencao.module.js';
 import { EquipeModule } from './modulos/equipe/equipe.module.js';
@@ -36,6 +37,7 @@ import { SaudeController } from './saude/saude.controller.js';
     AutorizacoesModule,
     LgpdModule,
     RetencaoModule,
+    DecisoesModule,
     EquipeModule,
     LogAuditoriaModule,
   ],

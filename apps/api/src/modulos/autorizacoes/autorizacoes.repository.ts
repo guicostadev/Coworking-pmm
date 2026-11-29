@@ -12,6 +12,13 @@ const COM_INDICACOES = {
   },
 };
 
+/** Filtro de descredenciamento já em efeito em `h` e não revertido em recurso (FR-030). */
+const descredenciamentoEmEfeito = (h: Date) => ({
+  tipo: 'DESCREDENCIAMENTO' as const,
+  efeitoInicio: { lte: h },
+  recursos: { none: { recursoResultado: 'PROVIDO' as const } },
+});
+
 const INDICACAO_COMPLETA = {
   autorizacao: true,
   pessoa: { select: { id: true, nomeCompleto: true, nomeSocial: true } },
@@ -168,9 +175,12 @@ export class AutorizacoesRepository {
       where: {
         ocupaVaga: true,
         OR: [{ retiradaEm: null }, { retiradaEm: { gt: h } }],
+        // Descredenciada (sem recurso provido) deixa de contar na data de efeito, mesmo antes do worker.
+        decisoes: { none: descredenciamentoEmEfeito(h) },
         autorizacao: {
           fim: { gte: h },
           AND: [{ OR: [{ encerradaEm: null }, { encerradaEm: { gt: h } }] }],
+          decisoes: { none: { tipo: 'REVOGACAO', efeitoInicio: { lte: h } } },
           ...(filtro.modalidadeId ? { modalidadeId: filtro.modalidadeId } : {}),
           ...(filtro.acaoId ? { acaoId: filtro.acaoId } : {}),
           ...(filtro.editalId ? { editalId: filtro.editalId } : {}),
@@ -264,6 +274,7 @@ export class AutorizacoesRepository {
         autorizacaoId,
         ocupaVaga: true,
         OR: [{ retiradaEm: null }, { retiradaEm: { gt: paraData(hoje) } }],
+        decisoes: { none: descredenciamentoEmEfeito(paraData(hoje)) },
       },
     });
   }
@@ -341,6 +352,26 @@ export class AutorizacoesRepository {
     });
   }
 
+  /** A autorização tem revogação por interesse público registrada (qualquer data de efeito). */
+  async temRevogacao(autorizacaoId: string, tx: Tx): Promise<boolean> {
+    return (
+      (await tx.decisaoAdministrativa.count({ where: { autorizacaoId, tipo: 'REVOGACAO' } })) > 0
+    );
+  }
+
+  /** Indicações da autorização com descredenciamento registrado e não revertido em recurso. */
+  async indicacoesDescredenciadas(autorizacaoId: string, tx: Tx): Promise<Set<string>> {
+    const linhas = await tx.decisaoAdministrativa.findMany({
+      where: {
+        tipo: 'DESCREDENCIAMENTO',
+        indicacao: { autorizacaoId },
+        recursos: { none: { recursoResultado: 'PROVIDO' } },
+      },
+      select: { indicacaoId: true },
+    });
+    return new Set(linhas.flatMap((l) => (l.indicacaoId ? [l.indicacaoId] : [])));
+  }
+
   /** Libera as ocupações e as vagas de todas as indicações da autorização. */
   async liberarIndicacoesDaAutorizacao(autorizacaoId: string, tx: Tx): Promise<number> {
     await tx.ocupacaoVigente.deleteMany({ where: { indicacao: { autorizacaoId } } });
@@ -375,6 +406,7 @@ export class AutorizacoesRepository {
   private static readonly PARA_SITUACAO = {
     autorizacao: {
       include: {
+        decisoes: { where: { tipo: 'REVOGACAO' as const }, include: { recursos: true } },
         modalidade: { include: { turnos: true } },
         acao: { include: { horarios: true } },
         revisoes: {
@@ -387,6 +419,7 @@ export class AutorizacoesRepository {
       },
     },
     aceites: true,
+    decisoes: { include: { recursos: true } },
   };
 
   indicacoesParaSituacao(pessoaId: string) {
@@ -404,7 +437,15 @@ export class AutorizacoesRepository {
       lotes.map((lote) =>
         this.prisma.indicacao.findMany({
           where: { pessoaId: { in: lote } },
-          include: { autorizacao: true, aceites: true },
+          include: {
+            autorizacao: {
+              include: {
+                decisoes: { where: { tipo: 'REVOGACAO' as const }, include: { recursos: true } },
+              },
+            },
+            aceites: true,
+            decisoes: { include: { recursos: true } },
+          },
         }),
       ),
     );

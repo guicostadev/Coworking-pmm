@@ -107,7 +107,7 @@
 - [x] T044 [P] [US2] Integração: menor de 18 anos fica "Aguardando termo do responsável"; termo registrado libera a indicação (`US2-c3`) em `apps/api/test/integracao/menores.spec.ts` [FR-011]
 - [x] T045 [P] [US2] Integração: organização com responsável; não aparece em busca de acesso; vínculo e desligamento (`US2-c4`) em `apps/api/test/integracao/organizacoes.spec.ts` [FR-009]
 - [x] T046 [P] [US2] Integração: busca por nome, CPF (via `POST`), CNPJ, e-mail e projeto; resposta nunca traz CPF completo; busca sem acento; < 1 s com 5.000 pessoas (`SC-007`) em `apps/api/test/integracao/busca.spec.ts` [FR-012, FR-014]
-- [ ] T047 [P] [US2] Integração: alerta de histórico (descredenciada ou revogada) sem bloqueio (`US2-c5`) em `apps/api/test/integracao/alerta-historico.spec.ts` [FR-015] _(adiada para a US5: depende de descredenciamento/revogação)_
+- [x] T047 [P] [US2] Integração: alerta de histórico (descredenciada ou revogada) sem bloqueio (`US2-c5`) em `apps/api/test/integracao/alerta-historico.spec.ts` [FR-015] _(feita na US5, para pessoa: `alertaHistorico` na ficha, na busca e na resposta da indicação; o alerta equivalente na ficha da organização entra com a tela correspondente)_
 - [ ] T048 [P] [US2] E2E Playwright do fluxo de Carla (quickstart US2) + axe-core em `apps/web/e2e/us2-pessoas.spec.ts`
 
 ### Implementação
@@ -139,7 +139,7 @@
 - [x] T121 [P] [US3] Integração: edital encerrado e ação encerrada não aceitam nova autorização, e as ativas seguem até o término; idade mínima e `aceita_menores` do edital (`IDADE_ABAIXO_DO_MINIMO`, `MENOR_NAO_ACEITO_NO_EDITAL`); pessoa fora da organização titular (`PESSOA_NAO_VINCULADA_AO_TITULAR`) em `apps/api/test/integracao/regras-indicacao.spec.ts` [FR-006, FR-016, FR-017]
 - [x] T122 [P] [US3] Integração: desligar a pessoa da organização titular retira a indicação e o acesso na data do desligamento; organização titular sem pessoa aprovada tem autorização mas ninguém com acesso em `apps/api/test/integracao/desligamento-organizacao.spec.ts` [FR-009, FR-017]
 - [x] T123 [P] [US3] Integração: publicar nova versão do Regimento ou do Termo mantém "Acesso liberado" e passa a devolver `aceiteAtualizar = true`; novo aceite limpa o aviso em `apps/api/test/integracao/aceite-atualizar.spec.ts` [FR-020, FR-022] _O aviso também é testado em `situacao-api.spec.ts`; o fluxo com aceite pelo terminal foi entregue no PR #12 (CI verde nos dois bancos)._
-- [ ] T124 [P] [US3] Integração: contagem de vagas libera a vaga na retirada, na desistência, no fim da vigência (mesmo antes do `worker` rodar), no descredenciamento e na revogação; contagem usa `ocupa_vaga` e `fim >= hoje` em `apps/api/test/integracao/vagas-contagem.spec.ts` [FR-018] _Parcial: cobertos fim da vigência sem worker, retirada (hoje e futura), `ocupa_vaga` e retirada por desligamento; descredenciamento e revogação entram com a US5. Desistência e retirada por substituição passaram a ser cobertas na US4 (`substituicao-desistencia.spec.ts`)._
+- [x] T124 [P] [US3] Integração: contagem de vagas libera a vaga na retirada, na desistência, no fim da vigência (mesmo antes do `worker` rodar), no descredenciamento e na revogação; contagem usa `ocupa_vaga` e `fim >= hoje` em `apps/api/test/integracao/vagas-contagem.spec.ts` [FR-018] _Cobertos: fim da vigência sem worker, retirada (hoje e futura), `ocupa_vaga`, retirada por desligamento; desistência e substituição na US4 (`substituicao-desistencia.spec.ts`); descredenciamento e revogação na US5 (`decisoes-descredenciamento.spec.ts`, `decisoes-obrigatorios.spec.ts`), inclusive a vaga que some na data de efeito antes do worker._
 - [x] T125 [P] [US3] Integração: filtros da busca por situação de acesso, edital, modalidade e perfil em `apps/api/test/integracao/busca-filtros.spec.ts` [FR-012]
 - [x] T126 [P] [US3] Integração (propriedade): toda pessoa com `liberado = true` tem indicação aprovada pelo Autorizador e aceite válido com versão e data; nenhum menor liberado sem termo do responsável em `apps/api/test/integracao/garantias-acesso.spec.ts` [FR-011, FR-021, FR-022; `SC-004`, `SC-006`]
 
@@ -186,16 +186,16 @@
 **Teste independente**: suspensão de 10 dias bloqueia no período e libera no dia seguinte.
 
 ### Testes (escrever primeiro; devem falhar)
-- [ ] T082 [P] [US5] Integração: advertência não muda o acesso (`US5-c1`); suspensão de 10 dias, de 5 a 30 (`US5-c2`, `US5-c3`); suspensão que passa do fim da vigência não a prorroga em `apps/api/test/integracao/decisoes-suspensao.spec.ts` [FR-028, FR-029]
-- [ ] T083 [P] [US5] Integração: descredenciamento libera vaga e `ocupacao_vigente`, mostra prazo de recurso em dias úteis (`US5-c4`); recurso provido restaura a situação (`US5-c5`); recurso fora do prazo avisa e registra em `apps/api/test/integracao/decisoes-descredenciamento.spec.ts` [FR-030]
-- [ ] T084 [P] [US5] Integração: revogação por interesse público (`US5-c6`); decisão sem processo SEI, autoridade, data ou fundamentação não salva (`US5-c7`; `SC-005`) em `apps/api/test/integracao/decisoes-obrigatorios.spec.ts` [FR-031, FR-032]
+- [x] T082 [P] [US5] Integração: advertência não muda o acesso (`US5-c1`); suspensão de 10 dias, de 5 a 30 (`US5-c2`, `US5-c3`); suspensão que passa do fim da vigência não a prorroga em `apps/api/test/integracao/decisoes-suspensao.spec.ts` [FR-028, FR-029]
+- [x] T083 [P] [US5] Integração: descredenciamento libera vaga e `ocupacao_vigente`, mostra prazo de recurso em dias úteis (`US5-c4`); recurso provido restaura a situação (`US5-c5`); recurso fora do prazo avisa e registra em `apps/api/test/integracao/decisoes-descredenciamento.spec.ts` [FR-030]
+- [x] T084 [P] [US5] Integração: revogação por interesse público (`US5-c6`); decisão sem processo SEI, autoridade, data ou fundamentação não salva (`US5-c7`; `SC-005`) em `apps/api/test/integracao/decisoes-obrigatorios.spec.ts` [FR-031, FR-032]
 - [ ] T085 [P] [US5] E2E Playwright do fluxo de Ana (quickstart US5) em `apps/web/e2e/us5-decisoes.spec.ts`
 
 ### Implementação
-- [ ] T086 [US5] Migração e schema: `decisao_administrativa` com `CHECK` da suspensão (5–30).
-- [ ] T087 [P] [US5] `packages/contratos`: schemas de decisão, recurso e resultado.
-- [ ] T088 [US5] `apps/api/src/modulos/decisoes/`: registro de decisões, recursos e resultados; efeitos em `ocupacao_vigente` e `ocupa_vaga` na mesma transação; sem nenhuma aplicação automática [FR-028 a FR-032].
-- [ ] T089 [US5] Alimentar `calcularSituacao` com as decisões (passos 3, 4 e 8) e a busca da recepção com os novos motivos; confirmar T055 e T061 [FR-021, FR-022].
+- [x] T086 [US5] Migração e schema: `decisao_administrativa` com `CHECK` da suspensão (5–30).
+- [x] T087 [P] [US5] `packages/contratos`: schemas de decisão, recurso e resultado.
+- [x] T088 [US5] `apps/api/src/modulos/decisoes/`: registro de decisões, recursos e resultados; efeitos em `ocupacao_vigente` e `ocupa_vaga` na mesma transação; sem nenhuma aplicação automática [FR-028 a FR-032].
+- [x] T089 [US5] Alimentar `calcularSituacao` com as decisões (passos 3, 4 e 8) e a busca da recepção com os novos motivos; confirmar T055 e T061 [FR-021, FR-022].
 - [ ] T090 [P] [US5] `apps/web`: telas `/decisoes` e formulários na ficha da pessoa e da autorização.
 
 **Checkpoint**: US5 funciona e é testável sozinha.

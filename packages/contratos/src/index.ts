@@ -8,3 +8,4 @@ export * from './pessoas.js';
 export * from './autorizacoes.js';
 export * from './lgpd.js';
 export * from './equipe.js';
+export * from './decisoes.js';

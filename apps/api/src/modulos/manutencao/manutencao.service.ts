@@ -46,6 +46,14 @@ export class ManutencaoService {
     return n;
   }
 
+  /** Todo dia às 00:07: decisões que entraram em vigor liberam a ocupação e a vaga (FR-030, FR-031). */
+  @Cron('7 0 * * *', { name: 'aplicarEfeitosDeDecisoes', timeZone: 'America/Sao_Paulo' })
+  async aplicarEfeitosDeDecisoes(hoje: string = hojeIso()) {
+    const r = await this.repositorio.aplicarEfeitosDeDecisoes(hoje);
+    this.log.log(`indicações liberadas por decisão administrativa: ${r.liberadas}`);
+    return r;
+  }
+
   /**
    * Todo dia às 07:00: um e-mail por Autorizador com as autorizações que terminam em 30, 15, 7 ou
    * 1 dia e ainda não foram renovadas nem encerradas (FR-023). Falha de envio de um destinatário

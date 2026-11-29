@@ -13,6 +13,7 @@ import { EditaisService } from '../editais/editais.service.js';
 import { PessoasService } from '../pessoas/pessoas.service.js';
 import { AutorizacoesRepository, type FiltroVagas } from './autorizacoes.repository.js';
 import { AutorizacoesView } from './autorizacoes.view.js';
+import { historicoDeDecisoes } from './situacao-pessoa.js';
 import { somarDias } from './situacao.js';
 
 const naoEncontrada = (o: string) => new ErroNegocio(404, 'NAO_ENCONTRADO', `${o} não encontrada.`);
@@ -133,9 +134,14 @@ export class AutorizacoesService {
     const hoje = hojeIso();
     await this.validarIndicacao(autorizacaoId, entrada.pessoaId, hoje);
     try {
-      return await this.auditoria.emTransacao((tx, auditar) =>
+      const indicacao = await this.auditoria.emTransacao((tx, auditar) =>
         this.gravarIndicacao(autorizacaoId, entrada.pessoaId, servidorId, tx, auditar),
       );
+      // Alerta de histórico (FR-015): a indicação já foi feita; o alerta só informa.
+      const historico = historicoDeDecisoes(
+        await this.repositorio.indicacoesParaSituacao(entrada.pessoaId),
+      );
+      return { ...indicacao, alertaHistorico: historico.length > 0 ? historico : null };
     } catch (e) {
       if (ehViolacaoDeUnicidade(e)) throw this.jaIndicada();
       throw e;

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AcessoPessoas, type SituacaoAcessoResumo } from '../pessoas/acesso-pessoas.js';
 import { EditaisService } from '../editais/editais.service.js';
 import { AutorizacoesRepository } from './autorizacoes.repository.js';
-import { escolherSituacao } from './situacao-pessoa.js';
+import { escolherSituacao, historicoDeDecisoes } from './situacao-pessoa.js';
 
 /**
  * Situação de acesso de várias pessoas de uma vez, para a busca (FR-012). Usa a mesma regra da
@@ -36,10 +36,11 @@ export class AcessoPessoasService extends AcessoPessoas {
       else porPessoa.set(i.pessoaId, [i]);
     }
     for (const c of cadastros) {
+      const indicacoesDaPessoa = porPessoa.get(c.id) ?? [];
       const { situacao } = escolherSituacao({
         hoje,
         situacaoCadastro: c.situacaoCadastro,
-        indicacoes: porPessoa.get(c.id) ?? [],
+        indicacoes: indicacoesDaPessoa,
         vigentes,
       });
       resultado.set(c.id, {
@@ -47,6 +48,7 @@ export class AcessoPessoasService extends AcessoPessoas {
         rotulo: situacao.liberado ? situacao.rotulo : situacao.motivo,
         liberado: situacao.liberado,
         aceiteAtualizar: situacao.aceiteAtualizar,
+        historico: historicoDeDecisoes(indicacoesDaPessoa),
       });
     }
     return resultado;

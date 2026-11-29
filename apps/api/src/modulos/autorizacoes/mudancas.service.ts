@@ -204,6 +204,13 @@ export class MudancasService {
         throw new ErroNegocio(409, 'AUTORIZACAO_JA_RENOVADA', 'Esta autorização já foi renovada.');
       }
       this.emAndamento(a, hoje);
+      if (await this.repositorio.temRevogacao(a.id, tx)) {
+        throw new ErroNegocio(
+          409,
+          'AUTORIZACAO_REVOGADA',
+          'A autorização foi revogada por interesse público e não pode ser renovada.',
+        );
+      }
 
       const modalidadeId = modalidadeEm(a.modalidadeId, datadas(a), deData(a.fim));
       const nova = await this.repositorio.criar(
@@ -221,12 +228,14 @@ export class MudancasService {
         tx,
       );
 
-      // Aprovadas e não retiradas até o fim passam à nova sem fila (descredenciadas e revogadas
-      // ficarão de fora quando a US5 existir: `ocupaVaga` já é falso nelas).
+      // Aprovadas e não retiradas até o fim passam à nova sem fila; ficam de fora as descredenciadas
+      // (FR-025). Autorização revogada nem chega aqui.
+      const descredenciadas = await this.repositorio.indicacoesDescredenciadas(a.id, tx);
       const elegiveis = a.indicacoes.filter(
         (i) =>
           i.situacaoBase === 'APROVADA' &&
           i.ocupaVaga &&
+          !descredenciadas.has(i.id) &&
           (i.retiradaEm === null || deData(i.retiradaEm) > deData(a.fim)),
       );
       for (const antiga of elegiveis) {

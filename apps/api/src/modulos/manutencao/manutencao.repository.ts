@@ -31,6 +31,48 @@ export class ManutencaoRepository {
     });
   }
 
+  /**
+   * Aplica nas vagas e ocupações os efeitos de decisões que já entraram em vigor: descredenciamento
+   * sem recurso provido e revogação por interesse público. O acesso e a contagem de vagas já leem
+   * as datas das decisões; isto só arruma as linhas (`ocupa_vaga`, `ocupacao_vigente`).
+   */
+  async aplicarEfeitosDeDecisoes(hoje: string): Promise<{ liberadas: number }> {
+    const h = paraData(hoje);
+    return this.prisma.$transaction(async (tx) => {
+      const indicacoes = await tx.indicacao.findMany({
+        where: {
+          OR: [{ ocupaVaga: true }, { ocupacao: { isNot: null } }],
+          AND: [
+            {
+              OR: [
+                {
+                  decisoes: {
+                    some: {
+                      tipo: 'DESCREDENCIAMENTO',
+                      efeitoInicio: { lte: h },
+                      recursos: { none: { recursoResultado: 'PROVIDO' } },
+                    },
+                  },
+                },
+                {
+                  autorizacao: {
+                    decisoes: { some: { tipo: 'REVOGACAO', efeitoInicio: { lte: h } } },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        select: { id: true },
+      });
+      const ids = indicacoes.map((i) => i.id);
+      if (ids.length === 0) return { liberadas: 0 };
+      await tx.ocupacaoVigente.deleteMany({ where: { indicacaoId: { in: ids } } });
+      await tx.indicacao.updateMany({ where: { id: { in: ids } }, data: { ocupaVaga: false } });
+      return { liberadas: ids.length };
+    });
+  }
+
   /** Apaga códigos de confirmação cuja validade já passou. */
   async apagarCodigosExpirados(agora: Date): Promise<number> {
     const r = await this.prisma.codigoConfirmacao.deleteMany({

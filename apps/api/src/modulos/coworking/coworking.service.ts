@@ -10,6 +10,7 @@ import { hojeIso } from '../../comum/config/ambiente.js';
 import { AuditoriaService } from '../../comum/auditoria/auditoria.service.js';
 import { ErroNegocio } from '../../comum/erros/erro-negocio.js';
 import { ehViolacaoDeUnicidade } from '../../comum/prisma/erros.js';
+import { deData } from '../../comum/validacao.js';
 import { CoworkingRepository } from './coworking.repository.js';
 import { CoworkingView } from './coworking.view.js';
 import { validarTurnos } from './regras-funcionamento.js';
@@ -172,6 +173,11 @@ export class CoworkingService {
   // ── Feriados ──
   async listarFeriados() {
     return CoworkingView.feriados(await this.repositorio.listarFeriados());
+  }
+
+  /** Datas de feriado e ponto facultativo (AAAA-MM-DD), para contar prazos em dias úteis. */
+  async datasDeFeriado(): Promise<Set<string>> {
+    return new Set((await this.repositorio.listarFeriados()).map((f) => deData(f.data)));
   }
 
   async criarFeriado(entrada: FeriadoEntrada, servidorId: string) {

@@ -52,6 +52,8 @@ function resumo(p: PessoaModelo, hoje: string, situacao: SituacaoAcessoResumo = 
     situacaoCadastro: p.situacaoCadastro,
     podeSerIndicada: p.situacaoCadastro === 'COMPLETO',
     situacaoAcesso: situacao,
+    /** Histórico de descredenciamento ou revogação (FR-015); `null` quando não há. */
+    alertaHistorico: situacao.historico.length > 0 ? situacao.historico : null,
     termoResponsavel: p.termo
       ? {
           responsavelNome: p.termo.responsavelNome,
