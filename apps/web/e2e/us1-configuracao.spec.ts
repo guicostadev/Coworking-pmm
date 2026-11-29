@@ -97,7 +97,9 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
     await page.getByLabel('Nome', { exact: true }).fill(programa);
     await page.getByRole('button', { name: 'Adicionar programa' }).click();
     await expect(
-      page.getByRole('table', { name: 'Programas' }).getByRole('cell', { name: programa }),
+      page
+        .getByRole('table', { name: 'Programas' })
+        .getByRole('cell', { name: programa, exact: true }),
     ).toBeVisible();
     await semViolacoes(page);
 
