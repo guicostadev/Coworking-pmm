@@ -646,6 +646,7 @@ model Autorizacao {
   renovacoes         Autorizacao[] @relation("Renovacao")
   indicacoes         Indicacao[]
   revisoes           RevisaoModalidade[]
+  decisoes           DecisaoAdministrativa[]
 
   @@index([titularPessoaId])
   @@index([titularOrganizacaoId])
@@ -682,6 +683,7 @@ model Indicacao {
   renovacoes  Indicacao[]      @relation("RenovacaoIndicacao")
   ocupacao    OcupacaoVigente?
   aceites     Aceite[]
+  decisoes    DecisaoAdministrativa[]
 
   @@unique([autorizacaoId, pessoaId])
   @@index([pessoaId])
@@ -800,4 +802,56 @@ model RequisicaoDados {
 
   @@index([pessoaId])
   @@map("requisicao_dados")
+}
+
+// ───────── US5: decisões administrativas (FR-028 a FR-032) ─────────
+
+enum TipoDecisao {
+  ADVERTENCIA
+  SUSPENSAO
+  DESCREDENCIAMENTO
+  RECURSO
+  REVOGACAO
+}
+
+enum ResultadoRecurso {
+  PROVIDO
+  NAO_PROVIDO
+  PENDENTE
+}
+
+/// Decisão da autoridade registrada pela equipe; o sistema nunca decide sozinho. Advertência,
+/// suspensão e descredenciamento apontam para a indicação (pessoa); revogação aponta para a
+/// autorização inteira; recurso aponta para o descredenciamento (`recurso_de_id`). A suspensão
+/// só aceita de 5 a 30 dias (CHECK na migração MySQL; a API valida em qualquer banco).
+model DecisaoAdministrativa {
+  id               String            @id @db.VarChar(36)
+  tipo             TipoDecisao
+  indicacaoId      String?           @map("indicacao_id") @db.VarChar(36)
+  autorizacaoId    String?           @map("autorizacao_id") @db.VarChar(36)
+  processoSei      String            @map("processo_sei") @db.VarChar(30)
+  autoridade       String            @db.VarChar(120)
+  dataDecisao      DateTime          @map("data_decisao") @db.Date
+  fundamentacao    String            @db.VarChar(1000)
+  efeitoInicio     DateTime?         @map("efeito_inicio") @db.Date
+  suspensaoDias    Int?              @map("suspensao_dias")
+  intimacaoEm      DateTime?         @map("intimacao_em") @db.Date
+  protocoladoEm    DateTime?         @map("protocolado_em") @db.Date
+  recursoDeId      String?           @map("recurso_de_id") @db.VarChar(36)
+  recursoResultado ResultadoRecurso? @map("recurso_resultado")
+  foraDoPrazo      Boolean           @default(false) @map("fora_do_prazo")
+  criadoEm         DateTime          @default(now()) @map("criado_em")
+  criadoPor        String?           @map("criado_por") @db.VarChar(36)
+  atualizadoEm     DateTime          @updatedAt @map("atualizado_em")
+  atualizadoPor    String?           @map("atualizado_por") @db.VarChar(36)
+
+  indicacao   Indicacao?              @relation(fields: [indicacaoId], references: [id], onDelete: Restrict)
+  autorizacao Autorizacao?            @relation(fields: [autorizacaoId], references: [id], onDelete: Restrict)
+  recursoDe   DecisaoAdministrativa?  @relation("RecursoDeDecisao", fields: [recursoDeId], references: [id], onDelete: Restrict)
+  recursos    DecisaoAdministrativa[] @relation("RecursoDeDecisao")
+
+  @@index([indicacaoId])
+  @@index([autorizacaoId])
+  @@index([recursoDeId])
+  @@map("decisao_administrativa")
 }

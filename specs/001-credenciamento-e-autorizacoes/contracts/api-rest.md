@@ -85,7 +85,8 @@ Rotas do Better Auth montadas em `/api/v1/auth/*`.
 |---|---|---|---|---|
 | `POST /decisoes` (advertência FR-028, suspensão FR-029, descredenciamento FR-030, revogação FR-031) | `registrar_decisao` | `tipo`, `alvo {indicacaoId \| autorizacaoId}`, `processoSei`, `autoridade`, `dataDecisao`, `fundamentacao`, `efeitoInicio?`, `suspensaoDias?` (5–30), `intimacaoEm?` | `SUSPENSAO_FORA_DO_INTERVALO`, `CAMPOS_OBRIGATORIOS_DA_DECISAO` | FR-028 a FR-032 |
 | `POST /decisoes/:id/recurso` | `registrar_decisao` | `processoSei`, `protocoladoEm` → resposta inclui `foraDoPrazo` (aviso) | `DECISAO_NAO_E_DESCREDENCIAMENTO` | FR-030 |
-| `POST /decisoes/:id/recurso/resultado` | `registrar_decisao` | `resultado`, `dataDecisao`, `fundamentacao` | — | FR-030 |
+| `POST /decisoes/:id/recurso/resultado` | `registrar_decisao` | `resultado` (PROVIDO \| NAO_PROVIDO), `dataDecisao`, `fundamentacao`, `autoridade?` | `RECURSO_NAO_ENCONTRADO` (404), `RECURSO_JA_JULGADO` (409); provido restabelece vaga e ocupação se a vigência continua (`restabelecida`) | FR-030 |
+| `GET /decisoes?pessoaId=\|autorizacaoId=` | `registrar_decisao` | — | decisões com `prazoRecursoAte` (descredenciamento) e `recurso` | FR-030 |
 
 ## F. Equipe e perfis (US6)
 | Método e rota | Permissão | Entrada (resumo) | Erros específicos | FR |
