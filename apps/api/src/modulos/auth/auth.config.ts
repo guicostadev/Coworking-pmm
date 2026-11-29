@@ -11,7 +11,14 @@ export const SESSAO_INATIVIDADE_SEGUNDOS = 8 * 60 * 60;
 
 export interface OpcoesAuth {
   /** Chama o envio do link de redefinição de senha (e-mail do servidor). */
-  enviarRedefinicao?: (dados: { email: string; nome: string; url: string }) => Promise<void>;
+  enviarRedefinicao?: (dados: {
+    userId: string;
+    email: string;
+    nome: string;
+    token: string;
+  }) => Promise<void>;
+  /** Roda depois que a senha foi redefinida pelo link (destrava a conta, tira a troca obrigatória). */
+  aoRedefinir?: (userId: string) => Promise<void>;
 }
 
 /**
@@ -45,9 +52,18 @@ export function criarAuth(prisma: PrismaService, opcoes: OpcoesAuth = {}) {
       minPasswordLength: 12,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
+      resetPasswordTokenExpiresIn: 60 * 60, // o link vale 1 hora e uma única vez
+      sendResetPassword: async ({ user, token }) => {
         if (!opcoes.enviarRedefinicao) throw new Error('Envio de e-mail não configurado');
-        await opcoes.enviarRedefinicao({ email: user.email, nome: user.name, url });
+        await opcoes.enviarRedefinicao({
+          userId: user.id,
+          email: user.email,
+          nome: user.name,
+          token,
+        });
+      },
+      onPasswordReset: async ({ user }) => {
+        await opcoes.aoRedefinir?.(user.id);
       },
     },
     plugins: [username({ minUsernameLength: 3, maxUsernameLength: 60 })],
