@@ -125,7 +125,7 @@ describe('renovação antecipada: ocupação e vaga passam atomicamente (US4-c7,
     const c = await cenario();
     await renovar(c).expect(201);
     // Modalidade com 5 vagas: as duas pessoas ocupam 2, sobram 3 (e não 1 por contagem dupla).
-    const outraOrg = await criarOrganizacao(c.eq.carla, { cnpj: '11222333000181' });
+    const outraOrg = await criarOrganizacao(c.eq.carla, { cnpj: '11444777000161' });
     const outra = await emitir(c.eq.carla, { organizacaoId: outraOrg }, c.edital);
     const novos: string[] = [];
     for (const n of [5, 6, 7]) {

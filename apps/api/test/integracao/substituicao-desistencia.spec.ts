@@ -178,7 +178,7 @@ describe('substituição de pessoa e desistência do titular (US4, FR-026, FR-02
       expect(a.motivoEncerramento).toBe('Mudou de cidade');
 
       // A vaga voltou: outra autorização do edital aprova alguém.
-      const outraOrg = await criarOrganizacao(c.eq.carla, { cnpj: '11222333000181' });
+      const outraOrg = await criarOrganizacao(c.eq.carla, { cnpj: '11444777000161' });
       const outra = await emitir(c.eq.carla, { organizacaoId: outraOrg }, c.edital);
       const p = await criarPessoa(amb, c.eq.carla, 5);
       await vincular(c.eq.carla, outraOrg, p);

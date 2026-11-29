@@ -78,7 +78,7 @@ describe('renovação respeitando o edital (US4, FR-025, art. 18)', () => {
     expect(await amb.prisma.autorizacao.count({ where: { renovadaDeId: a.id } })).toBe(0);
 
     // Com a organização vinculada, a renovação passa a ser da PJ.
-    const propria = await criarOrganizacao(eq.carla, { cnpj: '11222333000181' });
+    const propria = await criarOrganizacao(eq.carla, { cnpj: '11444777000161' });
     await vincular(eq.carla, propria, titular, 'RESPONSAVEL');
     const ok = await renovar(eq, a.id, { novoFim: '2026-09-30', titularPjId: propria }).expect(201);
     expect(ok.body.titular).toEqual({ pessoaId: null, organizacaoId: propria });
@@ -102,7 +102,7 @@ describe('renovação respeitando o edital (US4, FR-025, art. 18)', () => {
     fixarHoje();
     await amb.prisma.autorizacao.update({
       where: { id: a.id },
-      data: { encerradaEm: new Date('2026-03-15'), motivoEncerramento: 'Desistência' },
+      data: { encerradaEm: new Date('2026-03-10'), motivoEncerramento: 'Desistência' },
     });
     const encerrada = await renovar(eq, a.id, { novoFim: '2026-09-30' }).expect(422);
     expect(encerrada.body.erro.codigo).toBe('AUTORIZACAO_ENCERRADA');
