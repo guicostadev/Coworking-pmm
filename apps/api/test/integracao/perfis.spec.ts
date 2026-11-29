@@ -110,7 +110,10 @@ describe('perfis e permissões (US6)', () => {
       .send({ nome: 'Recepção', permissoes: [] })
       .expect(409)
       .expect((r) => expect(codigo(r)).toBe('NOME_DUPLICADO'));
-    await ana.put('/api/v1/perfis/nao-existe').send({ nome: 'Y', permissoes: [] }).expect(404);
+    await ana
+      .put('/api/v1/perfis/nao-existe')
+      .send({ nome: 'Perfil Y', permissoes: [] })
+      .expect(404);
   });
 
   it('o Administrador nunca perde gerir_perfis e os perfis padrão não mudam de nome', async () => {
