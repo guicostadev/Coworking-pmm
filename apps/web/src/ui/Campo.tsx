@@ -1,22 +1,30 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, Ref } from 'react';
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   id: string;
   rotulo: string;
   ajuda?: string;
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** Campo com rótulo visível e ajuda ligada por `aria-describedby` (eMAG / WCAG 2.2 AA). */
 export function Campo({ id, rotulo, ajuda, ...resto }: Props) {
   return (
-    <div className="campo">
-      <label htmlFor={id}>{rotulo}</label>
+    <div className="mn-form-group">
+      <label className="mn-label" htmlFor={id}>
+        {rotulo}
+      </label>
+      <input
+        id={id}
+        className="mn-input"
+        aria-describedby={ajuda ? `${id}-ajuda` : undefined}
+        {...resto}
+      />
       {ajuda ? (
-        <p id={`${id}-ajuda`} className="campo-ajuda">
+        <p id={`${id}-ajuda`} className="mn-form-hint">
           {ajuda}
         </p>
       ) : null}
-      <input id={id} aria-describedby={ajuda ? `${id}-ajuda` : undefined} {...resto} />
     </div>
   );
 }

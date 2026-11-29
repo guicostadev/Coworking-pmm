@@ -7,3 +7,5 @@ specs
 next-env.d.ts
 apps/api/src/gerado
 apps/api/prisma/schema.postgres.prisma
+apps/web/src/ui/ds-pmm
+apps/web/public/ds-pmm

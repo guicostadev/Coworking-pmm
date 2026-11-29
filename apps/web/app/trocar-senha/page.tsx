@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { trocarSenha } from '../../src/api-cliente/auth';
 import { mensagemDeErro } from '../../src/api-cliente';
+import { Alerta } from '../../src/ui/Alerta';
 import { Campo } from '../../src/ui/Campo';
-import { Principal } from '../../src/ui/Principal';
+import { TelaDeAcesso } from '../../src/ui/TelaDeAcesso';
 
 export default function TrocarSenha() {
   const router = useRouter();
@@ -40,11 +41,11 @@ export default function TrocarSenha() {
   }
 
   return (
-    <Principal>
-      <h1>Trocar senha</h1>
+    <TelaDeAcesso>
+      <h1 className="mn-h2">Trocar senha</h1>
       <p>Escolha uma senha só sua antes de continuar.</p>
-      {erro ? <p role="alert">{erro}</p> : null}
-      <form onSubmit={enviar}>
+      {erro ? <Alerta>{erro}</Alerta> : null}
+      <form className="mn-form" onSubmit={enviar}>
         <Campo
           id="senha-atual"
           rotulo="Senha atual"
@@ -73,10 +74,15 @@ export default function TrocarSenha() {
           value={repeticao}
           onChange={(e) => setRepeticao(e.target.value)}
         />
-        <button type="submit" disabled={enviando}>
+        <button
+          type="submit"
+          className="mn-btn mn-btn-primary"
+          disabled={enviando}
+          aria-busy={enviando}
+        >
           {enviando ? 'Salvando…' : 'Trocar senha'}
         </button>
       </form>
-    </Principal>
+    </TelaDeAcesso>
   );
 }
