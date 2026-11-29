@@ -48,7 +48,7 @@ describe('requisições e exportação de dados pessoais (US8-c2)', () => {
       nomeCompleto: 'Pessoa 1',
       cpf: cpfDeTeste(1),
       nascimento: '2000-05-10',
-      telefone: '(44) 99999-0000',
+      telefone: '44999990000',
       email: 'marina1@exemplo.gov.br',
       perfil: 'ESTUDANTE',
     });

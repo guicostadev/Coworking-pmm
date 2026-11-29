@@ -80,6 +80,7 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
       await prisma.espacoTrabalho.deleteMany();
       await prisma.turno.deleteMany();
       await prisma.configuracaoFuncionamento.deleteMany();
+      await prisma.regraRetencao.deleteMany();
       await prisma.documentoNormativo.deleteMany();
       await prisma.feriado.deleteMany();
       await prisma.sessao.deleteMany();
