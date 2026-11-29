@@ -90,7 +90,7 @@
 - [x] T037 [P] [US1] `packages/contratos`: schemas Zod de funcionamento, exceção, espaço, feriado, programa, edital, modalidade, ação e documento.
 - [x] T038 [US1] `apps/api/src/modulos/coworking/`: funcionamento vigente por data, exceções, espaços, feriados (endpoints da seção A) [FR-002, FR-003].
 - [x] T039 [US1] `apps/api/src/modulos/editais/`: programas, editais, modalidades, ações e documentos normativos (seção B), com validação de compatibilidade da carga horária [FR-004 a FR-007].
-- [ ] T040 [P] [US1] *(depende da T130)* `apps/web`: telas `/coworking/*` (funcionamento, exceções, espaços, feriados).
+- [x] T040 [P] [US1] *(depende da T130)* `apps/web`: telas `/coworking/*` (funcionamento, exceções, espaços, feriados). _Entregue: `/coworking/funcionamento` (horário em vigor por data, novo horário, exceção), `/espacos`, `/feriados`; item "Coworking" no menu com `configurar_coworking`; testes de tela em `apps/web/test/coworking.spec.tsx`. E2E fica na T035._
 - [ ] T041 [P] [US1] *(depende da T130)* `apps/web`: telas `/editais/*` (programas, editais, modalidades, ações, documentos normativos).
 - [x] T042 [US1] Seed de homologação: horário padrão (README), 20 espaços de exemplo, **Regimento vigente (Decreto nº 1846/2026) e um Termo de exemplo** (`documento_normativo`, com `texto_hash`), como o quickstart pressupõe; conferir testes T030–T035. *(Inclui o que antes constava na T027.)*
 
