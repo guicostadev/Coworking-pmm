@@ -220,18 +220,50 @@ export class AutorizacoesRepository {
   }
 
   // ── Situação (FR-021, FR-022) ──
+  private static readonly PARA_SITUACAO = {
+    autorizacao: {
+      include: {
+        modalidade: { include: { turnos: true } },
+        acao: { include: { horarios: true } },
+      },
+    },
+    aceites: true,
+  };
+
   indicacoesParaSituacao(pessoaId: string) {
     return this.prisma.indicacao.findMany({
       where: { pessoaId },
-      include: {
-        autorizacao: {
-          include: {
-            modalidade: { include: { turnos: true } },
-            acao: { include: { horarios: true } },
-          },
-        },
-        aceites: true,
-      },
+      include: AutorizacoesRepository.PARA_SITUACAO,
     });
+  }
+
+  /** Indicações de várias pessoas de uma vez (busca), em lotes para não estourar o `IN`. */
+  async indicacoesDasPessoas(pessoaIds: string[]) {
+    const lotes: string[][] = [];
+    for (let i = 0; i < pessoaIds.length; i += 500) lotes.push(pessoaIds.slice(i, i + 500));
+    const partes = await Promise.all(
+      lotes.map((lote) =>
+        this.prisma.indicacao.findMany({
+          where: { pessoaId: { in: lote } },
+          include: { autorizacao: true, aceites: true },
+        }),
+      ),
+    );
+    return partes.flat();
+  }
+
+  /** Situação de cadastro de cada pessoa (entra no passo 1 da situação de acesso). */
+  async cadastroDasPessoas(pessoaIds: string[]) {
+    const lotes: string[][] = [];
+    for (let i = 0; i < pessoaIds.length; i += 500) lotes.push(pessoaIds.slice(i, i + 500));
+    const partes = await Promise.all(
+      lotes.map((lote) =>
+        this.prisma.pessoa.findMany({
+          where: { id: { in: lote } },
+          select: { id: true, situacaoCadastro: true },
+        }),
+      ),
+    );
+    return partes.flat();
   }
 }

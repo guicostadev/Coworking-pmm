@@ -1,6 +1,6 @@
 import {
   type AtualizarPessoa,
-  type ConsultaBusca,
+  type ConsultaPessoas,
   type NovaPessoa,
   type TermoResponsavelEntrada,
   validarCpf,
@@ -15,6 +15,7 @@ import { CriptoService } from '../../comum/cripto/cripto.service.js';
 import { ErroNegocio } from '../../comum/erros/erro-negocio.js';
 import { ehViolacaoDeUnicidade } from '../../comum/prisma/erros.js';
 import { deData, paraData } from '../../comum/validacao.js';
+import { AcessoPessoas } from './acesso-pessoas.js';
 import { PessoasRepository, type SituacaoCadastroValor } from './pessoas.repository.js';
 import { PessoasView } from './pessoas.view.js';
 
@@ -55,6 +56,7 @@ export class PessoasService {
     private readonly auditoria: AuditoriaService,
     private readonly cripto: CriptoService,
     private readonly arquivos: ArquivosService,
+    private readonly acesso: AcessoPessoas,
   ) {}
 
   // ───────── Cadastro ─────────
@@ -215,14 +217,42 @@ export class PessoasService {
   }
 
   // ───────── Consulta ─────────
-  async listar(consulta: ConsultaBusca) {
-    const { itens, total } = await this.repositorio.listar({
+  async listar(consulta: ConsultaPessoas) {
+    const hoje = hojeIso();
+    const filtro = {
       termos: termosDeBusca(consulta.busca),
       perfil: consulta.perfil,
-      pagina: consulta.pagina,
-      tamanho: consulta.tamanho,
+      editalId: consulta.editalId,
+      modalidadeId: consulta.modalidadeId,
+    };
+    if (!consulta.situacao && !consulta.acesso) {
+      const { itens, total } = await this.repositorio.listar({
+        ...filtro,
+        pagina: consulta.pagina,
+        tamanho: consulta.tamanho,
+      });
+      const situacoes = await this.acesso.situacoes(
+        itens.map((p) => p.id),
+        hoje,
+      );
+      return PessoasView.lista(itens, total, consulta.pagina, hoje, situacoes);
+    }
+
+    // Filtro por situação: ela é calculada (nunca gravada), então se filtra em memória sobre as
+    // pessoas que já passaram pelos outros filtros e só depois se pagina.
+    const ids = await this.repositorio.idsFiltrados(filtro);
+    const todas = await this.acesso.situacoes(ids, hoje);
+    const passam = ids.filter((id) => {
+      const s = todas.get(id);
+      if (!s) return false;
+      if (consulta.situacao && s.codigo !== consulta.situacao) return false;
+      if (consulta.acesso === 'LIBERADO' && !s.liberado) return false;
+      if (consulta.acesso === 'SEM_ACESSO' && s.liberado) return false;
+      return true;
     });
-    return PessoasView.lista(itens, total, consulta.pagina, hojeIso());
+    const inicio = (consulta.pagina - 1) * consulta.tamanho;
+    const itens = await this.repositorio.porIds(passam.slice(inicio, inicio + consulta.tamanho));
+    return PessoasView.lista(itens, passam.length, consulta.pagina, hoje, todas);
   }
 
   /** O CPF vem no corpo da requisição (nunca na URL) e só casa pelo índice cego. */
@@ -230,7 +260,9 @@ export class PessoasService {
     if (!validarCpf(cpf))
       throw new ErroNegocio(422, 'CPF_INVALIDO', 'O CPF informado não é válido.');
     const p = await this.repositorio.porCpfHmac(this.cripto.indiceDoCpf(cpf));
-    return PessoasView.lista(p ? [p] : [], p ? 1 : 0, 1, hojeIso());
+    const hoje = hojeIso();
+    const situacoes = await this.acesso.situacoes(p ? [p.id] : [], hoje);
+    return PessoasView.lista(p ? [p] : [], p ? 1 : 0, 1, hoje, situacoes);
   }
 
   /**
@@ -247,7 +279,7 @@ export class PessoasService {
     if (!fichaCompleta) {
       const p = await this.repositorio.porId(id);
       if (!p) throw naoEncontrada();
-      return PessoasView.resumo(p, hoje);
+      return PessoasView.resumo(p, hoje, (await this.acesso.situacoes([id], hoje)).get(id));
     }
     if (!podeVerFichaCompleta) {
       throw new ErroNegocio(
@@ -273,6 +305,7 @@ export class PessoasService {
           telefone: this.cripto.decifrar(p.telefoneCifrado),
         },
         hoje,
+        (await this.acesso.situacoes([id], hoje)).get(id),
       );
     });
   }
