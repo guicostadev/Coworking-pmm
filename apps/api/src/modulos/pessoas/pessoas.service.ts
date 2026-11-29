@@ -297,6 +297,13 @@ export class PessoasService {
     };
   }
 
+  /** Para o aceite no terminal: onde enviar o código e se a pessoa é menor de 18 anos. */
+  async paraAceite(id: string, hoje: string) {
+    const p = await this.repositorio.porId(id);
+    if (!p) throw naoEncontrada();
+    return { id: p.id, email: p.email, menor: deData(p.eMenorAte) > hoje };
+  }
+
   /** Resumo (CPF mascarado) para a consulta de situação. */
   async resumoParaSituacao(id: string) {
     const p = await this.repositorio.porId(id);

@@ -18,6 +18,16 @@ export const CODIGOS_ERRO_US3 = [
   'AUTORIZACAO_ENCERRADA',
   'INDICACAO_JA_DECIDIDA',
   'SEM_VAGAS',
+  'INDICACAO_NAO_APROVADA',
+  'ENVIO_EMAIL_FALHOU',
+  'CODIGO_INVALIDO',
+  'CODIGO_EXPIRADO',
+  'TENTATIVAS_ESGOTADAS',
+  'VERSAO_MUDOU',
+  'RESPONSAVEL_LEGAL_OBRIGATORIO',
+  'ACEITE_JA_REGISTRADO',
+  'ACEITE_JA_DECIDIDO',
+  'PROCESSO_SEI_INVALIDO',
 ] as const;
 
 const idSchema = z.string().min(1);
@@ -71,3 +81,25 @@ export const situacaoPorCpfSchema = z.object({
   cpf: z.string().min(1).transform(normalizarDocumento),
 });
 export type SituacaoPorCpf = z.infer<typeof situacaoPorCpfSchema>;
+
+// ───────── Aceite do Regimento e do Termo (FR-020) ─────────
+
+/** Código de 6 dígitos enviado por e-mail. */
+export const confirmacaoAceiteTerminalSchema = z.object({
+  codigo: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'O código tem 6 dígitos.'),
+  /** Hash devolvido no início do aceite: prova que a pessoa leu as versões vigentes. */
+  textoHash: z.string().trim().length(64),
+  /** Obrigatório quando a pessoa é menor de 18 anos (aceite do responsável legal). */
+  responsavelLegalConfirmou: z.boolean().optional(),
+});
+export type ConfirmacaoAceiteTerminal = z.infer<typeof confirmacaoAceiteTerminalSchema>;
+
+/** O formato do número é conferido na API (`PROCESSO_SEI_INVALIDO`, 422). */
+export const aceiteSeiSchema = z.object({ processoSei: z.string().trim().min(1).max(30) });
+export type AceiteSei = z.infer<typeof aceiteSeiSchema>;
+
+export const decisaoAceiteSchema = decisaoIndicacaoSchema;
+export type DecisaoAceite = z.infer<typeof decisaoAceiteSchema>;

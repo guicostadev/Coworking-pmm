@@ -174,3 +174,32 @@ export async function darAceite(
     },
   });
 }
+
+/** Cenário-base do aceite: Regimento e Termo vigentes, edital, organização e uma pessoa aprovada. */
+export async function cenarioAceite(amb: Ambiente, opcoes: { menor?: boolean } = {}) {
+  const equipe = await criarEquipe(amb);
+  const docs = await criarDocumentos(equipe.ana);
+  const edital = await criarEdital(
+    equipe.ana,
+    opcoes.menor ? { edital: { aceitaMenores: true } } : {},
+  );
+  const ano = Number(HOJE.slice(0, 4));
+  const pessoa = await criarPessoa(
+    amb,
+    equipe.carla,
+    1,
+    opcoes.menor ? { nascimento: `${ano - 15}-01-01` } : {},
+  );
+  const autorizacao = await emitir(equipe.carla, { pessoaId: pessoa }, edital);
+  const indicacao = await indicar(equipe.carla, autorizacao.id, pessoa);
+  return { ...equipe, docs, edital, pessoa, autorizacao, indicacao };
+}
+
+/** Lê o código de 6 dígitos da última mensagem enviada (canal de e-mail em memória dos testes). */
+export async function ultimoCodigoEnviado(amb: Ambiente): Promise<string> {
+  const { CanalEmail } = await import('../../src/comum/notificacoes/canal-email.js');
+  const enviadas = amb.app.get(CanalEmail).enviadas;
+  const m = enviadas[enviadas.length - 1]?.texto.match(/\b(\d{6})\b/);
+  if (!m) throw new Error('Nenhum código no último e-mail enviado');
+  return m[1]!;
+}

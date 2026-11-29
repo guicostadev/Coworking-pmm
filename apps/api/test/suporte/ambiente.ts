@@ -54,6 +54,7 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
     async limpar() {
       // Ordem respeita as chaves estrangeiras.
       await prisma.registroAuditoria.deleteMany();
+      await prisma.codigoConfirmacao.deleteMany();
       await prisma.aceite.deleteMany();
       await prisma.ocupacaoVigente.deleteMany();
       await prisma.indicacao.deleteMany();
