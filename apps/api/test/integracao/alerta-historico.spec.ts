@@ -7,6 +7,7 @@ import {
   fixarHoje,
   HOJE,
   soltarHoje,
+  vincular,
 } from '../suporte/us3.js';
 import type { Agente } from '../suporte/us3.js';
 import { cenarioDecisoes, decidir, decisaoValida } from '../suporte/us5.js';
@@ -113,6 +114,7 @@ describe('alerta de histórico de descredenciamento ou revogação (US2-c5, FR-0
       razaoSocial: 'Outra Tecnologia Ltda',
       email: 'outra@exemplo.com.br',
     });
+    await vincular(c.eq.carla, outraOrg, c.pessoaId);
     const nova = await emitir(c.eq.carla, { organizacaoId: outraOrg }, edital, {
       fim: '2026-09-30',
     });
