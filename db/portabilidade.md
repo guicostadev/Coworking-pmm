@@ -13,6 +13,6 @@ O sistema começa em **MySQL 8.4** e deve migrar para **PostgreSQL** (research R
 
 ## SQL específico registrado
 
-| Migração          | O que é | MySQL | PostgreSQL |
-| ----------------- | ------- | ----- | ---------- |
-| _(nenhuma ainda)_ |         |       |            |
+| Migração                                      | O que é                                                              | MySQL                                                                                                                      | PostgreSQL                                                                                                                                                                                                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20261204000000_us5_decisoes_administrativas` | `CHECK` da suspensão: `suspensao_dias` nulo ou entre 5 e 30 (FR-029) | `CONSTRAINT decisao_administrativa_suspensao_dias_check CHECK (suspensao_dias IS NULL OR suspensao_dias BETWEEN 5 AND 30)` | O mesmo `CHECK`, em SQL padrão; só muda a aspa dos identificadores (`"suspensao_dias"` no lugar de crase). A API também valida o intervalo (`SUSPENSAO_FORA_DO_INTERVALO`), então a regra vale mesmo no PostgreSQL de teste, criado por `db push` sem este `CHECK`. |
