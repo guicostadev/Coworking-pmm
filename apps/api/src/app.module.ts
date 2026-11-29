@@ -14,6 +14,8 @@ import { AutorizacoesModule } from './modulos/autorizacoes/autorizacoes.module.j
 import { OrganizacoesModule } from './modulos/organizacoes/organizacoes.module.js';
 import { PessoasModule } from './modulos/pessoas/pessoas.module.js';
 import { AuthModule } from './modulos/auth/auth.module.js';
+import { LgpdModule } from './modulos/lgpd/lgpd.module.js';
+import { RetencaoModule } from './modulos/retencao/retencao.module.js';
 import { SaudeController } from './saude/saude.controller.js';
 
 @Module({
@@ -30,6 +32,8 @@ import { SaudeController } from './saude/saude.controller.js';
     PessoasModule,
     OrganizacoesModule,
     AutorizacoesModule,
+    LgpdModule,
+    RetencaoModule,
   ],
   controllers: [SaudeController],
   providers: [
