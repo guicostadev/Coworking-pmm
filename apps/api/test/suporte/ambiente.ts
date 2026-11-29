@@ -57,7 +57,11 @@ export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambie
       await prisma.codigoConfirmacao.deleteMany();
       await prisma.aceite.deleteMany();
       await prisma.ocupacaoVigente.deleteMany();
+      // Renovação aponta para a linha anterior (RESTRICT): desfaz as referências antes de apagar.
+      await prisma.indicacao.updateMany({ data: { renovadaDeId: null } });
       await prisma.indicacao.deleteMany();
+      await prisma.revisaoModalidade.deleteMany();
+      await prisma.autorizacao.updateMany({ data: { renovadaDeId: null } });
       await prisma.autorizacao.deleteMany();
       await prisma.termoResponsavel.deleteMany();
       await prisma.vinculoOrganizacao.deleteMany();
