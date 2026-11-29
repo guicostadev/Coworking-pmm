@@ -4,20 +4,7 @@ import { deData } from '../../comum/validacao.js';
 import { EditaisService } from '../editais/editais.service.js';
 import { PessoasService } from '../pessoas/pessoas.service.js';
 import { AutorizacoesRepository } from './autorizacoes.repository.js';
-import { type Situacao, calcularSituacao } from './situacao.js';
-
-/** Quanto mais alto, mais relevante para quem consulta: liberada, em andamento, depois o resto. */
-function relevancia(s: Situacao): number {
-  if (s.liberado) return 3;
-  const emAndamento = [
-    'AGUARDANDO_APROVACAO',
-    'AGUARDANDO_ACEITE',
-    'AGUARDANDO_APROVACAO_GESTOR',
-    'AGUARDANDO_INICIO',
-    'SUSPENSA',
-  ];
-  return emAndamento.includes(s.situacao) ? 2 : 1;
-}
+import { escolherSituacao } from './situacao-pessoa.js';
 
 @Injectable()
 export class SituacaoService {
@@ -40,47 +27,13 @@ export class SituacaoService {
         ? { regimentoId: docs.REGIMENTO.id, termoId: docs.TERMO_AUTORIZACAO.id }
         : null;
 
-    const calculadas = indicacoes.map((i) => ({
-      i,
-      situacao: calcularSituacao({
-        hoje,
-        situacaoCadastro: pessoa.situacaoCadastroValor,
-        indicacao: {
-          situacaoBase: i.situacaoBase,
-          retiradaEm: i.retiradaEm ? deData(i.retiradaEm) : null,
-        },
-        autorizacao: {
-          inicio: deData(i.autorizacao.inicio),
-          fim: deData(i.autorizacao.fim),
-          encerradaEm: i.autorizacao.encerradaEm ? deData(i.autorizacao.encerradaEm) : null,
-        },
-        aceites: i.aceites.map((a) => ({
-          situacao: a.situacao,
-          regimentoId: a.regimentoId,
-          termoId: a.termoId,
-        })),
-        vigentes,
-        // Decisões administrativas entram com a US5.
-        decisoes: [],
-      }),
-    }));
-    calculadas.sort(
-      (a, b) =>
-        relevancia(b.situacao) - relevancia(a.situacao) ||
-        deData(b.i.autorizacao.fim).localeCompare(deData(a.i.autorizacao.fim)),
-    );
-    const escolhida = calculadas[0];
-    const semIndicacao = calcularSituacao({
+    const { situacao, escolhida } = escolherSituacao({
       hoje,
       situacaoCadastro: pessoa.situacaoCadastroValor,
-      indicacao: null,
-      autorizacao: { inicio: hoje, fim: hoje, encerradaEm: null },
-      aceites: [],
+      indicacoes,
       vigentes,
-      decisoes: [],
     });
-    const situacao = escolhida?.situacao ?? semIndicacao;
-    const a = escolhida?.i.autorizacao;
+    const a = escolhida?.autorizacao;
 
     return {
       pessoa: {

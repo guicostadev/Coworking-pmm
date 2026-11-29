@@ -1,7 +1,7 @@
 import {
   atualizarPessoaSchema,
   buscaPorCpfSchema,
-  consultaBuscaSchema,
+  consultaPessoasSchema,
   fichaSchema,
   novaPessoaSchema,
   termoResponsavelSchema,
@@ -47,7 +47,7 @@ export class PessoasController {
   @Permissoes('consultar_situacao')
   @Get()
   listar(@Query() consulta: unknown) {
-    return this.servico.listar(analisar(consultaBuscaSchema, consulta));
+    return this.servico.listar(analisar(consultaPessoasSchema, consulta));
   }
 
   /** CPF no corpo e não na URL, para não aparecer em log de acesso (FR-014). */

@@ -40,8 +40,23 @@ export interface TermoGravar {
 export interface FiltroPessoas {
   termos: string[];
   perfil?: PerfilPessoaValor;
+  /** Pessoas com indicação em autorização deste edital ou desta modalidade. */
+  editalId?: string;
+  modalidadeId?: string;
   pagina: number;
   tamanho: number;
+}
+
+function filtroWhere(f: Omit<FiltroPessoas, 'pagina' | 'tamanho'>) {
+  const autorizacao = {
+    ...(f.editalId ? { editalId: f.editalId } : {}),
+    ...(f.modalidadeId ? { modalidadeId: f.modalidadeId } : {}),
+  };
+  return {
+    ...(f.perfil ? { perfil: f.perfil } : {}),
+    ...(f.termos.length ? { AND: f.termos.map((t) => ({ textoBusca: { contains: t } })) } : {}),
+    ...(Object.keys(autorizacao).length ? { indicacoes: { some: { autorizacao } } } : {}),
+  };
 }
 
 const COM_VINCULOS_E_TERMO = {
@@ -115,10 +130,7 @@ export class PessoasRepository {
   }
 
   async listar(f: FiltroPessoas) {
-    const where = {
-      ...(f.perfil ? { perfil: f.perfil } : {}),
-      ...(f.termos.length ? { AND: f.termos.map((t) => ({ textoBusca: { contains: t } })) } : {}),
-    };
+    const where = filtroWhere(f);
     const [itens, total] = await Promise.all([
       this.prisma.pessoa.findMany({
         where,
@@ -130,6 +142,27 @@ export class PessoasRepository {
       this.prisma.pessoa.count({ where }),
     ]);
     return { itens, total };
+  }
+
+  /** Ids de todas as pessoas do filtro, na ordem da lista (para filtrar por situação em memória). */
+  async idsFiltrados(f: Omit<FiltroPessoas, 'pagina' | 'tamanho'>): Promise<string[]> {
+    const linhas = await this.prisma.pessoa.findMany({
+      where: filtroWhere(f),
+      orderBy: [{ nomeCompleto: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    });
+    return linhas.map((l) => l.id);
+  }
+
+  /** Pessoas pelos ids, na ordem pedida. */
+  async porIds(ids: string[]) {
+    if (ids.length === 0) return [];
+    const itens = await this.prisma.pessoa.findMany({
+      where: { id: { in: ids } },
+      include: COM_VINCULOS_E_TERMO,
+    });
+    const porId = new Map(itens.map((p) => [p.id, p]));
+    return ids.flatMap((id) => porId.get(id) ?? []);
   }
 
   criarTermo(dados: TermoGravar, servidorId: string, tx: Tx) {

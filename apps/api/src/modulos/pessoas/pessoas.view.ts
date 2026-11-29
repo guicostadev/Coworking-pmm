@@ -1,5 +1,6 @@
 import { mascararCpf } from '../../comum/cripto/cripto.js';
 import { deData } from '../../comum/validacao.js';
+import { SEM_AUTORIZACAO, type SituacaoAcessoResumo } from './acesso-pessoas.js';
 
 /** Camada de apresentação (View) de pessoas: o que sai nas listas, no resumo e na ficha completa. */
 
@@ -33,11 +34,8 @@ export interface DadosSigilosos {
   telefone: string;
 }
 
-/** Calculada na US3 a partir das autorizações; até lá, toda pessoa está "Sem autorização". */
-const SEM_AUTORIZACAO = { codigo: 'SEM_AUTORIZACAO', rotulo: 'Sem autorização' } as const;
-
 /** Forma comum de lista e resumo: CPF só mascarado, sem telefone nem nascimento. */
-function resumo(p: PessoaModelo, hoje: string) {
+function resumo(p: PessoaModelo, hoje: string, situacao: SituacaoAcessoResumo = SEM_AUTORIZACAO) {
   const menor = deData(p.eMenorAte) > hoje;
   return {
     id: p.id,
@@ -53,7 +51,7 @@ function resumo(p: PessoaModelo, hoje: string) {
     menor,
     situacaoCadastro: p.situacaoCadastro,
     podeSerIndicada: p.situacaoCadastro === 'COMPLETO',
-    situacaoAcesso: SEM_AUTORIZACAO,
+    situacaoAcesso: situacao,
     termoResponsavel: p.termo
       ? {
           responsavelNome: p.termo.responsavelNome,
@@ -76,13 +74,24 @@ export const PessoasView = {
   resumo,
 
   /** Ficha completa: o resumo mais CPF, nascimento e telefone (abertura auditada). */
-  completa: (p: PessoaModelo, sigilosos: DadosSigilosos, hoje: string) => ({
-    ...resumo(p, hoje),
+  completa: (
+    p: PessoaModelo,
+    sigilosos: DadosSigilosos,
+    hoje: string,
+    situacao?: SituacaoAcessoResumo,
+  ) => ({
+    ...resumo(p, hoje, situacao),
     ...sigilosos,
   }),
 
-  lista: (itens: PessoaModelo[], total: number, pagina: number, hoje: string) => ({
-    itens: itens.map((p) => resumo(p, hoje)),
+  lista: (
+    itens: PessoaModelo[],
+    total: number,
+    pagina: number,
+    hoje: string,
+    situacoes?: Map<string, SituacaoAcessoResumo>,
+  ) => ({
+    itens: itens.map((p) => resumo(p, hoje, situacoes?.get(p.id))),
     total,
     pagina,
   }),
