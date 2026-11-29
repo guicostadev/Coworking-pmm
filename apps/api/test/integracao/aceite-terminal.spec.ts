@@ -126,7 +126,10 @@ describe('aceite eletrônico no terminal (US3-c3, FR-020)', () => {
     const a = await aprovada();
     const r = await inicio(a).expect(200);
     const codigo = await ultimoCodigoEnviado(amb);
-    const registro = await amb.prisma.codigoConfirmacao.findFirstOrThrow();
+    const registro = await amb.prisma.codigoConfirmacao.findFirstOrThrow({
+      where: { usadoEm: null },
+      orderBy: { criadoEm: 'desc' },
+    });
     const dezMin = 10 * 60 * 1000;
     expect(registro.expiraEm.getTime() - registro.criadoEm.getTime()).toBeLessThanOrEqual(
       dezMin + 1000,
