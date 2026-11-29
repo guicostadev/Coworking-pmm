@@ -65,7 +65,7 @@ describe('garantias de quem pode entrar (US3, FR-011, FR-021, FR-022, SC-004, SC
   async function populacao() {
     const equipe = await criarEquipe(amb);
     await criarDocumentos(equipe.ana);
-    const edital = await criarEdital(equipe.ana, { edital: { aceitaMenores: true } });
+    const edital = await criarEdital(equipe.ana, { vagas: 10, edital: { aceitaMenores: true } });
     const ano = Number(HOJE.slice(0, 4));
     const nova = async (n: number, extra: Record<string, string> = {}) => {
       const pessoaId = await criarPessoa(amb, equipe.carla, n, extra);
