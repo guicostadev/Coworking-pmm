@@ -11,7 +11,12 @@ export const CODIGOS_ERRO_US5 = [
   'AUTORIZACAO_REVOGADA',
 ] as const;
 
-export const TIPOS_DECISAO = ['ADVERTENCIA', 'SUSPENSAO', 'DESCREDENCIAMENTO', 'REVOGACAO'] as const;
+export const TIPOS_DECISAO = [
+  'ADVERTENCIA',
+  'SUSPENSAO',
+  'DESCREDENCIAMENTO',
+  'REVOGACAO',
+] as const;
 export type TipoDecisaoEntrada = (typeof TIPOS_DECISAO)[number];
 
 export const SUSPENSAO_MINIMA_DIAS = 5;
