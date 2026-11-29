@@ -25,6 +25,7 @@ export interface AutorizacaoGravar {
   acaoId: string | null;
   inicio: string;
   fim: string;
+  renovadaDeId?: string | null;
 }
 
 /** Filtro de vagas: por modalidade, por ação ou pelo total do edital. */
@@ -73,6 +74,7 @@ export class AutorizacoesRepository {
       data: {
         id: novoId(),
         ...dados,
+        renovadaDeId: dados.renovadaDeId ?? null,
         inicio: paraData(dados.inicio),
         fim: paraData(dados.fim),
         criadoPor: servidorId,
@@ -219,12 +221,169 @@ export class AutorizacoesRepository {
     });
   }
 
+  // ── Mudanças na autorização (US4: FR-023 a FR-027) ──
+  /** Autorização com tudo o que as mudanças precisam: indicações, aceites, revisões e renovações. */
+  paraMudanca(id: string, tx?: Tx) {
+    return this.cliente(tx).autorizacao.findUnique({
+      where: { id },
+      include: {
+        indicacoes: { include: { aceites: true }, orderBy: [{ indicadaEm: 'asc' }, { id: 'asc' }] },
+        revisoes: { orderBy: [{ efeitoEm: 'asc' }, { criadoEm: 'asc' }] },
+        renovacoes: { select: { id: true } },
+      },
+    });
+  }
+
+  criarRevisao(
+    dados: {
+      autorizacaoId: string;
+      modalidadeAnteriorId: string;
+      modalidadeNovaId: string;
+      efeitoEm: string;
+      motivo: string;
+    },
+    servidorId: string,
+    tx: Tx,
+  ) {
+    return tx.revisaoModalidade.create({
+      data: { id: novoId(), ...dados, efeitoEm: paraData(dados.efeitoEm), aprovadoPor: servidorId },
+    });
+  }
+
+  definirModalidade(autorizacaoId: string, modalidadeId: string, servidorId: string, tx: Tx) {
+    return tx.autorizacao.update({
+      where: { id: autorizacaoId },
+      data: { modalidadeId, atualizadoPor: servidorId },
+    });
+  }
+
+  /** Pessoas que ocupam vaga hoje numa autorização (aprovadas e não retiradas até hoje). */
+  contarOcupandoNaAutorizacao(autorizacaoId: string, hoje: string, tx: Tx): Promise<number> {
+    return tx.indicacao.count({
+      where: {
+        autorizacaoId,
+        ocupaVaga: true,
+        OR: [{ retiradaEm: null }, { retiradaEm: { gt: paraData(hoje) } }],
+      },
+    });
+  }
+
+  /** Cópia aprovada da indicação na autorização renovada (FR-025); a antiga deixa de ocupar vaga. */
+  criarIndicacaoRenovada(
+    origem: { id: string; pessoaId: string; decididaEm: Date | null; decididaPor: string | null },
+    autorizacaoId: string,
+    servidorId: string,
+    tx: Tx,
+  ) {
+    return tx.indicacao.create({
+      data: {
+        id: novoId(),
+        autorizacaoId,
+        pessoaId: origem.pessoaId,
+        indicadaPor: servidorId,
+        situacaoBase: 'APROVADA',
+        decididaEm: origem.decididaEm ?? new Date(),
+        decididaPor: origem.decididaPor ?? servidorId,
+        ocupaVaga: true,
+        renovadaDeId: origem.id,
+        criadoPor: servidorId,
+        atualizadoPor: servidorId,
+      },
+    });
+  }
+
+  /** Copia o aceite para a indicação renovada: a pessoa não repete o aceite por renovar. */
+  copiarAceite(
+    origem: {
+      regimentoId: string;
+      termoId: string;
+      forma: 'ELETRONICO_TERMINAL' | 'ELETRONICO_PORTAL' | 'SEI';
+      processoSei: string | null;
+      situacao: 'VALIDO' | 'AGUARDANDO_APROVACAO_GESTOR' | 'RECUSADO';
+      decididoPor: string | null;
+      decididoEm: Date | null;
+      responsavelLegalAceite: boolean;
+    },
+    indicacaoId: string,
+    servidorId: string,
+    tx: Tx,
+  ) {
+    return tx.aceite.create({
+      data: {
+        id: novoId(),
+        indicacaoId,
+        regimentoId: origem.regimentoId,
+        termoId: origem.termoId,
+        forma: origem.forma,
+        processoSei: origem.processoSei,
+        situacao: origem.situacao,
+        decididoPor: origem.decididoPor,
+        decididoEm: origem.decididoEm,
+        responsavelLegalAceite: origem.responsavelLegalAceite,
+        criadoPor: servidorId,
+        atualizadoPor: servidorId,
+      },
+    });
+  }
+
+  /** A ocupação da pessoa passa da indicação antiga para a nova, sem nunca ficar sem linha. */
+  transferirOcupacao(deIndicacaoId: string, paraIndicacaoId: string, tx: Tx) {
+    return tx.ocupacaoVigente.updateMany({
+      where: { indicacaoId: deIndicacaoId },
+      data: { indicacaoId: paraIndicacaoId },
+    });
+  }
+
+  encerrar(id: string, data: string, motivo: string, servidorId: string, tx: Tx) {
+    return tx.autorizacao.update({
+      where: { id },
+      data: { encerradaEm: paraData(data), motivoEncerramento: motivo, atualizadoPor: servidorId },
+    });
+  }
+
+  /** Libera as ocupações e as vagas de todas as indicações da autorização. */
+  async liberarIndicacoesDaAutorizacao(autorizacaoId: string, tx: Tx): Promise<number> {
+    await tx.ocupacaoVigente.deleteMany({ where: { indicacao: { autorizacaoId } } });
+    const r = await tx.indicacao.updateMany({
+      where: { autorizacaoId, ocupaVaga: true },
+      data: { ocupaVaga: false },
+    });
+    return r.count;
+  }
+
+  /** Autorizações que terminam entre hoje e `ate`, sem encerramento nem renovação. */
+  aVencer(hoje: string, ate: string) {
+    return this.prisma.autorizacao.findMany({
+      where: {
+        fim: { gte: paraData(hoje), lte: paraData(ate) },
+        encerradaEm: null,
+        renovacoes: { none: {} },
+      },
+      orderBy: [{ fim: 'asc' }, { id: 'asc' }],
+      include: {
+        titularPessoa: { select: { nomeCompleto: true, nomeSocial: true } },
+        titularOrganizacao: { select: { razaoSocial: true, nomeFantasia: true } },
+        edital: { select: { numero: true, ano: true } },
+        modalidade: { select: { nome: true } },
+        acao: { select: { nome: true } },
+        _count: { select: { indicacoes: { where: { ocupaVaga: true } } } },
+      },
+    });
+  }
+
   // ── Situação (FR-021, FR-022) ──
   private static readonly PARA_SITUACAO = {
     autorizacao: {
       include: {
         modalidade: { include: { turnos: true } },
         acao: { include: { horarios: true } },
+        revisoes: {
+          orderBy: [{ efeitoEm: 'asc' as const }, { criadoEm: 'asc' as const }],
+          include: {
+            modalidadeAnterior: { include: { turnos: true } },
+            modalidadeNova: { include: { turnos: true } },
+          },
+        },
       },
     },
     aceites: true,

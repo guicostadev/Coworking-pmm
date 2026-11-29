@@ -9,6 +9,7 @@ import { AcessoPessoasService } from './acesso-pessoas.service.js';
 import { AutorizacoesController } from './autorizacoes.controller.js';
 import { AutorizacoesRepository } from './autorizacoes.repository.js';
 import { AutorizacoesService } from './autorizacoes.service.js';
+import { MudancasService } from './mudancas.service.js';
 import { SituacaoService } from './situacao.service.js';
 
 /**
@@ -25,6 +26,7 @@ import { SituacaoService } from './situacao.service.js';
     SituacaoService,
     AceiteService,
     AceiteRepository,
+    MudancasService,
     AcessoPessoasService,
     { provide: AcessoPessoas, useExisting: AcessoPessoasService },
   ],

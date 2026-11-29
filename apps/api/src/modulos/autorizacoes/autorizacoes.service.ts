@@ -131,6 +131,27 @@ export class AutorizacoesService {
   // ───────── Indicação (FR-017) ─────────
   async indicar(autorizacaoId: string, entrada: NovaIndicacao, servidorId: string) {
     const hoje = hojeIso();
+    await this.validarIndicacao(autorizacaoId, entrada.pessoaId, hoje);
+    try {
+      return await this.auditoria.emTransacao((tx, auditar) =>
+        this.gravarIndicacao(autorizacaoId, entrada.pessoaId, servidorId, tx, auditar),
+      );
+    } catch (e) {
+      if (ehViolacaoDeUnicidade(e)) throw this.jaIndicada();
+      throw e;
+    }
+  }
+
+  private jaIndicada() {
+    return new ErroNegocio(
+      409,
+      'PESSOA_JA_INDICADA',
+      'A pessoa já foi indicada nesta autorização.',
+    );
+  }
+
+  /** Regras de leitura da indicação (fora da transação); também usadas pela substituição. */
+  async validarIndicacao(autorizacaoId: string, pessoaId: string, hoje: string) {
     const autorizacao = await this.repositorio.porId(autorizacaoId);
     if (!autorizacao) throw naoEncontrada('Autorização');
     const fim = deData(autorizacao.fim);
@@ -141,7 +162,7 @@ export class AutorizacoesService {
         'A autorização terminou e não aceita novas indicações.',
       );
     }
-    const pessoa = await this.pessoas.paraIndicacao(entrada.pessoaId, hoje);
+    const pessoa = await this.pessoas.paraIndicacao(pessoaId, hoje);
 
     if (pessoa.situacaoCadastro === 'AGUARDANDO_TERMO_RESPONSAVEL') {
       throw new ErroNegocio(
@@ -174,48 +195,33 @@ export class AutorizacoesService {
         );
       }
     }
-    await this.conferirTitular(autorizacao, entrada.pessoaId, hoje);
+    await this.conferirTitular(autorizacao, pessoaId, hoje);
+  }
 
-    try {
-      return await this.auditoria.emTransacao(async (tx, auditar) => {
-        // Libera antes as ocupações que já venceram (data ou retirada), para a chave não bloquear.
-        await this.liberarVencidas(entrada.pessoaId, hoje, tx);
-        if (await this.repositorio.ocupacaoDaPessoa(entrada.pessoaId, tx)) {
-          throw this.jaEmAutorizacao();
-        }
-        if (await this.repositorio.indicacaoDaPessoa(autorizacaoId, entrada.pessoaId, tx)) {
-          throw new ErroNegocio(
-            409,
-            'PESSOA_JA_INDICADA',
-            'A pessoa já foi indicada nesta autorização.',
-          );
-        }
-        const i = await this.repositorio.criarIndicacao(
-          autorizacaoId,
-          entrada.pessoaId,
-          servidorId,
-          tx,
-        );
-        const view = AutorizacoesView.indicacao(i);
-        await auditar({
-          servidorId,
-          acao: 'indicacao.criar',
-          entidade: 'indicacao',
-          entidadeId: i.id,
-          depois: view,
-        });
-        return view;
-      });
-    } catch (e) {
-      if (ehViolacaoDeUnicidade(e)) {
-        throw new ErroNegocio(
-          409,
-          'PESSOA_JA_INDICADA',
-          'A pessoa já foi indicada nesta autorização.',
-        );
-      }
-      throw e;
-    }
+  /** Grava a indicação na transação de quem chamou (indicação avulsa ou substituição). */
+  async gravarIndicacao(
+    autorizacaoId: string,
+    pessoaId: string,
+    servidorId: string,
+    tx: Tx,
+    auditar: (e: EventoAuditoria) => Promise<void>,
+  ) {
+    const hoje = hojeIso();
+    // Libera antes as ocupações que já venceram (data ou retirada), para a chave não bloquear.
+    await this.liberarVencidas(pessoaId, hoje, tx);
+    if (await this.repositorio.ocupacaoDaPessoa(pessoaId, tx)) throw this.jaEmAutorizacao();
+    if (await this.repositorio.indicacaoDaPessoa(autorizacaoId, pessoaId, tx))
+      throw this.jaIndicada();
+    const i = await this.repositorio.criarIndicacao(autorizacaoId, pessoaId, servidorId, tx);
+    const view = AutorizacoesView.indicacao(i);
+    await auditar({
+      servidorId,
+      acao: 'indicacao.criar',
+      entidade: 'indicacao',
+      entidadeId: i.id,
+      depois: view,
+    });
+    return view;
   }
 
   /** Pessoa só entra se for o titular (PF) ou tiver vínculo em vigor com a organização titular. */
@@ -321,17 +327,20 @@ export class AutorizacoesService {
   }
 
   /** Aprovar uma pessoa a mais não pode passar das vagas da modalidade (ou ação) nem do edital. */
-  private async conferirVagas(
+  async conferirVagas(
     a: { editalId: string | null; modalidadeId: string | null; acaoId: string | null },
     hoje: string,
     tx: Tx,
+    /** 0 antes de aprovar mais uma pessoa; 1 para conferir o total já gravado (renovação). */
+    gravado = 0,
   ) {
     const semVagas = () =>
       new ErroNegocio(409, 'SEM_VAGAS', 'Não há vagas disponíveis para aprovar esta pessoa.');
     if (a.acaoId) {
       const acao = await this.editais.obterAcao(a.acaoId);
       const filtro: FiltroVagas = { acaoId: a.acaoId };
-      if ((await this.repositorio.contarVagas(filtro, hoje, tx)) >= acao.vagas) throw semVagas();
+      if ((await this.repositorio.contarVagas(filtro, hoje, tx)) >= acao.vagas + gravado)
+        throw semVagas();
       return;
     }
     const edital = await this.editais.obterEdital(a.editalId!);
@@ -341,9 +350,9 @@ export class AutorizacoesService {
       hoje,
       tx,
     );
-    if (!modalidade || naModalidade >= modalidade.vagas) throw semVagas();
+    if (!modalidade || naModalidade >= modalidade.vagas + gravado) throw semVagas();
     const noEdital = await this.repositorio.contarVagas({ editalId: a.editalId! }, hoje, tx);
-    if (noEdital >= edital.vagasTotal) throw semVagas();
+    if (noEdital >= edital.vagasTotal + gravado) throw semVagas();
   }
 
   // ───────── Desligamento de vínculo (FR-009) ─────────

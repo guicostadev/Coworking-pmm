@@ -38,4 +38,63 @@ export class ManutencaoRepository {
     });
     return r.count;
   }
+
+  /**
+   * Aplica em `autorizacao.modalidade_id` a última revisão de modalidade que já entrou em efeito
+   * (a contagem de vagas lê essa coluna; o acesso lê as revisões e não depende deste job).
+   * Devolve quantas autorizações mudaram.
+   */
+  async aplicarRevisoesVigentes(hoje: string): Promise<number> {
+    const h = paraData(hoje);
+    const revisoes = await this.prisma.revisaoModalidade.findMany({
+      where: { efeitoEm: { lte: h }, autorizacao: { fim: { gte: h } } },
+      orderBy: [{ autorizacaoId: 'asc' }, { efeitoEm: 'asc' }, { criadoEm: 'asc' }],
+      select: { autorizacaoId: true, modalidadeNovaId: true },
+    });
+    const ultima = new Map<string, string>();
+    for (const r of revisoes) ultima.set(r.autorizacaoId, r.modalidadeNovaId);
+    let mudaram = 0;
+    for (const [id, modalidadeId] of ultima) {
+      const r = await this.prisma.autorizacao.updateMany({
+        where: { id, NOT: { modalidadeId } },
+        data: { modalidadeId },
+      });
+      mudaram += r.count;
+    }
+    return mudaram;
+  }
+
+  /** Autorizações em andamento que terminam numa das datas, sem renovação nem encerramento. */
+  autorizacoesQueTerminamEm(datas: string[]) {
+    return this.prisma.autorizacao.findMany({
+      where: {
+        fim: { in: datas.map(paraData) },
+        encerradaEm: null,
+        renovacoes: { none: {} },
+      },
+      orderBy: [{ fim: 'asc' }, { id: 'asc' }],
+      include: {
+        titularPessoa: { select: { nomeCompleto: true, nomeSocial: true } },
+        titularOrganizacao: { select: { razaoSocial: true, nomeFantasia: true } },
+        edital: { select: { numero: true, ano: true } },
+        modalidade: { select: { nome: true } },
+        acao: { select: { nome: true } },
+      },
+    });
+  }
+
+  /** E-mail dos servidores ativos que podem aprovar mudanças em autorizações (o Autorizador). */
+  async emailsDeQuemAprovaMudancas(): Promise<string[]> {
+    const servidores = await this.prisma.servidor.findMany({
+      where: {
+        ativo: true,
+        perfis: {
+          some: { perfil: { permissoes: { some: { permissao: 'aprovar_mudanca_autorizacao' } } } },
+        },
+      },
+      select: { email: true },
+      orderBy: { email: 'asc' },
+    });
+    return servidores.map((x) => x.email);
+  }
 }

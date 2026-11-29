@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { novoId } from '../../src/comum/ids.js';
+import { CanalEmail } from '../../src/comum/notificacoes/canal-email.js';
 import { ManutencaoRepository } from '../../src/modulos/manutencao/manutencao.repository.js';
 import { ManutencaoService } from '../../src/modulos/manutencao/manutencao.service.js';
 import { iniciarAmbiente, type Ambiente } from '../suporte/ambiente.js';
@@ -23,7 +24,10 @@ describe('rotinas do worker (US3, FR-018, FR-019, FR-020, FR-023)', () => {
   beforeAll(async () => {
     fixarHoje();
     amb = await iniciarAmbiente();
-    manutencao = new ManutencaoService(new ManutencaoRepository(amb.prisma));
+    manutencao = new ManutencaoService(
+      new ManutencaoRepository(amb.prisma),
+      amb.app.get(CanalEmail),
+    );
   });
   afterAll(async () => {
     soltarHoje();

@@ -4,6 +4,7 @@ import { deData } from '../../comum/validacao.js';
 import { EditaisService } from '../editais/editais.service.js';
 import { PessoasService } from '../pessoas/pessoas.service.js';
 import { AutorizacoesRepository } from './autorizacoes.repository.js';
+import { modalidadeEm } from './modalidade-vigente.js';
 import { escolherSituacao } from './situacao-pessoa.js';
 
 @Injectable()
@@ -34,6 +35,8 @@ export class SituacaoService {
       vigentes,
     });
     const a = escolhida?.autorizacao;
+    // Revisão de modalidade (FR-024): vale a modalidade da última revisão com efeito até hoje.
+    const modalidade = a ? this.modalidadeVigente(a, hoje) : null;
 
     return {
       pessoa: {
@@ -45,9 +48,9 @@ export class SituacaoService {
       foto: pessoa.temFoto ? `/api/v1/pessoas/${pessoa.id}/foto` : null,
       ...situacao,
       autorizacaoId: a?.id ?? null,
-      modalidade: a?.modalidade ? { id: a.modalidade.id, nome: a.modalidade.nome } : null,
+      modalidade: modalidade ? { id: modalidade.id, nome: modalidade.nome } : null,
       acao: a?.acao ? { id: a.acao.id, nome: a.acao.nome } : null,
-      turnos: a?.modalidade ? a.modalidade.turnos.map((t) => t.nomeTurno).sort() : [],
+      turnos: modalidade ? modalidade.turnos.map((t) => t.nomeTurno).sort() : [],
       horarios: a?.acao
         ? a.acao.horarios
             .map((h) => ({ diaSemana: h.diaSemana, turno: h.nomeTurno }))
@@ -59,5 +62,36 @@ export class SituacaoService {
 
   async porCpf(cpf: string) {
     return this.porPessoa(await this.pessoas.idPorCpf(cpf));
+  }
+
+  private modalidadeVigente(
+    a: {
+      modalidadeId: string | null;
+      modalidade: { id: string; nome: string; turnos: { nomeTurno: string }[] } | null;
+      revisoes: {
+        efeitoEm: Date;
+        modalidadeAnteriorId: string;
+        modalidadeNovaId: string;
+        modalidadeAnterior: { id: string; nome: string; turnos: { nomeTurno: string }[] };
+        modalidadeNova: { id: string; nome: string; turnos: { nomeTurno: string }[] };
+      }[];
+    },
+    hoje: string,
+  ) {
+    const id = modalidadeEm(
+      a.modalidadeId,
+      a.revisoes.map((r) => ({
+        efeitoEm: deData(r.efeitoEm),
+        modalidadeAnteriorId: r.modalidadeAnteriorId,
+        modalidadeNovaId: r.modalidadeNovaId,
+      })),
+      hoje,
+    );
+    if (!id) return null;
+    const conhecidas = [
+      a.modalidade,
+      ...a.revisoes.flatMap((r) => [r.modalidadeAnterior, r.modalidadeNova]),
+    ];
+    return conhecidas.find((m) => m?.id === id) ?? null;
   }
 }
