@@ -52,7 +52,9 @@ Rotas do Better Auth montadas em `/api/v1/auth/*`.
 | `GET /pessoas/:id` | `consultar_situacao` (resumo) / `ver_ficha_completa` (ficha completa, auditada como `pessoa.ver_ficha_completa`) | — | `SEM_PERMISSAO` se pedir a ficha completa sem a permissão | FR-013, FR-015, FR-039 |
 | `GET /pessoas/:id/foto` | `consultar_situacao` | — | — | FR-022 |
 | `POST /pessoas/:id/termo-responsavel` (multipart) | `registrar_termo_responsavel` | responsável (nome, CPF, parentesco), `arquivo` | `PESSOA_NAO_E_MENOR` | FR-011 |
-| `POST/DELETE /pessoas/:id/autorizacao-imagem` | `registrar_autorizacao_imagem` | `data` | — | FR-040 |
+| `POST/DELETE /pessoas/:id/autorizacao-imagem` | `registrar_autorizacao_imagem` | `data` (POST) | autorização (`id`, `autorizadaEm`, `revogadaEm`); erros `IMAGEM_JA_AUTORIZADA`, `IMAGEM_NAO_AUTORIZADA`; revogar fecha a linha e mantém o histórico | FR-040 |
+| `GET /pessoas/:id/autorizacao-imagem` | `consultar_situacao` | — | `{ vigente, historico[] }` | FR-040 |
+| `GET /lgpd/imagem/nao-autorizam` | `consultar_situacao` | `pagina`, `tamanho` | `{ itens[{id,nome,perfil}], total, pagina }`: quem não autoriza imagem | FR-040 |
 | `POST /organizacoes`, `PATCH /organizacoes/:id` | `cadastrar_pessoas` | `tipo`, `cnpj`, `razaoSocial`, `nomeFantasia`, contato, `projeto` | `CNPJ_INVALIDO`, `CNPJ_JA_CADASTRADO` | FR-009 |
 | `GET /organizacoes/:id` | `consultar_situacao` (resumo) / `ver_ficha_completa` (ficha completa) | — | — | FR-013 |
 | `POST /organizacoes/:id/vinculos`, `POST /organizacoes/:id/vinculos/:vid/desligamento` | `cadastrar_pessoas` | `pessoaId`, `papel`, `data` (o desligamento retira as indicações da pessoa nas autorizações da organização, na data) | `JA_VINCULADA` | FR-009 |
@@ -106,8 +108,9 @@ Contratos preservados para quando a US7 voltar; **não implementar nesta entrega
 ## H. Dados pessoais e auditoria (US8)
 | Método e rota | Permissão | Entrada | Saída | FR |
 |---|---|---|---|---|
-| `POST /requisicoes-dados` | `exportar_dados_pessoais` | `pessoaId`, `tipo`, `protocolo`, `solicitante` | `requisicaoId` | FR-041 |
-| `GET /pessoas/:id/exportacao?requisicao=` | `exportar_dados_pessoais` | — | JSON legível por máquina; auditado | FR-041 |
+| `POST /requisicoes-dados` | `exportar_dados_pessoais` | `pessoaId`, `tipo`, `protocolo`, `solicitante` | `requisicaoId` (+ dados da requisição); erro `PROTOCOLO_DUPLICADO` | FR-041 |
+| `GET /requisicoes-dados?pessoaId=` | `exportar_dados_pessoais` | — | requisições da pessoa | FR-041 |
+| `GET /pessoas/:id/exportacao?requisicao=` | `exportar_dados_pessoais` | — | JSON legível por máquina (`Content-Disposition: attachment`); auditado como `dados.exportar`; erros `REQUISICAO_INVALIDA` (422), `PESSOA_ANONIMIZADA` (409) | FR-041 |
 | `GET/PUT /retencao/regras[/:tipo]` | `configurar_retencao` | `prazoDias`, `referencia` | — | FR-042 |
 | `GET /auditoria?de=&ate=&servidorId=&entidade=&acao=` | `ver_log_auditoria` | — | lista paginada | FR-039 |
 
