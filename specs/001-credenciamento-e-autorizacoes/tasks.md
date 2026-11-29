@@ -1,7 +1,7 @@
 # Tarefas: Credenciamento e autorizações de uso
 
 **Entrada**: `specs/001-credenciamento-e-autorizacoes/` (plan.md, spec.md, research.md, data-model.md, contracts/api-rest.md, quickstart.md, analyze.md)
-**Constituição**: v3.2.0 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-29 (após `analyze.md`: T119–T129 acrescentadas; US7 adiada; T119 e T120 concluídas; US3 fatia B entregue; T132 acrescentada)
+**Constituição**: v3.2.0 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-29 (após `analyze.md`: T119–T129 acrescentadas; US7 adiada; T119 e T120 concluídas; US3 backend fechado; T132 acrescentada; US4 backend entregue)
 
 **Formato**: `- [ ] T### [P] [US#] Descrição com caminho do arquivo`
 - `[P]`: pode rodar em paralelo (arquivos diferentes, sem dependência pendente).
@@ -139,7 +139,7 @@
 - [x] T121 [P] [US3] Integração: edital encerrado e ação encerrada não aceitam nova autorização, e as ativas seguem até o término; idade mínima e `aceita_menores` do edital (`IDADE_ABAIXO_DO_MINIMO`, `MENOR_NAO_ACEITO_NO_EDITAL`); pessoa fora da organização titular (`PESSOA_NAO_VINCULADA_AO_TITULAR`) em `apps/api/test/integracao/regras-indicacao.spec.ts` [FR-006, FR-016, FR-017]
 - [x] T122 [P] [US3] Integração: desligar a pessoa da organização titular retira a indicação e o acesso na data do desligamento; organização titular sem pessoa aprovada tem autorização mas ninguém com acesso em `apps/api/test/integracao/desligamento-organizacao.spec.ts` [FR-009, FR-017]
 - [x] T123 [P] [US3] Integração: publicar nova versão do Regimento ou do Termo mantém "Acesso liberado" e passa a devolver `aceiteAtualizar = true`; novo aceite limpa o aviso em `apps/api/test/integracao/aceite-atualizar.spec.ts` [FR-020, FR-022] _O aviso também é testado em `situacao-api.spec.ts`; o fluxo com aceite pelo terminal foi entregue no PR #12 (CI verde nos dois bancos)._
-- [ ] T124 [P] [US3] Integração: contagem de vagas libera a vaga na retirada, na desistência, no fim da vigência (mesmo antes do `worker` rodar), no descredenciamento e na revogação; contagem usa `ocupa_vaga` e `fim >= hoje` em `apps/api/test/integracao/vagas-contagem.spec.ts` [FR-018] _Parcial: cobertos fim da vigência sem worker, retirada (hoje e futura), `ocupa_vaga` e retirada por desligamento; desistência, descredenciamento e revogação entram com a US4 e a US5._
+- [ ] T124 [P] [US3] Integração: contagem de vagas libera a vaga na retirada, na desistência, no fim da vigência (mesmo antes do `worker` rodar), no descredenciamento e na revogação; contagem usa `ocupa_vaga` e `fim >= hoje` em `apps/api/test/integracao/vagas-contagem.spec.ts` [FR-018] _Parcial: cobertos fim da vigência sem worker, retirada (hoje e futura), `ocupa_vaga` e retirada por desligamento; descredenciamento e revogação entram com a US5. Desistência e retirada por substituição passaram a ser cobertas na US4 (`substituicao-desistencia.spec.ts`)._
 - [x] T125 [P] [US3] Integração: filtros da busca por situação de acesso, edital, modalidade e perfil em `apps/api/test/integracao/busca-filtros.spec.ts` [FR-012]
 - [x] T126 [P] [US3] Integração (propriedade): toda pessoa com `liberado = true` tem indicação aprovada pelo Autorizador e aceite válido com versão e data; nenhum menor liberado sem termo do responsável em `apps/api/test/integracao/garantias-acesso.spec.ts` [FR-011, FR-021, FR-022; `SC-004`, `SC-006`]
 
@@ -164,17 +164,17 @@
 **Teste independente**: autorização vence e encerra sozinha; renovação bloqueada quando o edital exige PJ.
 
 ### Testes (escrever primeiro; devem falhar)
-- [ ] T073 [P] [US4] Integração: encerramento por data no fuso `America/Sao_Paulo` (`US4-c1`) e lista de autorizações que terminam em 30 dias (`US4-c2`) em `apps/api/test/integracao/vigencia.spec.ts` [FR-023]
-- [ ] T074 [P] [US4] Integração: revisão de modalidade com data de efeito e histórico das duas (`US4-c3`) em `apps/api/test/integracao/revisao-modalidade.spec.ts` [FR-024]
-- [ ] T075 [P] [US4] Integração: renovação respeitando o edital, bloqueio por exigência de PJ (`US4-c4`); renovar autorização já renovada recusa (`AUTORIZACAO_JA_RENOVADA`) em `apps/api/test/integracao/renovacao.spec.ts` [FR-025]
-- [ ] T076 [P] [US4] Integração: substituição (sai na data, entra "Aguardando aprovação") (`US4-c5`) e desistência liberando vagas (`US4-c6`) em `apps/api/test/integracao/substituicao-desistencia.spec.ts` [FR-026, FR-027]
+- [x] T073 [P] [US4] Integração: encerramento por data no fuso `America/Sao_Paulo` (`US4-c1`) e lista de autorizações que terminam em 30 dias (`US4-c2`) em `apps/api/test/integracao/vigencia.spec.ts` [FR-023]
+- [x] T074 [P] [US4] Integração: revisão de modalidade com data de efeito e histórico das duas (`US4-c3`) em `apps/api/test/integracao/revisao-modalidade.spec.ts` [FR-024]
+- [x] T075 [P] [US4] Integração: renovação respeitando o edital, bloqueio por exigência de PJ (`US4-c4`); renovar autorização já renovada recusa (`AUTORIZACAO_JA_RENOVADA`) em `apps/api/test/integracao/renovacao.spec.ts` [FR-025]
+- [x] T076 [P] [US4] Integração: substituição (sai na data, entra "Aguardando aprovação") (`US4-c5`) e desistência liberando vagas (`US4-c6`) em `apps/api/test/integracao/substituicao-desistencia.spec.ts` [FR-026, FR-027]
 - [ ] T077 [P] [US4] E2E Playwright do fluxo de Rafael (quickstart US4) em `apps/web/e2e/us4-vigencia.spec.ts`
-- [ ] T128 [P] [US4] Integração: renovação antecipada (`US4-c7`) cria a nova autorização a partir do dia seguinte ao fim, copia as indicações elegíveis, transfere `ocupacao_vigente` e a vaga na mesma transação (a pessoa nunca fica sem linha nem com duas); acesso segue pela anterior até o fim e pela nova depois; falha no meio da transação reverte tudo; renovação com a modalidade lotada recusa (`SEM_VAGAS`) em `apps/api/test/integracao/renovacao-ocupacao.spec.ts` [FR-018, FR-019, FR-025]
+- [x] T128 [P] [US4] Integração: renovação antecipada (`US4-c7`) cria a nova autorização a partir do dia seguinte ao fim, copia as indicações elegíveis, transfere `ocupacao_vigente` e a vaga na mesma transação (a pessoa nunca fica sem linha nem com duas); acesso segue pela anterior até o fim e pela nova depois; falha no meio da transação reverte tudo; renovação com a modalidade lotada recusa (`SEM_VAGAS`) em `apps/api/test/integracao/renovacao-ocupacao.spec.ts` [FR-018, FR-019, FR-025]
 
 ### Implementação
-- [ ] T078 [US4] Migração e schema: `revisao_modalidade`; colunas de encerramento e renovação em `autorizacao`.
-- [ ] T079 [US4] `apps/api/src/modulos/autorizacoes/`: revisão, renovação (nova autorização, cópia das indicações elegíveis, transferência atômica de `ocupacao_vigente` e de `ocupa_vaga`), substituição, desistência e `GET /autorizacoes/a-vencer` [FR-018, FR-019, FR-023 a FR-027]; alimentar `calcularSituacao` com revisões e encerramento.
-- [ ] T080 [US4] Job `avisarAVencer` (07:00) com e-mail ao Autorizador [FR-023].
+- [x] T078 [US4] Migração e schema: `revisao_modalidade`; colunas de encerramento e renovação em `autorizacao`. _`encerrada_em`, `motivo_encerramento` e `renovada_de_id` já existiam desde a T064; a migração `20261202000000` acrescenta só `revisao_modalidade`._
+- [x] T079 [US4] `apps/api/src/modulos/autorizacoes/`: revisão, renovação (nova autorização, cópia das indicações elegíveis, transferência atômica de `ocupacao_vigente` e de `ocupa_vaga`), substituição, desistência e `GET /autorizacoes/a-vencer` [FR-018, FR-019, FR-023 a FR-027]; alimentar `calcularSituacao` com revisões e encerramento. _Entregue: `mudancas.service.ts`; a modalidade em vigor numa data vem de `modalidade-vigente.ts` (função pura) e já aparece na consulta da recepção; descredenciadas e revogadas ficam fora da renovação quando a US5 chegar. Também corrigido `hojeIso()` para o fuso `America/Sao_Paulo` (antes UTC)._
+- [x] T080 [US4] Job `avisarAVencer` (07:00) com e-mail ao Autorizador [FR-023]. _Avisa quando faltam 30, 15, 7 ou 1 dia, sem renovação nem encerramento. Acrescentado o job `aplicarRevisoesDeModalidade` (00:06), que leva a modalidade revisada à contagem de vagas._
 - [ ] T081 [P] [US4] `apps/web`: painel "A vencer em 30 dias" e ações de revisão, renovação, substituição e desistência na ficha da autorização.
 
 **Checkpoint**: US4 funciona e é testável sozinha.
