@@ -1,5 +1,5 @@
 import type { DecisaoIndicacao, NovaAutorizacao, NovaIndicacao } from '@coworking/contratos';
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
   AuditoriaService,
   type EventoAuditoria,
@@ -10,7 +10,6 @@ import { ErroNegocio } from '../../comum/erros/erro-negocio.js';
 import { ehViolacaoDeUnicidade } from '../../comum/prisma/erros.js';
 import { deData } from '../../comum/validacao.js';
 import { EditaisService } from '../editais/editais.service.js';
-import { OrganizacoesService } from '../organizacoes/organizacoes.service.js';
 import { PessoasService } from '../pessoas/pessoas.service.js';
 import { AutorizacoesRepository, type FiltroVagas } from './autorizacoes.repository.js';
 import { AutorizacoesView } from './autorizacoes.view.js';
@@ -34,10 +33,6 @@ export class AutorizacoesService {
     private readonly auditoria: AuditoriaService,
     private readonly editais: EditaisService,
     private readonly pessoas: PessoasService,
-    // A organização chama este serviço ao desligar um vínculo, e este chama a organização para
-    // conferir vínculos: dependência circular resolvida com forwardRef.
-    @Inject(forwardRef(() => OrganizacoesService))
-    private readonly organizacoes: OrganizacoesService,
   ) {}
 
   // ───────── Emissão (FR-016) ─────────
@@ -45,7 +40,12 @@ export class AutorizacoesService {
     const hoje = hojeIso();
     const { titular, vinculo } = entrada;
     if (titular.pessoaId) await this.pessoas.garantirExiste(titular.pessoaId);
-    if (titular.organizacaoId) await this.organizacoes.garantirExiste(titular.organizacaoId);
+    if (
+      titular.organizacaoId &&
+      !(await this.repositorio.organizacaoExiste(titular.organizacaoId))
+    ) {
+      throw naoEncontrada('Organização');
+    }
 
     const inicio = entrada.inicio ?? hoje;
     let fim: string;
@@ -226,7 +226,7 @@ export class AutorizacoesService {
   ) {
     const ok = a.titularPessoaId
       ? a.titularPessoaId === pessoaId
-      : await this.organizacoes.pessoaVinculada(a.titularOrganizacaoId!, pessoaId, hoje);
+      : await this.repositorio.pessoaVinculada(a.titularOrganizacaoId!, pessoaId, hoje);
     if (!ok) {
       throw new ErroNegocio(
         422,

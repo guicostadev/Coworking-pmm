@@ -6,7 +6,7 @@ import {
   type NovoVinculo,
   validarCnpj,
 } from '@coworking/contratos';
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AuditoriaService } from '../../comum/auditoria/auditoria.service.js';
 import { montarTextoBusca, termosDeBusca } from '../../comum/busca/normalizar.js';
 import { hojeIso } from '../../comum/config/ambiente.js';
@@ -26,7 +26,6 @@ export class OrganizacoesService {
     private readonly repositorio: OrganizacoesRepository,
     private readonly auditoria: AuditoriaService,
     private readonly pessoas: PessoasService,
-    @Inject(forwardRef(() => AutorizacoesService))
     private readonly autorizacoes: AutorizacoesService,
   ) {}
 
