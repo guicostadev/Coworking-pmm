@@ -6,6 +6,10 @@ import { PrismaService } from '../../comum/prisma/prisma.service.js';
 export class ServidoresRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  porId(id: string) {
+    return this.prisma.servidor.findUnique({ where: { id } });
+  }
+
   porUsuario(username: string) {
     return this.prisma.servidor.findUnique({ where: { username } });
   }
