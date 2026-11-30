@@ -1,7 +1,7 @@
 # Tarefas: Credenciamento e autorizações de uso
 
 **Entrada**: `specs/001-credenciamento-e-autorizacoes/` (plan.md, spec.md, research.md, data-model.md, contracts/api-rest.md, quickstart.md, analyze.md)
-**Constituição**: v3.2.0 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-29 (após `analyze.md`: T119–T129 acrescentadas; US7 adiada; T119 e T120 concluídas; US3 backend fechado; T132 acrescentada; US4 backend entregue)
+**Constituição**: v3.2.0 | **Spec**: aprovada em 2026-11-27, em implementação | **Atualizado em**: 2026-11-30 (todas as telas e E2E entregues; T113 e T115 concluídas; restam T117 e T118, além da US7 adiada)
 
 **Formato**: `- [ ] T### [P] [US#] Descrição com caminho do arquivo`
 - `[P]`: pode rodar em paralelo (arquivos diferentes, sem dependência pendente).
@@ -268,7 +268,7 @@
 - [x] T115 Rodar a matriz completa nos dois bancos e fechar `db/portabilidade.md`; ensaiar a migração MySQL → PostgreSQL com script de cópia e conferência de contagens (plano de migração do `plan.md`). _Parcial (2026-11-29): CHECK da suspensão registrado em `db/portabilidade.md`; matriz já roda no CI. Falta o script de cópia MySQL → PostgreSQL e o ensaio, que pedem os dois bancos._ _Concluída (2026-11-30, PR #36): `apps/api/scripts/migrar-para-postgres.mjs` (`pnpm --filter @coworking/api migrar:postgres`, com `ORIGEM_URL` e `DESTINO_URL`) copia numa transação, exige destino vazio e confere por tabela contagem e resumo SHA-256 sem imprimir valores; o ensaio `test:migracao` roda no CI (popula o MySQL pela API real, copia para um PostgreSQL novo e confere; também recusa segunda cópia e detecta alteração). Ainda vale repetir o ensaio com uma cópia dos dados reais antes da virada._
 - [x] T116 [P] Revisar a cobertura: todo cenário de aceite da spec tem teste; todo FR tem ao menos uma tarefa (tabela de rastreabilidade abaixo). _Relatório em `cobertura.md` (2026-11-29): nenhum FR não adiado sem teste; lacunas listadas._
 - [ ] T117 Executar o `quickstart.md` completo em homologação com a AMTECH e registrar ajustes (sem o roteiro da US7).
-- [ ] T118 [P] Atualizar spec, plano e esta lista com o que foi entregue; marcar spec como "Entregue" quando a DoD de todas as stories não adiadas estiver cumprida.
+- [ ] T118 [P] Atualizar spec, plano e esta lista com o que foi entregue; marcar spec como "Entregue" quando a DoD de todas as stories não adiadas estiver cumprida. _Parcial (2026-11-30): spec, README e esta lista atualizados com o que foi entregue. Falta marcar a spec como "Entregue" quando a T117 fechar. Registrado em aberto: alerta de histórico (FR-015) na ficha da **organização** (hoje só na ficha da pessoa) e fontes Made Tommy (`.woff2` licenciados) do DS PMM._
 
 ---
 
