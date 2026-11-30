@@ -102,7 +102,9 @@ test.describe('US6 — equipe e perfis (fluxo de Ana)', () => {
     await ana.getByLabel('Administrador', { exact: true }).uncheck();
     await ana.getByLabel('Recepção', { exact: true }).check();
     await ana.getByRole('button', { name: 'Salvar perfis' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: /Administrador/ })).toBeVisible();
+    await expect(
+      page.getByRole('alert').filter({ hasText: /ao menos um administrador/i }),
+    ).toBeVisible();
 
     // 5. Desativa a conta nova
     await page.goto('/equipe');
