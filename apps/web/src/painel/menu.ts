@@ -7,6 +7,8 @@ export interface ItemMenu {
   icone: NomeDeIcone;
   /** Sem permissão declarada, o item aparece para qualquer pessoa autenticada. */
   permissao?: Permissao;
+  /** Fora do MVP: só aparece com `MVP=0` (auditoria, LGPD e retenção ficam para um desenvolvimento futuro). */
+  foraDoMvp?: true;
 }
 
 /** Cada story acrescenta aqui os seus itens, já com a permissão que os libera. */
@@ -38,6 +40,7 @@ export const ITENS_MENU: ItemMenu[] = [
     href: '/dados-pessoais',
     icone: 'lock',
     permissao: 'consultar_situacao',
+    foraDoMvp: true,
   },
   { rotulo: 'Decisões', href: '/decisoes', icone: 'shield', permissao: 'registrar_decisao' },
   { rotulo: 'Editais e ações', href: '/editais', icone: 'book', permissao: 'gerir_editais_acoes' },
@@ -46,12 +49,25 @@ export const ITENS_MENU: ItemMenu[] = [
     href: '/dados-pessoais/retencao',
     icone: 'layers',
     permissao: 'configurar_retencao',
+    foraDoMvp: true,
   },
   { rotulo: 'Equipe', href: '/equipe', icone: 'users', permissao: 'gerir_servidores' },
   { rotulo: 'Perfis', href: '/equipe/perfis', icone: 'tag', permissao: 'gerir_perfis' },
-  { rotulo: 'Auditoria', href: '/auditoria', icone: 'eye', permissao: 'ver_log_auditoria' },
+  {
+    rotulo: 'Auditoria',
+    href: '/auditoria',
+    icone: 'eye',
+    permissao: 'ver_log_auditoria',
+    foraDoMvp: true,
+  },
 ];
 
-export function filtrarMenu(itens: ItemMenu[], permissoes: readonly string[]): ItemMenu[] {
-  return itens.filter((i) => !i.permissao || permissoes.includes(i.permissao));
+export function filtrarMenu(
+  itens: ItemMenu[],
+  permissoes: readonly string[],
+  mvp = false,
+): ItemMenu[] {
+  return itens.filter(
+    (i) => !(mvp && i.foraDoMvp) && (!i.permissao || permissoes.includes(i.permissao)),
+  );
 }

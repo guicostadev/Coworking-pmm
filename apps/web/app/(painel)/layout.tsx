@@ -18,9 +18,15 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [eu, setEu] = useState<Eu | null>(null);
   const [falhou, setFalhou] = useState(false);
+  const [mvp, setMvp] = useState(true);
 
   useEffect(() => {
     let ativo = true;
+    // Sem resposta, vale o MVP (o mais restrito).
+    fetch('/recursos', { cache: 'no-store' })
+      .then((r) => r.json() as Promise<{ mvp: boolean }>)
+      .then((r) => ativo && setMvp(r.mvp !== false))
+      .catch(() => undefined);
     quemSou()
       .then((dados) => {
         if (!ativo) return;
@@ -73,7 +79,7 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
           <span className="mn-sidebar-title">Coworking Impulso Maringá</span>
         </div>
         <nav className="mn-sidebar-nav" aria-label="Menu principal">
-          {filtrarMenu(ITENS_MENU, eu.permissoes).map((i) => (
+          {filtrarMenu(ITENS_MENU, eu.permissoes, mvp).map((i) => (
             <Link
               key={i.href}
               href={i.href}

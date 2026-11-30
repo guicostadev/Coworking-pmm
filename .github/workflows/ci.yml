@@ -108,9 +108,11 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       # O serviço `semear` roda sozinho antes da API; a conta com senha provisória é só dos testes.
+      # MVP=0: a suíte completa também cobre o que ficou fora do MVP (auditoria, LGPD, retenção).
       - run: docker compose up -d --build --wait proxy mailpit
         env:
           SEED_CONTA_PROVISORIA: '1'
+          MVP: '0'
       - name: Fumaça do ambiente local (um comando, sem etapa manual)
         run: |
           curl -fsS http://localhost:8080/api/v1/saude
@@ -120,5 +122,12 @@ jobs:
             -d '{"usuario":"ana","senha":"homologacao-2026!"}'
       - run: pnpm --filter @coworking/web exec playwright install --with-deps chromium
       - run: pnpm --filter @coworking/web exec playwright test
+      - name: Modo MVP (padrão do compose): telas fora do MVP escondidas
+        run: |
+          docker compose up -d --wait web
+          pnpm --filter @coworking/web exec playwright test e2e/mvp.spec.ts
+        env:
+          MVP: '1'
+          MVP_E2E: '1'
       - if: failure()
         run: docker compose logs --no-color | tail -200

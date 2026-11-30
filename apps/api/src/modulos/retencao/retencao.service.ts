@@ -81,9 +81,11 @@ export class RetencaoService {
     });
   }
 
-  /** Todo dia às 02:00 (FR-042). */
+  /** Todo dia às 02:00 (FR-042); só roda com `RETENCAO_ATIVA=1`. */
   @Cron('0 2 * * *', { name: 'aplicarRetencao', timeZone: 'America/Sao_Paulo' })
   async rotinaDiaria(): Promise<void> {
+    // Fora do MVP: desligada até a validação do encarregado (DPO). Ligue com RETENCAO_ATIVA=1.
+    if (process.env.RETENCAO_ATIVA !== '1') return;
     const r = await this.aplicar();
     this.log.log(
       `retenção: ${r.pessoas} cadastro(s) anonimizado(s), ${r.termos} termo(s), ${r.arquivos} arquivo(s)`,

@@ -19,6 +19,8 @@ services:
     build: { context: ., dockerfile: docker/web.Dockerfile }
     environment:
       API_INTERNA_URL: http://api:3001
+      # MVP (padrão): sem Auditoria, Dados pessoais e Retenção. MVP=0 liga tudo o que ficou para depois.
+      MVP: ${MVP:-1}
     healthcheck:
       test:
         [
@@ -52,6 +54,8 @@ services:
       CHAVE_CIFRA: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       CHAVE_HMAC: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
       LOG_NIVEL: info
+      # Rotina de retenção de dados: desligada no MVP (RETENCAO_ATIVA=1 liga; exige validação do DPO).
+      RETENCAO_ATIVA: ${RETENCAO_ATIVA:-0}
       ARQUIVOS_DIR: /dados/arquivos
       # Opcionais: data simulada (AAAA-MM-DD) e conta com senha provisória para testar a troca de senha.
       APP_HOJE: ${APP_HOJE:-}
