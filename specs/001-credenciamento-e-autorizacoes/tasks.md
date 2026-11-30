@@ -83,7 +83,7 @@
 - [x] T032 [P] [US1] Integração: edital, modalidade "Residente 3x", soma de vagas das modalidades ≤ vagas do edital, recusa de modalidade incompatível (`US1-c3`, `US1-c4`) em `apps/api/test/integracao/editais.spec.ts` [FR-004 a FR-006]
 - [x] T033 [P] [US1] Integração: ação de instituição com período, horários e vagas; recusa se a organização não for instituição ou se o horário estiver fora do funcionamento (`US1-c5`; a instituição é criada por fixture de teste, pois o cadastro é da US2) em `apps/api/test/integracao/acoes.spec.ts` [FR-004A]
 - [x] T034 [P] [US1] Integração: versões do Regimento e do Termo, uma vigente por vez, `texto_hash` em `apps/api/test/integracao/documentos-normativos.spec.ts` [FR-007]
-- [ ] T035 [P] [US1] *(depende da T130, T040 e T041)* E2E Playwright do fluxo de Ana (quickstart US1) + axe-core em `apps/web/e2e/us1-configuracao.spec.ts`
+- [x] T035 [P] [US1] *(depende da T130, T040 e T041)* E2E Playwright do fluxo de Ana (quickstart US1) + axe-core em `apps/web/e2e/us1-configuracao.spec.ts`. _Escrito sem execução local (sem Prisma/banco/navegador no ambiente de trabalho): vale o resultado do job "Ponta a ponta e acessibilidade" da CI. Cobre horário do README, exceção, programa, edital de 40 vagas, modalidade "Residente 3x", recusa de 60 h só na manhã e ação do curso; a instituição entra por API (cadastro pela tela é a T054)._
 
 ### Implementação
 - [x] T036 [US1] Migração e schema: `configuracao_funcionamento`, `turno`, `excecao_data`, `espaco_trabalho`, `programa`, `edital`, `modalidade`, `modalidade_turno`, `acao`, `acao_horario`, `documento_normativo` e também `organizacao` (necessária à FK de `acao`; a US2 só acrescenta `vinculo_organizacao` e os serviços) (CHECKs em SQL padrão, registrados em `db/portabilidade.md`).
