@@ -100,7 +100,7 @@ export default function Documentos() {
         <h2 id="titulo-nova-versao" className="mn-h2">
           Publicar nova versão
         </h2>
-        <form className="mn-form" onSubmit={publicar} aria-label="Nova versão de documento">
+        <form className="mn-card mn-form" onSubmit={publicar} aria-label="Nova versão de documento">
           <Selecao
             id="doc-tipo"
             rotulo="Tipo"

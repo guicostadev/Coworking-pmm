@@ -103,7 +103,7 @@ export default function Perfis() {
         <h2 id="titulo-perfil" className="mn-h2">
           {editando ? `Editar perfil ${editando.nome}` : 'Novo perfil'}
         </h2>
-        <form className="mn-form" onSubmit={salvar} aria-label="Dados do perfil">
+        <form className="mn-card mn-form" onSubmit={salvar} aria-label="Dados do perfil">
           <Campo
             id="perfil-nome"
             rotulo="Nome do perfil"

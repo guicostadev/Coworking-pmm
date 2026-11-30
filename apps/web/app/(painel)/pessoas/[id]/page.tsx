@@ -54,11 +54,13 @@ export default function FichaDaPessoa() {
     <>
       <CabecalhoDePagina
         titulo={p ? p.nome : 'Pessoa'}
+        trilha={[
+          { rotulo: 'Início', href: '/painel' },
+          { rotulo: 'Pessoas', href: '/pessoas' },
+          { rotulo: p ? p.nome : 'Pessoa' },
+        ]}
         descricao={p ? (PERFIS[p.perfil] ?? p.perfil) : undefined}
       />
-      <p>
-        <Link href="/pessoas">Voltar para a lista</Link>
-      </p>
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       {aviso ? (
         <div role="status" className="mn-alert mn-alert-success">
@@ -161,7 +163,11 @@ export default function FichaDaPessoa() {
                   {p.termoResponsavel.responsavelNome} ({p.termoResponsavel.parentesco}).
                 </p>
               ) : podeUsar(eu, 'registrar_termo_responsavel') ? (
-                <form className="mn-form" onSubmit={enviarTermo} aria-label="Termo do responsável">
+                <form
+                  className="mn-card mn-form"
+                  onSubmit={enviarTermo}
+                  aria-label="Termo do responsável"
+                >
                   <p>Enquanto o termo não for registrado, a pessoa não pode ser indicada.</p>
                   <Campo
                     id="responsavelNome"

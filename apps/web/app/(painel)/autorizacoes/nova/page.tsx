@@ -77,10 +77,15 @@ export default function EmitirAutorizacao() {
     <>
       <CabecalhoDePagina
         titulo="Emitir autorização"
+        trilha={[
+          { rotulo: 'Início', href: '/painel' },
+          { rotulo: 'Autorizações', href: '/autorizacoes' },
+          { rotulo: 'Emitir autorização' },
+        ]}
         descricao="Depois de emitir, indique as pessoas; o Autorizador aprova cada indicação."
       />
       {(erro ?? opcoes.erro) ? <Alerta>{erro ?? opcoes.erro}</Alerta> : null}
-      <form className="mn-form" onSubmit={emitir} aria-label="Dados da autorização">
+      <form className="mn-card mn-form" onSubmit={emitir} aria-label="Dados da autorização">
         <fieldset className="mn-fieldset">
           <legend className="mn-label">Titular</legend>
           <Selecao

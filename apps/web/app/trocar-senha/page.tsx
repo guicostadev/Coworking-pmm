@@ -45,7 +45,7 @@ export default function TrocarSenha() {
       <h1 className="mn-h2">Trocar senha</h1>
       <p>Escolha uma senha só sua antes de continuar.</p>
       {erro ? <Alerta>{erro}</Alerta> : null}
-      <form className="mn-form" onSubmit={enviar}>
+      <form className="mn-card mn-form" onSubmit={enviar}>
         <Campo
           id="senha-atual"
           rotulo="Senha atual"

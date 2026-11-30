@@ -186,7 +186,7 @@ export default function Funcionamento() {
         <h2 id="titulo-novo-horario" className="mn-h2">
           Definir novo horário
         </h2>
-        <form className="mn-form" onSubmit={salvarHorario}>
+        <form className="mn-card mn-form" onSubmit={salvarHorario}>
           <Campo
             id="vigente-desde"
             rotulo="Vale a partir de"
@@ -278,7 +278,7 @@ export default function Funcionamento() {
         <h2 id="titulo-excecao" className="mn-h2">
           Exceção em uma data
         </h2>
-        <form className="mn-form" onSubmit={salvarExcecao}>
+        <form className="mn-card mn-form" onSubmit={salvarExcecao}>
           <Campo
             id="excecao-data"
             rotulo="Data"

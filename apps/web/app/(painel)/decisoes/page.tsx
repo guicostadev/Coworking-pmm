@@ -341,7 +341,7 @@ export default function Decisoes() {
                 Esta pessoa não tem indicação em autorização, então só há histórico para consultar.
               </p>
             ) : (
-              <form className="mn-form" onSubmit={registrar} aria-label="Nova decisão">
+              <form className="mn-card mn-form" onSubmit={registrar} aria-label="Nova decisão">
                 <Selecao
                   id="dec-tipo"
                   rotulo="Tipo de decisão"

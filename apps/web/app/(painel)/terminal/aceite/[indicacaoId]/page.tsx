@@ -99,7 +99,7 @@ export default function AceiteNoTerminal() {
           Começar e enviar código por e-mail
         </button>
       ) : (
-        <form className="mn-form" onSubmit={confirmar} aria-label="Confirmar aceite">
+        <form className="mn-card mn-form" onSubmit={confirmar} aria-label="Confirmar aceite">
           <p>Um código foi enviado ao e-mail da pessoa. Leia as versões vigentes abaixo.</p>
           <ul>
             <Documento rotulo="Regimento" d={inicio.regimento} />

@@ -13,6 +13,7 @@ import { Alerta } from '../../../../src/ui/Alerta';
 import { ABAS_EDITAIS, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { Campo } from '../../../../src/ui/Campo';
 import { useCarregar } from '../../../../src/ui/useCarregar';
+import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
 
 export default function Programas() {
   const { dados, erro: erroCarga, recarregar } = useCarregar(listarProgramas);
@@ -59,7 +60,7 @@ export default function Programas() {
         ariaAbas="Editais e ações"
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <form className="mn-form" onSubmit={adicionar} aria-label="Novo programa">
+      <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Novo programa">
         <Campo
           id="programa-nome"
           rotulo="Nome"
@@ -82,7 +83,9 @@ export default function Programas() {
         </div>
       </form>
       <div className="mn-bloco">
-        {dados && dados.itens.length === 0 ? <p>Nenhum programa cadastrado.</p> : null}
+        {dados && dados.itens.length === 0 ? (
+          <EstadoVazio titulo="Nenhum programa cadastrado" />
+        ) : null}
         {dados && dados.itens.length > 0 ? (
           <div className="mn-table-wrap">
             <table className="mn-table">

@@ -198,7 +198,7 @@ export default function DadosPessoais() {
           <h2 id="titulo-requisicoes" className="mn-h2">
             Requisições do titular
           </h2>
-          <form className="mn-form" onSubmit={requisitar} aria-label="Registrar requisição">
+          <form className="mn-card mn-form" onSubmit={requisitar} aria-label="Registrar requisição">
             <Selecao
               id="req-tipo"
               rotulo="Tipo de requisição"

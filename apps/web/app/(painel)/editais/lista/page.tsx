@@ -9,6 +9,7 @@ import { Alerta } from '../../../../src/ui/Alerta';
 import { ABAS_EDITAIS, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { useCarregar } from '../../../../src/ui/useCarregar';
 import { EditalForm } from '../../../../src/editais/EditalForm';
+import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
 
 export default function ListaDeEditais() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function ListaDeEditais() {
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       <div className="mn-bloco">
         {editais.dados && editais.dados.itens.length === 0 ? (
-          <p>Nenhum edital cadastrado.</p>
+          <EstadoVazio titulo="Nenhum edital cadastrado" />
         ) : null}
         {editais.dados && editais.dados.itens.length > 0 ? (
           <div className="mn-table-wrap">

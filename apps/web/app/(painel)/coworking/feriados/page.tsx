@@ -14,6 +14,7 @@ import { Alerta } from '../../../../src/ui/Alerta';
 import { Campo } from '../../../../src/ui/Campo';
 import { ABAS_COWORKING, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { useCarregar } from '../../../../src/ui/useCarregar';
+import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
 
 const ABRANGENCIAS: Record<FeriadoEntrada['abrangencia'], string> = {
   NACIONAL: 'Nacional',
@@ -72,7 +73,7 @@ export default function Feriados() {
         ariaAbas="Coworking"
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <form className="mn-form" onSubmit={adicionar} aria-label="Novo feriado">
+      <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Novo feriado">
         <Campo
           id="feriado-data"
           rotulo="Data"
@@ -119,7 +120,9 @@ export default function Feriados() {
       </form>
 
       <div className="mn-bloco">
-        {dados && dados.itens.length === 0 ? <p>Nenhum feriado cadastrado.</p> : null}
+        {dados && dados.itens.length === 0 ? (
+          <EstadoVazio titulo="Nenhum feriado cadastrado" />
+        ) : null}
         {dados && dados.itens.length > 0 ? (
           <div className="mn-table-wrap">
             <table className="mn-table">

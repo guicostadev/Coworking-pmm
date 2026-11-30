@@ -15,6 +15,7 @@ import { ABAS_EDITAIS, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDeP
 import { Campo } from '../../../../src/ui/Campo';
 import { Selecao } from '../../../../src/ui/Selecao';
 import { useCarregar } from '../../../../src/ui/useCarregar';
+import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
 
 const brData = (iso: string) => iso.split('-').reverse().join('/');
 
@@ -85,7 +86,9 @@ export default function Acoes() {
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       <div className="mn-bloco">
-        {acoes.dados && acoes.dados.itens.length === 0 ? <p>Nenhuma ação cadastrada.</p> : null}
+        {acoes.dados && acoes.dados.itens.length === 0 ? (
+          <EstadoVazio titulo="Nenhuma ação cadastrada" />
+        ) : null}
         {acoes.dados && acoes.dados.itens.length > 0 ? (
           <div className="mn-table-wrap">
             <table className="mn-table">
@@ -119,7 +122,7 @@ export default function Acoes() {
         <h2 id="titulo-nova-acao" className="mn-h2">
           Nova ação
         </h2>
-        <form className="mn-form" onSubmit={adicionar} aria-label="Nova ação">
+        <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Nova ação">
           <Campo
             id="acao-nome"
             rotulo="Nome"

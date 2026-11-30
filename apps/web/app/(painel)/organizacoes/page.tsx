@@ -7,6 +7,7 @@ import { criarOrganizacao, listarOrganizacoes, TIPOS_ORG } from '../../../src/ap
 import { podeUsar, useEu } from '../../../src/painel/EuContexto';
 import { Alerta } from '../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../src/ui/CabecalhoDePagina';
+import { EstadoVazio } from '../../../src/ui/EstadoVazio';
 import { Campo } from '../../../src/ui/Campo';
 import { Selecao } from '../../../src/ui/Selecao';
 import { useCarregar } from '../../../src/ui/useCarregar';
@@ -77,7 +78,9 @@ export default function Organizacoes() {
         </div>
       </form>
       <div className="mn-bloco">
-        {dados && dados.itens.length === 0 ? <p>Nenhuma organização encontrada.</p> : null}
+        {dados && dados.itens.length === 0 ? (
+          <EstadoVazio titulo="Nenhuma organização encontrada" />
+        ) : null}
         {dados && dados.itens.length > 0 ? (
           <div className="mn-table-wrap">
             <table className="mn-table">
@@ -112,7 +115,7 @@ export default function Organizacoes() {
           <h2 id="titulo-nova-org" className="mn-h2">
             Cadastrar organização
           </h2>
-          <form className="mn-form" onSubmit={criar} aria-label="Nova organização">
+          <form className="mn-card mn-form" onSubmit={criar} aria-label="Nova organização">
             <Selecao
               id="org-tipo"
               rotulo="Tipo"

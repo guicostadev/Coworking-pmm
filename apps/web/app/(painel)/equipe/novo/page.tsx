@@ -41,10 +41,15 @@ export default function NovoServidor() {
     <>
       <CabecalhoDePagina
         titulo="Novo servidor"
+        trilha={[
+          { rotulo: 'Início', href: '/painel' },
+          { rotulo: 'Equipe', href: '/equipe' },
+          { rotulo: 'Novo servidor' },
+        ]}
         descricao="A senha provisória é enviada ao e-mail da pessoa, que deve trocá-la no primeiro acesso."
       />
       {(erro ?? perfis.erro) ? <Alerta>{erro ?? perfis.erro}</Alerta> : null}
-      <form className="mn-form" onSubmit={enviar} aria-label="Dados do servidor">
+      <form className="mn-card mn-form" onSubmit={enviar} aria-label="Dados do servidor">
         <Campo
           id="srv-usuario"
           rotulo="Usuário"
