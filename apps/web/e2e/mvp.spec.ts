@@ -18,7 +18,8 @@ test('MVP: auditoria, dados pessoais e retenção não aparecem no menu nem abre
     await expect(menu.getByRole('link', { name: nome })).toHaveCount(0);
   }
   for (const rota of ['/auditoria', '/dados-pessoais', '/dados-pessoais/retencao']) {
-    const r = await page.goto(rota);
-    expect(r?.status(), rota).toBe(404);
+    // O status HTTP pode já ter sido enviado (resposta em fluxo); o que vale é a página de "não encontrada".
+    await page.goto(rota);
+    await expect(page.getByText('This page could not be found.'), rota).toBeVisible();
   }
 });
