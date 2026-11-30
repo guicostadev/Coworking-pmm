@@ -33,6 +33,32 @@ interface AutorizacaoModelo {
   encerradaEm: Date | null;
   renovadaDeId: string | null;
   indicacoes?: IndicacaoModelo[];
+  titularPessoa?: { nomeCompleto: string; nomeSocial: string | null } | null;
+  titularOrganizacao?: { razaoSocial: string } | null;
+  edital?: { numero: string; ano: number } | null;
+  modalidade?: { nome: string } | null;
+  acao?: { nome: string } | null;
+}
+
+/** Nome do titular e rótulo do vínculo (edital e modalidade, ou ação) para as telas. */
+function rotulos(
+  a: Pick<
+    AutorizacaoModelo,
+    'titularPessoa' | 'titularOrganizacao' | 'edital' | 'modalidade' | 'acao'
+  >,
+) {
+  return {
+    titularTipo: a.titularOrganizacao ? ('ORGANIZACAO' as const) : ('PESSOA' as const),
+    titularNome:
+      a.titularOrganizacao?.razaoSocial ??
+      a.titularPessoa?.nomeSocial ??
+      a.titularPessoa?.nomeCompleto ??
+      '',
+    vinculoTipo: a.acao ? ('ACAO' as const) : ('EDITAL' as const),
+    vinculoRotulo: a.acao
+      ? a.acao.nome
+      : `Edital ${a.edital?.numero}/${a.edital?.ano} — ${a.modalidade?.nome ?? ''}`,
+  };
 }
 
 function indicacao(i: IndicacaoModelo) {
@@ -61,6 +87,7 @@ export const AutorizacoesView = {
     fim: deData(a.fim),
     encerradaEm: a.encerradaEm ? deData(a.encerradaEm) : null,
     renovadaDeId: a.renovadaDeId,
+    ...rotulos(a),
     indicacoes: (a.indicacoes ?? []).map(indicacao),
   }),
 
@@ -78,18 +105,9 @@ export const AutorizacoesView = {
     indicacoes: { situacaoBase: string }[];
   }) => ({
     id: a.id,
-    titularTipo: a.titularOrganizacao ? 'ORGANIZACAO' : 'PESSOA',
-    titularNome:
-      a.titularOrganizacao?.razaoSocial ??
-      a.titularPessoa?.nomeSocial ??
-      a.titularPessoa?.nomeCompleto ??
-      '',
-    vinculo: a.acao
-      ? { tipo: 'ACAO', rotulo: a.acao.nome }
-      : {
-          tipo: 'EDITAL',
-          rotulo: `Edital ${a.edital?.numero}/${a.edital?.ano} — ${a.modalidade?.nome ?? ''}`,
-        },
+    titularTipo: rotulos(a).titularTipo,
+    titularNome: rotulos(a).titularNome,
+    vinculo: { tipo: rotulos(a).vinculoTipo, rotulo: rotulos(a).vinculoRotulo },
     inicio: deData(a.inicio),
     fim: deData(a.fim),
     encerradaEm: a.encerradaEm ? deData(a.encerradaEm) : null,

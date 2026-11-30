@@ -6,6 +6,11 @@ import { PrismaService } from '../../comum/prisma/prisma.service.js';
 import { paraData } from '../../comum/validacao.js';
 
 const COM_INDICACOES = {
+  titularPessoa: { select: { nomeCompleto: true, nomeSocial: true } },
+  titularOrganizacao: { select: { razaoSocial: true } },
+  edital: { select: { numero: true, ano: true } },
+  modalidade: { select: { nome: true } },
+  acao: { select: { nome: true } },
   indicacoes: {
     orderBy: [{ indicadaEm: 'asc' as const }, { id: 'asc' as const }],
     include: { pessoa: { select: { id: true, nomeCompleto: true, nomeSocial: true } } },
