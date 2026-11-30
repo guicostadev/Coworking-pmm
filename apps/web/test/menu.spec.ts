@@ -1,3 +1,4 @@
+import { PERFIS_PADRAO, PERMISSOES_PERFIL_PADRAO } from '@coworking/contratos';
 import { describe, expect, it } from 'vitest';
 import { filtrarMenu, ITENS_MENU, type ItemMenu } from '../src/painel/menu';
 
@@ -30,5 +31,31 @@ describe('menu do painel', () => {
       'Pessoas',
     ]);
     expect(filtrarMenu(itens, []).map((i) => i.rotulo)).toEqual(['Início']);
+  });
+
+  it('cada perfil padrão vê no menu só o que a sua matriz de permissões libera (SC-008)', () => {
+    const esperado: Record<string, string[]> = {
+      Administrador: [
+        'Início',
+        'Pessoas',
+        'Organizações',
+        'Autorizações',
+        'Recepção',
+        'Decisões',
+        'Coworking',
+        'Editais e ações',
+        'Equipe',
+        'Perfis',
+      ],
+      Autorizador: ['Início', 'Pessoas', 'Organizações', 'Autorizações', 'A vencer', 'Recepção'],
+      Atendimento: ['Início', 'Pessoas', 'Organizações', 'Autorizações', 'Recepção'],
+      Recepção: ['Início', 'Pessoas', 'Organizações', 'Autorizações', 'Recepção'],
+    };
+    for (const perfil of PERFIS_PADRAO) {
+      const vistos = filtrarMenu(ITENS_MENU, PERMISSOES_PERFIL_PADRAO[perfil], true).map(
+        (i) => i.rotulo,
+      );
+      expect(vistos, perfil).toEqual(esperado[perfil]);
+    }
   });
 });

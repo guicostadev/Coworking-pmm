@@ -490,6 +490,24 @@ export class AutorizacoesRepository {
     decisoes: { include: { recursos: true } },
   };
 
+  /** Revogações das autorizações da organização e descredenciamentos de quem ela indicou (FR-015). */
+  decisoesDaOrganizacao(organizacaoId: string) {
+    return this.prisma.autorizacao.findMany({
+      where: { titularOrganizacaoId: organizacaoId },
+      select: {
+        decisoes: { where: { tipo: 'REVOGACAO' as const }, include: { recursos: true } },
+        indicacoes: {
+          select: {
+            decisoes: {
+              where: { tipo: 'DESCREDENCIAMENTO' as const },
+              include: { recursos: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
   indicacoesParaSituacao(pessoaId: string) {
     return this.prisma.indicacao.findMany({
       where: { pessoaId },

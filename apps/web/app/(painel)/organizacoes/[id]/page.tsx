@@ -13,6 +13,7 @@ import {
   type Pessoa,
 } from '../../../../src/api-cliente/pessoas';
 import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
+import { AlertaDeHistorico } from '../../../../src/pessoas/AlertaDeHistorico';
 import { brData } from '../../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
@@ -76,6 +77,8 @@ export default function FichaDaOrganizacao() {
           <div className="mn-alert-body">{aviso}</div>
         </div>
       ) : null}
+
+      {o ? <AlertaDeHistorico historico={o.alertaHistorico} sujeito="organização" /> : null}
 
       {o ? (
         <>
