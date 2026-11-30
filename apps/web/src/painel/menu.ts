@@ -18,6 +18,9 @@ export const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Recepção', href: '/recepcao', permissao: 'consultar_situacao' },
   { rotulo: 'Decisões', href: '/decisoes', permissao: 'registrar_decisao' },
   { rotulo: 'Editais e ações', href: '/editais', permissao: 'gerir_editais_acoes' },
+  { rotulo: 'Equipe', href: '/equipe', permissao: 'gerir_servidores' },
+  { rotulo: 'Perfis', href: '/equipe/perfis', permissao: 'gerir_perfis' },
+  { rotulo: 'Auditoria', href: '/auditoria', permissao: 'ver_log_auditoria' },
 ];
 
 export function filtrarMenu(itens: ItemMenu[], permissoes: readonly string[]): ItemMenu[] {
