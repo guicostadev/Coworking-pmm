@@ -139,13 +139,22 @@ test.describe('US5 — decisões administrativas (fluxo de Ana)', () => {
     const indicacaoId = (await ind.json()).id as string;
     await carla.dispose();
     const rafaelApi = await sessaoDaApi(baseURL!, 'rafael');
-    expect(
-      (
-        await rafaelApi.post(`/api/v1/indicacoes/${indicacaoId}/decisao`, {
-          data: { decisao: 'APROVAR' },
-        })
-      ).status(),
-    ).toBeLessThan(300);
+    const aprovou = await rafaelApi.post(`/api/v1/indicacoes/${indicacaoId}/decisao`, {
+      data: { decisao: 'APROVAR' },
+    });
+    expect(aprovou.status()).toBeLessThan(300);
+    // Aceite pelo SEI (a suspensão só aparece no acesso de quem já tem aceite válido)
+    const carlaAceite = await sessaoDaApi(baseURL!, 'carla');
+    const aceite = await carlaAceite.post(`/api/v1/indicacoes/${indicacaoId}/aceite-sei`, {
+      data: { processoSei: '2026.0001/000001-0' },
+    });
+    expect(aceite.status()).toBe(201);
+    const aceiteId = (await aceite.json()).id as string;
+    await carlaAceite.dispose();
+    const validou = await rafaelApi.post(`/api/v1/aceites/${aceiteId}/decisao`, {
+      data: { decisao: 'APROVAR' },
+    });
+    expect(validou.status()).toBe(200);
     await rafaelApi.dispose();
 
     // Ana registra as decisões
