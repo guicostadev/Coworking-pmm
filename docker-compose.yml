@@ -27,6 +27,8 @@ services:
       DATABASE_URL: mysql://coworking:coworking@mysql:3306/coworking
       SMTP_URL: smtp://mailpit:1025
       APP_URL: http://localhost:8080
+      # A suíte E2E entra muitas vezes em poucos segundos pelo mesmo IP; em produção vale o padrão (30).
+      LIMITE_LOGIN_POR_MINUTO: '300'
       # Só para homologação local. Em produção os segredos vêm do orquestrador.
       AUTH_SECRET: homologacao-troque-este-segredo-com-32-ou-mais-caracteres
       CHAVE_CIFRA: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
