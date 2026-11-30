@@ -115,7 +115,7 @@ export default function Decisoes() {
           autoridade,
           dataDecisao: dataDecisao || undefined,
           fundamentacao,
-          efeitoInicio: tipo === 'SUSPENSAO' && efeitoInicio ? efeitoInicio : undefined,
+          efeitoInicio: tipo !== 'ADVERTENCIA' && efeitoInicio ? efeitoInicio : undefined,
           suspensaoDias: tipo === 'SUSPENSAO' && dias ? Number(dias) : undefined,
           intimacaoEm: tipo === 'DESCREDENCIAMENTO' && intimacaoEm ? intimacaoEm : undefined,
         });
@@ -383,24 +383,26 @@ export default function Decisoes() {
                   onChange={(e) => setFundamentacao(e.target.value)}
                 />
                 {tipo === 'SUSPENSAO' ? (
-                  <>
-                    <Campo
-                      id="dec-dias"
-                      rotulo="Dias de suspensão"
-                      ajuda="De 5 a 30 dias."
-                      type="number"
-                      min={1}
-                      value={dias}
-                      onChange={(e) => setDias(e.target.value)}
-                    />
-                    <Campo
-                      id="dec-efeito"
-                      rotulo="Início do efeito (opcional)"
-                      type="date"
-                      value={efeitoInicio}
-                      onChange={(e) => setEfeitoInicio(e.target.value)}
-                    />
-                  </>
+                  <Campo
+                    id="dec-dias"
+                    rotulo="Dias de suspensão"
+                    ajuda="De 5 a 30 dias."
+                    type="number"
+                    min={1}
+                    value={dias}
+                    onChange={(e) => setDias(e.target.value)}
+                  />
+                ) : null}
+                {tipo !== 'ADVERTENCIA' ? (
+                  <Campo
+                    id="dec-efeito"
+                    rotulo="Início do efeito"
+                    ajuda="Data em que a decisão passa a valer."
+                    type="date"
+                    required
+                    value={efeitoInicio}
+                    onChange={(e) => setEfeitoInicio(e.target.value)}
+                  />
                 ) : null}
                 {tipo === 'DESCREDENCIAMENTO' ? (
                   <Campo

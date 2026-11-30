@@ -88,6 +88,7 @@ describe('decisões administrativas', () => {
     await userEvent.type(screen.getByLabelText('Data da decisão'), '2026-11-10');
     await userEvent.type(screen.getByLabelText('Fundamentação'), 'Descumprimento do regimento');
     await userEvent.type(screen.getByLabelText('Dias de suspensão'), '10');
+    await userEvent.type(screen.getByLabelText('Início do efeito'), '2026-11-10');
     await userEvent.click(screen.getByRole('button', { name: 'Registrar decisão' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Suspensão registrada');
     const corpo = JSON.parse(chamadas.find((c) => c.metodo === 'POST')!.corpo!);

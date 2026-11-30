@@ -62,6 +62,7 @@ async function preencherDecisao(
   await page.getByLabel('Data da decisão').fill(emDias(0));
   await page.getByLabel('Fundamentação', { exact: true }).fill(d.fundamentacao);
   if (d.dias) await page.getByLabel('Dias de suspensão').fill(d.dias);
+  if (d.tipo !== 'ADVERTENCIA') await page.getByLabel('Início do efeito').fill(emDias(0));
 }
 
 test.describe('US5 — decisões administrativas (fluxo de Ana)', () => {
