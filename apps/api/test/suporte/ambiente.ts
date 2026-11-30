@@ -30,7 +30,8 @@ export interface Ambiente {
 
 /** Sobe a API real contra o banco da suíte (`globalSetup`). Cada arquivo de teste chama uma vez. */
 export async function iniciarAmbiente(modulosExtras: Type[] = []): Promise<Ambiente> {
-  process.env.DATABASE_URL = inject('bancoUrl');
+  // `AMBIENTE_BANCO_URL`: banco próprio do teste (ensaio de migração, sem o `globalSetup` da suíte).
+  process.env.DATABASE_URL = process.env.AMBIENTE_BANCO_URL ?? inject('bancoUrl');
   process.env.AUTH_SECRET = 'segredo-de-teste-com-mais-de-32-caracteres!!';
   process.env.APP_AMBIENTE = 'desenvolvimento';
   process.env.APP_URL = 'http://localhost';
