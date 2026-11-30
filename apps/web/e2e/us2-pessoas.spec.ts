@@ -183,6 +183,25 @@ test.describe('US2 — pessoas e organizações (fluxo de Carla)', () => {
     ).toBeVisible();
     await semViolacoes(page);
 
+    // 5. Edição em tela própria: organização (CNPJ travado) e pessoa (CPF travado)
+    await page.getByRole('link', { name: 'Editar organização' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Editar organização' })).toBeVisible();
+    await expect(page.getByLabel('CNPJ', { exact: true })).toBeDisabled();
+    await semViolacoes(page);
+    await page.getByLabel('Razão social').fill(`${razao} Ltda`);
+    await page.getByRole('button', { name: 'Salvar organização' }).click();
+    await expect(page.getByRole('status')).toContainText('Organização atualizada');
+    await expect(page.getByRole('heading', { level: 1, name: `${razao} Ltda` })).toBeVisible();
+
+    await page.getByRole('link', { name: nome }).first().click();
+    await page.getByRole('link', { name: 'Editar pessoa' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Editar pessoa' })).toBeVisible();
+    await expect(page.getByLabel('CPF', { exact: true })).toBeDisabled();
+    await semViolacoes(page);
+    await page.getByLabel('Projeto (opcional)').fill(`Projeto ${sufixo}`);
+    await page.getByRole('button', { name: 'Salvar pessoa' }).click();
+    await expect(page.getByRole('status')).toContainText('Cadastro atualizado');
+
     await menu(page).getByRole('link', { name: 'Organizações' }).click();
     await expect(page.getByRole('row', { name: new RegExp(`${razao}.*${nome}`) })).toBeVisible();
     await semViolacoes(page);

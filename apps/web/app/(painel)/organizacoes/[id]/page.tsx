@@ -48,6 +48,13 @@ export default function FichaDaOrganizacao() {
           { rotulo: o ? o.razaoSocial : 'Organização' },
         ]}
         descricao={o ? `${TIPOS_ORG[o.tipo]} · CNPJ ${o.cnpj}` : undefined}
+        acao={
+          edita && podeUsar(eu, 'ver_ficha_completa') ? (
+            <Link className="mn-btn mn-btn-outline" href={`/organizacoes/${id}/editar`}>
+              Editar organização
+            </Link>
+          ) : null
+        }
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       <AvisoDeSucesso mensagem={aviso} />
