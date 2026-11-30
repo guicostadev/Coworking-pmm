@@ -22,3 +22,21 @@ html {
   width: 24px;
   height: 24px;
 }
+
+/* Terminal de aceite: mobile-first, alvos grandes e uma coluna. */
+.mn-terminal {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.mn-terminal .mn-btn,
+.mn-terminal .mn-input {
+  min-height: 48px;
+}
+.mn-terminal .mn-form-actions {
+  flex-direction: column;
+}
+@media (min-width: 40rem) {
+  .mn-terminal .mn-form-actions {
+    flex-direction: row;
+  }
+}

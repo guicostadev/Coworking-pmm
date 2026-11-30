@@ -102,3 +102,31 @@ export const ROTULO_INDICACAO: Record<Indicacao['situacaoBase'], string> = {
   RECUSADA: 'Recusada',
   RETIRADA: 'Retirada',
 };
+
+// ───────── Aceite no terminal (FR-020) ─────────
+export interface DocumentoNormativo {
+  id: string;
+  identificacao: string;
+  versao: string;
+  vigenteDesde: string;
+  link: string | null;
+}
+export interface InicioDoAceite {
+  indicacaoId: string;
+  regimento: DocumentoNormativo;
+  termo: DocumentoNormativo;
+  textoHash: string;
+  expiraEm: string;
+}
+export const iniciarAceiteTerminal = (indicacaoId: string) =>
+  chamarApi<InicioDoAceite>(`/indicacoes/${indicacaoId}/aceite-terminal/inicio`, {
+    method: 'POST',
+  });
+export const confirmarAceiteTerminal = (
+  indicacaoId: string,
+  corpo: { codigo: string; textoHash: string; responsavelLegalConfirmou?: boolean },
+) =>
+  chamarApi<{ id: string; situacao: string }>(
+    `/indicacoes/${indicacaoId}/aceite-terminal/confirmacao`,
+    { method: 'POST', body: JSON.stringify(corpo) },
+  );
