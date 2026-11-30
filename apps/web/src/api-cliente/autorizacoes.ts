@@ -28,6 +28,8 @@ export interface Autorizacao {
   titularTipo: 'PESSOA' | 'ORGANIZACAO';
   titularNome: string;
   vinculoRotulo: string;
+  /** Modalidades do edital (vazio em autorização de ação). */
+  modalidadesDoEdital: { id: string; nome: string }[];
   inicio: string;
   fim: string;
   encerradaEm: string | null;
@@ -130,3 +132,35 @@ export const confirmarAceiteTerminal = (
     `/indicacoes/${indicacaoId}/aceite-terminal/confirmacao`,
     { method: 'POST', body: JSON.stringify(corpo) },
   );
+
+// ───────── Vigência e mudanças (US4) ─────────
+export interface AutorizacaoAVencer {
+  autorizacaoId: string;
+  titular: { tipo: 'PESSOA' | 'ORGANIZACAO'; nome: string };
+  edital: string | null;
+  vinculo: string | null;
+  inicio: string;
+  fim: string;
+  diasRestantes: number;
+  pessoasAprovadas: number;
+}
+export const autorizacoesAVencer = (dias = 30) =>
+  chamarApi<AutorizacaoAVencer[]>(`/autorizacoes/a-vencer?dias=${dias}`);
+
+const enviar = (caminho: string, corpo: unknown) =>
+  chamarApi<unknown>(caminho, { method: 'POST', body: JSON.stringify(corpo) });
+export const revisarModalidade = (
+  id: string,
+  c: { modalidadeNovaId: string; efeitoEm: string; motivo: string },
+) => enviar(`/autorizacoes/${id}/revisao-modalidade`, c);
+export const renovarAutorizacao = (id: string, c: { novoFim: string; titularPjId?: string }) =>
+  chamarApi<{ id: string }>(`/autorizacoes/${id}/renovacao`, {
+    method: 'POST',
+    body: JSON.stringify(c),
+  });
+export const substituirPessoa = (
+  indicacaoId: string,
+  c: { dataSaida: string; pessoaEntraId: string },
+) => enviar(`/indicacoes/${indicacaoId}/substituicao`, c);
+export const registrarDesistencia = (id: string, c: { data: string; motivo: string }) =>
+  enviar(`/autorizacoes/${id}/desistencia`, c);

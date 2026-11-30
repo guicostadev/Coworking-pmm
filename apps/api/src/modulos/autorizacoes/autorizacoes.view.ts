@@ -35,7 +35,7 @@ interface AutorizacaoModelo {
   indicacoes?: IndicacaoModelo[];
   titularPessoa?: { nomeCompleto: string; nomeSocial: string | null } | null;
   titularOrganizacao?: { razaoSocial: string } | null;
-  edital?: { numero: string; ano: number } | null;
+  edital?: { numero: string; ano: number; modalidades?: { id: string; nome: string }[] } | null;
   modalidade?: { nome: string } | null;
   acao?: { nome: string } | null;
 }
@@ -116,6 +116,8 @@ export const AutorizacoesView = {
     encerradaEm: a.encerradaEm ? deData(a.encerradaEm) : null,
     renovadaDeId: a.renovadaDeId,
     ...rotulos(a),
+    /** Modalidades do edital: base da revisão de modalidade na tela. */
+    modalidadesDoEdital: a.edital?.modalidades ?? [],
     indicacoes: (a.indicacoes ?? []).map(indicacao),
   }),
 

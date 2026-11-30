@@ -18,6 +18,7 @@ import { Alerta } from '../../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { Campo } from '../../../../src/ui/Campo';
 import { EscolhaDePessoa } from '../../../../src/ui/EscolhaDePessoa';
+import { MudancasDaAutorizacao } from '../../../../src/autorizacoes/MudancasDaAutorizacao';
 import { useCarregar } from '../../../../src/ui/useCarregar';
 
 export default function DetalheDaAutorizacao() {
@@ -216,6 +217,9 @@ export default function DetalheDaAutorizacao() {
                 </div>
               </form>
             </section>
+          ) : null}
+          {podeUsar(eu, 'aprovar_mudanca_autorizacao') ? (
+            <MudancasDaAutorizacao autorizacao={a} aoMudar={recarregar} />
           ) : null}
         </>
       ) : null}

@@ -168,14 +168,14 @@
 - [x] T074 [P] [US4] Integração: revisão de modalidade com data de efeito e histórico das duas (`US4-c3`) em `apps/api/test/integracao/revisao-modalidade.spec.ts` [FR-024]
 - [x] T075 [P] [US4] Integração: renovação respeitando o edital, bloqueio por exigência de PJ (`US4-c4`); renovar autorização já renovada recusa (`AUTORIZACAO_JA_RENOVADA`) em `apps/api/test/integracao/renovacao.spec.ts` [FR-025]
 - [x] T076 [P] [US4] Integração: substituição (sai na data, entra "Aguardando aprovação") (`US4-c5`) e desistência liberando vagas (`US4-c6`) em `apps/api/test/integracao/substituicao-desistencia.spec.ts` [FR-026, FR-027]
-- [ ] T077 [P] [US4] E2E Playwright do fluxo de Rafael (quickstart US4) em `apps/web/e2e/us4-vigencia.spec.ts`
+- [x] T077 [P] [US4] E2E Playwright do fluxo de Rafael (quickstart US4) em `apps/web/e2e/us4-vigencia.spec.ts`
 - [x] T128 [P] [US4] Integração: renovação antecipada (`US4-c7`) cria a nova autorização a partir do dia seguinte ao fim, copia as indicações elegíveis, transfere `ocupacao_vigente` e a vaga na mesma transação (a pessoa nunca fica sem linha nem com duas); acesso segue pela anterior até o fim e pela nova depois; falha no meio da transação reverte tudo; renovação com a modalidade lotada recusa (`SEM_VAGAS`) em `apps/api/test/integracao/renovacao-ocupacao.spec.ts` [FR-018, FR-019, FR-025]
 
 ### Implementação
 - [x] T078 [US4] Migração e schema: `revisao_modalidade`; colunas de encerramento e renovação em `autorizacao`. _`encerrada_em`, `motivo_encerramento` e `renovada_de_id` já existiam desde a T064; a migração `20261202000000` acrescenta só `revisao_modalidade`._
 - [x] T079 [US4] `apps/api/src/modulos/autorizacoes/`: revisão, renovação (nova autorização, cópia das indicações elegíveis, transferência atômica de `ocupacao_vigente` e de `ocupa_vaga`), substituição, desistência e `GET /autorizacoes/a-vencer` [FR-018, FR-019, FR-023 a FR-027]; alimentar `calcularSituacao` com revisões e encerramento. _Entregue: `mudancas.service.ts`; a modalidade em vigor numa data vem de `modalidade-vigente.ts` (função pura) e já aparece na consulta da recepção; descredenciadas e revogadas ficam fora da renovação quando a US5 chegar. Também corrigido `hojeIso()` para o fuso `America/Sao_Paulo` (antes UTC)._
 - [x] T080 [US4] Job `avisarAVencer` (07:00) com e-mail ao Autorizador [FR-023]. _Avisa quando faltam 30, 15, 7 ou 1 dia, sem renovação nem encerramento. Acrescentado o job `aplicarRevisoesDeModalidade` (00:06), que leva a modalidade revisada à contagem de vagas._
-- [ ] T081 [P] [US4] `apps/web`: painel "A vencer em 30 dias" e ações de revisão, renovação, substituição e desistência na ficha da autorização.
+- [x] T081 [P] [US4] `apps/web`: painel "A vencer em 30 dias" e ações de revisão, renovação, substituição e desistência na ficha da autorização. _Entregue: `/autorizacoes/a-vencer`, bloco de mudanças na ficha (revisão, renovação com busca de PJ, substituição, desistência) e `modalidadesDoEdital` no detalhe da autorização (acréscimo ao contrato, para quem não lê editais). O E2E (T077) não simula `APP_HOJE`: usa autorização que termina em 10 dias; o encerramento por data fica na integração (T073)._
 
 **Checkpoint**: US4 funciona e é testável sozinha.
 
