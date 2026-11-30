@@ -76,8 +76,36 @@ function indicacao(i: IndicacaoModelo) {
   };
 }
 
+/** Linha da lista: quem é o titular, a que se refere e quantas indicações aguardam decisão. */
+function resumo(a: {
+  id: string;
+  inicio: Date;
+  fim: Date;
+  encerradaEm: Date | null;
+  titularPessoa: { nomeCompleto: string; nomeSocial: string | null } | null;
+  titularOrganizacao: { razaoSocial: string } | null;
+  edital: { numero: string; ano: number } | null;
+  modalidade: { nome: string } | null;
+  acao: { nome: string } | null;
+  indicacoes: { situacaoBase: string }[];
+}) {
+  return {
+    id: a.id,
+    titularTipo: rotulos(a).titularTipo,
+    titularNome: rotulos(a).titularNome,
+    vinculo: { tipo: rotulos(a).vinculoTipo, rotulo: rotulos(a).vinculoRotulo },
+    inicio: deData(a.inicio),
+    fim: deData(a.fim),
+    encerradaEm: a.encerradaEm ? deData(a.encerradaEm) : null,
+    indicacoesPendentes: a.indicacoes.filter((i) => i.situacaoBase === 'AGUARDANDO_APROVACAO')
+      .length,
+    indicacoesTotal: a.indicacoes.length,
+  };
+}
+
 export const AutorizacoesView = {
   indicacao,
+  resumo,
 
   autorizacao: (a: AutorizacaoModelo) => ({
     id: a.id,
@@ -91,37 +119,8 @@ export const AutorizacoesView = {
     indicacoes: (a.indicacoes ?? []).map(indicacao),
   }),
 
-  /** Linha da lista: quem é o titular, a que se refere e quantas indicações aguardam decisão. */
-  resumo: (a: {
-    id: string;
-    inicio: Date;
-    fim: Date;
-    encerradaEm: Date | null;
-    titularPessoa: { nomeCompleto: string; nomeSocial: string | null } | null;
-    titularOrganizacao: { razaoSocial: string } | null;
-    edital: { numero: string; ano: number } | null;
-    modalidade: { nome: string } | null;
-    acao: { nome: string } | null;
-    indicacoes: { situacaoBase: string }[];
-  }) => ({
-    id: a.id,
-    titularTipo: rotulos(a).titularTipo,
-    titularNome: rotulos(a).titularNome,
-    vinculo: { tipo: rotulos(a).vinculoTipo, rotulo: rotulos(a).vinculoRotulo },
-    inicio: deData(a.inicio),
-    fim: deData(a.fim),
-    encerradaEm: a.encerradaEm ? deData(a.encerradaEm) : null,
-    indicacoesPendentes: a.indicacoes.filter((i) => i.situacaoBase === 'AGUARDANDO_APROVACAO')
-      .length,
-    indicacoesTotal: a.indicacoes.length,
-  }),
-
-  lista: (
-    itens: Parameters<typeof AutorizacoesView.resumo>[0][],
-    total: number,
-    pagina: number,
-  ) => ({
-    itens: itens.map((a) => AutorizacoesView.resumo(a)),
+  lista: (itens: Parameters<typeof resumo>[0][], total: number, pagina: number) => ({
+    itens: itens.map(resumo),
     total,
     pagina,
   }),
