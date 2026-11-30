@@ -12,38 +12,76 @@
   sobre branco, cinza K20, #B9E3E8, #C6D93C, #FEC42B ou #91D8F7; branco sobre #2A588E, #6560A9 ou
   #9A5443; textos claros sobre preto. Sobre fundo claro, marca nas cores da marca; sobre fundo escuro, branca.
 */
-:root{
+:root {
   /* cor — primárias */
-  --c-brand-blue:#2A588E; --c-brand-green:#0FB286;
-  --c-blue-700:#2A588E; --c-teal-700:#0FB286;
+  --c-brand-blue: #2a588e;
+  --c-brand-green: #0fb286;
+  --c-blue-700: #2a588e;
+  --c-teal-700: #0fb286;
 
   /* cor — auxiliares (grupo tonal escuro-600 / médio-400 / claro-200; azuis: blue-500/300/100) */
-  --c-blue-500:#0081BE; --c-blue-300:#00AFEF; --c-blue-100:#91D8F7;
-  --c-cyan-600:#429AA3; --c-cyan-400:#5CC6D0; --c-cyan-200:#B9E3E8;
-  --c-teal-500:#429AA3; --c-teal-300:#5CC6D0;
-  --c-green-600:#56A34F; --c-green-400:#91BB48; --c-green-200:#C6D93C;
-  --c-orange-600:#F16436; --c-orange-400:#F58634; --c-yellow-400:#FEC42B;
-  --c-pink-600:#DF4F6A; --c-pink-400:#F06277; --c-pink-200:#F5949A;
-  --c-purple-600:#6560A9; --c-purple-400:#7A75B5; --c-purple-200:#9D98CA;
-  --c-brown-600:#9A5443; --c-brown-400:#CB7246; --c-brown-200:#FAA954;
+  --c-blue-500: #0081be;
+  --c-blue-300: #00afef;
+  --c-blue-100: #91d8f7;
+  --c-cyan-600: #429aa3;
+  --c-cyan-400: #5cc6d0;
+  --c-cyan-200: #b9e3e8;
+  --c-teal-500: #429aa3;
+  --c-teal-300: #5cc6d0;
+  --c-green-600: #56a34f;
+  --c-green-400: #91bb48;
+  --c-green-200: #c6d93c;
+  --c-orange-600: #f16436;
+  --c-orange-400: #f58634;
+  --c-yellow-400: #fec42b;
+  --c-pink-600: #df4f6a;
+  --c-pink-400: #f06277;
+  --c-pink-200: #f5949a;
+  --c-purple-600: #6560a9;
+  --c-purple-400: #7a75b5;
+  --c-purple-200: #9d98ca;
+  --c-brown-600: #9a5443;
+  --c-brown-400: #cb7246;
+  --c-brown-200: #faa954;
 
   /* cor — neutros autorizados pelo manual (fundos de aplicação da marca) */
-  --paper:#FFFFFF; --c-gray-k20:#D0D2D4; --c-black:#000000;
+  --paper: #ffffff;
+  --c-gray-k20: #d0d2d4;
+  --c-black: #000000;
 
   /* cor — compatibilidade: nomes de versões anteriores, mantidos para não quebrar sistemas.
      Todos apontam para cores autorizadas (o manual não tem cinzas-azulados nem azul-marinho). */
-  --c-blue-900:var(--c-brand-blue); --c-blue-600:var(--c-brand-blue);
-  --c-teal-600:var(--c-cyan-600); --c-teal-100:var(--c-cyan-200); --c-pink-100:var(--c-pink-200);
-  --ink-900:var(--c-brand-blue); --ink-700:var(--c-brand-blue); --ink-500:var(--c-brand-blue);
-  --ink-300:var(--c-gray-k20); --ink-150:var(--c-gray-k20); --ink-050:var(--paper);
+  --c-blue-900: var(--c-brand-blue);
+  --c-blue-600: var(--c-brand-blue);
+  --c-teal-600: var(--c-cyan-600);
+  --c-teal-100: var(--c-cyan-200);
+  --c-pink-100: var(--c-pink-200);
+  --ink-900: var(--c-brand-blue);
+  --ink-700: var(--c-brand-blue);
+  --ink-500: var(--c-brand-blue);
+  --ink-300: var(--c-gray-k20);
+  --ink-150: var(--c-gray-k20);
+  --ink-050: var(--paper);
 
   /* cor — semântica (o que os componentes consomem). Só pares AA formados por cores autorizadas. */
-  --color-primary:var(--c-brand-blue); --color-primary-hover:var(--c-brand-blue); --color-on-primary:#FFFFFF;
-  --color-link:var(--c-brand-blue);
-  --color-success:var(--c-brand-green); --color-success-bg:var(--c-green-200); --color-success-text:var(--c-brand-blue);
-  --color-warning:var(--c-yellow-400); --color-warning-text:var(--c-brand-blue); --color-warning-bg:var(--c-yellow-400);
-  --color-danger:var(--c-pink-600); --color-danger-strong:var(--c-brown-600); --color-danger-bg:var(--paper); --color-danger-text:var(--c-brown-600);
-  --color-info:var(--c-blue-300); --color-info-bg:var(--c-blue-100); --color-info-surface:var(--c-cyan-200); --color-info-text:var(--c-brand-blue);
+  --color-primary: var(--c-brand-blue);
+  --color-primary-hover: var(--c-brand-blue);
+  --color-on-primary: #ffffff;
+  --color-link: var(--c-brand-blue);
+  --color-success: var(--c-brand-green);
+  --color-success-bg: var(--c-green-200);
+  --color-success-text: var(--c-brand-blue);
+  --color-warning: var(--c-yellow-400);
+  --color-warning-text: var(--c-brand-blue);
+  --color-warning-bg: var(--c-yellow-400);
+  --color-danger: var(--c-pink-600);
+  --color-danger-strong: var(--c-brown-600);
+  --color-danger-bg: var(--paper);
+  --color-danger-text: var(--c-brown-600);
+  --color-info: var(--c-blue-300);
+  --color-info-bg: var(--c-blue-100);
+  --color-info-surface: var(--c-cyan-200);
+  --color-info-text: var(--c-brand-blue);
 
   /* identidade — ponte entre a paleta da marca e os componentes (v1.4.0).
      Os componentes NUNCA leem a paleta (--c-*, --ink-*, --paper) diretamente: leem estes tokens.
@@ -51,12 +89,21 @@
      --color-brand: fundo de marca (menu lateral, login, destaque, banner de marca) — precisa de contraste
      AA com --color-on-brand, porque textos translúcidos brancos são desenhados sobre ele.
      --color-brand-strong: fundo de marca mais escuro (barra de governo, rodapé do site, tooltip). */
-  --color-brand:var(--c-brand-blue); --color-brand-strong:var(--c-brand-blue); --color-on-brand:#FFFFFF;
-  --color-on-brand-accent:var(--c-blue-100); --color-on-brand-hover:var(--c-cyan-200);
-  --color-focus:var(--c-blue-500); --focus-ring-soft:0 0 0 3px rgba(0,129,190,.15);
-  --color-neutral:var(--ink-150); --color-neutral-strong:var(--ink-300);
-  --color-info-strong:var(--c-blue-500); --color-success-strong:var(--c-green-600); --color-on-warning:var(--c-brand-blue);
-  --color-accent-1:var(--c-brand-green); --color-accent-2:var(--c-orange-600); --color-accent-3:var(--c-purple-600);
+  --color-brand: var(--c-brand-blue);
+  --color-brand-strong: var(--c-brand-blue);
+  --color-on-brand: #ffffff;
+  --color-on-brand-accent: var(--c-blue-100);
+  --color-on-brand-hover: var(--c-cyan-200);
+  --color-focus: var(--c-blue-500);
+  --focus-ring-soft: 0 0 0 3px rgba(0, 129, 190, 0.15);
+  --color-neutral: var(--ink-150);
+  --color-neutral-strong: var(--ink-300);
+  --color-info-strong: var(--c-blue-500);
+  --color-success-strong: var(--c-green-600);
+  --color-on-warning: var(--c-brand-blue);
+  --color-accent-1: var(--c-brand-green);
+  --color-accent-2: var(--c-orange-600);
+  --color-accent-3: var(--c-purple-600);
 
   /* superfícies (trocadas pelo tema escuro — ver seção [data-theme="dark"]). Três níveis:
      --surface-sunken  fundo principal da página: branco (o manual usa o branco como fundo padrão);
@@ -64,31 +111,55 @@
      --surface-subtle  superfície de apoio (hover, listras, campos desabilitados, faixas alternadas):
                        preto a 3,5% — transparência de cor autorizada, nunca um cinza novo.
      O cinza K20 fica nas bordas e nos fundos de aplicação da marca (p. 11–12), não como fundo geral. */
-  --surface:var(--paper); --surface-sunken:var(--ink-050); --surface-subtle:rgba(0,0,0,.035); --surface-border:var(--ink-150);
-  --text-heading:var(--ink-900); --text-body:var(--ink-700); --text-muted:var(--ink-500);
-  --overlay:rgba(0,0,0,.55);
+  --surface: var(--paper);
+  --surface-sunken: var(--ink-050);
+  --surface-subtle: rgba(0, 0, 0, 0.035);
+  --surface-border: var(--ink-150);
+  --text-heading: var(--ink-900);
+  --text-body: var(--ink-700);
+  --text-muted: var(--ink-500);
+  --overlay: rgba(0, 0, 0, 0.55);
 
   /* cor — simbologia (12 ícones de apoio oficiais, Manual da Marca p. 16): cor principal e subtom de cada
      arte. Algumas são cores próprias dos ícones (CMYK do manual) e só existem na simbologia.
      Usadas por mn-pictogram e mn-brand-pattern, na identidade da Prefeitura. */
-  --pict-mulher:#B7428A; --pict-mulher-sub:#DD7FB4;
-  --pict-tecnologia:var(--c-green-600); --pict-tecnologia-sub:var(--c-green-400);
-  --pict-saude:#45A5AE; --pict-saude-sub:var(--c-cyan-400);
-  --pict-acessibilidade:var(--c-orange-600); --pict-acessibilidade-sub:var(--c-orange-400);
-  --pict-qualidade-vida:var(--c-green-600); --pict-qualidade-vida-sub:var(--c-green-200);
-  --pict-causa-animal:var(--c-brown-600); --pict-causa-animal-sub:var(--c-brown-400);
-  --pict-seguranca:#008DCD; --pict-seguranca-sub:var(--c-blue-300);
-  --pict-familia:var(--c-cyan-600); --pict-familia-sub:var(--c-cyan-400);
-  --pict-leitura:var(--c-blue-500); --pict-leitura-sub:var(--c-blue-300);
-  --pict-zeladoria:#45823C; --pict-zeladoria-sub:#71AC40;
-  --pict-mobilidade:var(--c-purple-400); --pict-mobilidade-sub:var(--c-purple-600);
-  --pict-educacao:var(--c-pink-400); --pict-educacao-sub:var(--c-pink-600);
-  --pict-silhouette:#FFFFFF; --pict-field:var(--c-brand-blue); --pict-field-alt:var(--paper);
-  --pict-bicolor-1:var(--c-brand-blue); --pict-bicolor-2:var(--c-brand-green);
-  --pict-mono:var(--c-brand-blue); --pict-mono-sub:var(--c-blue-500);
+  --pict-mulher: #b7428a;
+  --pict-mulher-sub: #dd7fb4;
+  --pict-tecnologia: var(--c-green-600);
+  --pict-tecnologia-sub: var(--c-green-400);
+  --pict-saude: #45a5ae;
+  --pict-saude-sub: var(--c-cyan-400);
+  --pict-acessibilidade: var(--c-orange-600);
+  --pict-acessibilidade-sub: var(--c-orange-400);
+  --pict-qualidade-vida: var(--c-green-600);
+  --pict-qualidade-vida-sub: var(--c-green-200);
+  --pict-causa-animal: var(--c-brown-600);
+  --pict-causa-animal-sub: var(--c-brown-400);
+  --pict-seguranca: #008dcd;
+  --pict-seguranca-sub: var(--c-blue-300);
+  --pict-familia: var(--c-cyan-600);
+  --pict-familia-sub: var(--c-cyan-400);
+  --pict-leitura: var(--c-blue-500);
+  --pict-leitura-sub: var(--c-blue-300);
+  --pict-zeladoria: #45823c;
+  --pict-zeladoria-sub: #71ac40;
+  --pict-mobilidade: var(--c-purple-400);
+  --pict-mobilidade-sub: var(--c-purple-600);
+  --pict-educacao: var(--c-pink-400);
+  --pict-educacao-sub: var(--c-pink-600);
+  --pict-silhouette: #ffffff;
+  --pict-field: var(--c-brand-blue);
+  --pict-field-alt: var(--paper);
+  --pict-bicolor-1: var(--c-brand-blue);
+  --pict-bicolor-2: var(--c-brand-green);
+  --pict-mono: var(--c-brand-blue);
+  --pict-mono-sub: var(--c-blue-500);
 
   /* gráficos — séries na ordem de uso (cores do manual com contraste ≥ 3:1 sobre o fundo) */
-  --chart-1:var(--c-brand-blue); --chart-2:var(--c-orange-600); --chart-3:var(--c-brown-600); --chart-4:var(--c-purple-600);
+  --chart-1: var(--c-brand-blue);
+  --chart-2: var(--c-orange-600);
+  --chart-3: var(--c-brown-600);
+  --chart-4: var(--c-purple-600);
 
   /* Duas famílias com papéis complementares (v1.5):
      --font-display  Made Tommy (família da marca, Manual p. 15) — identidade: display, h1–h3, títulos de
@@ -100,79 +171,127 @@
      Os componentes leem --font-head (títulos de destaque) e --font-body (o resto); um tema de outra
      identidade redefine só esses (e --font-brand). */
   /* tipografia */
-  --font-display:'Made Tommy', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --font-text:'Inter', system-ui, sans-serif;
-  --font-head:var(--font-display);
-  --font-body:var(--font-text);
-  --font-brand:var(--font-display);
+  --font-display: 'Made Tommy', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+  --font-head: var(--font-display);
+  --font-body: var(--font-text);
+  --font-brand: var(--font-display);
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* tipografia — escala de sistema (telas internas) */
-  --font-size-caption:12px; --font-size-small:13px; --font-size-control:14px; --font-size-body:15px;
-  --font-size-card-title:16px; --font-size-section-title:19px; --font-size-page-title:26px;
-  --font-size-label:13px; --font-size-code:13px;
+  --font-size-caption: 12px;
+  --font-size-small: 13px;
+  --font-size-control: 14px;
+  --font-size-body: 15px;
+  --font-size-card-title: 16px;
+  --font-size-section-title: 19px;
+  --font-size-page-title: 26px;
+  --font-size-label: 13px;
+  --font-size-code: 13px;
 
   /* tipografia — escala institucional (sites e páginas públicas) */
-  --font-size-h4:18px; --font-size-h3:22px; --font-size-h2:28px; --font-size-h1:36px; --font-size-display:48px; --font-size-body-lg:17px;
+  --font-size-h4: 18px;
+  --font-size-h3: 22px;
+  --font-size-h2: 28px;
+  --font-size-h1: 36px;
+  --font-size-display: 48px;
+  --font-size-body-lg: 17px;
 
   /* tipografia — pesos e alturas de linha (Manual da Marca: 1.1 / 1.3 / 1.5 / 1.65). Pesos oficiais da Made Tommy:
      light 300, medium 500, bold 700. --font-weight-display: títulos de destaque (700). --letter-spacing-heading: títulos grandes. */
-  --font-weight-light:300; --font-weight-regular:400; --font-weight-medium:500; --font-weight-semibold:600; --font-weight-bold:700; --font-weight-extrabold:800;
-  --font-weight-display:700;
-  --letter-spacing-heading:-0.011em;
-  --line-height-tight:1.1; --line-height-heading:1.3; --line-height-body:1.5; --line-height-relaxed:1.65;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-display: 700;
+  --letter-spacing-heading: -0.011em;
+  --line-height-tight: 1.1;
+  --line-height-heading: 1.3;
+  --line-height-body: 1.5;
+  --line-height-relaxed: 1.65;
 
   /* espaçamento */
-  --space-micro:4px; --space-xs:8px; --space-sm:16px; --space-md:24px; --space-lg:32px; --space-xl:48px; --space-2xl:64px;
+  --space-micro: 4px;
+  --space-xs: 8px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
 
   /* raio & sombra */
-  --radius-sm:4px; --radius-md:6px; --radius-lg:8px; --radius-pill:999px;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.08);
-  --shadow-md:0 8px 20px rgba(0,0,0,.08);
-  --shadow-lg:0 20px 48px rgba(0,0,0,.18);
-  --focus-ring:0 0 0 3px rgba(0,129,190,.35);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.18);
+  --focus-ring: 0 0 0 3px rgba(0, 129, 190, 0.35);
 
   /* controles — densidade "comfortable" (padrão) */
-  --control-height:40px;
-  --control-padding-x:16px;
-  --control-gap:10px;
+  --control-height: 40px;
+  --control-padding-x: 16px;
+  --control-gap: 10px;
 
   /* movimento */
-  --duration-fast:.15s; --duration-base:.2s; --easing-standard:ease;
+  --duration-fast: 0.15s;
+  --duration-base: 0.2s;
+  --easing-standard: ease;
 
   /* camadas (z-index) */
-  --z-sticky:20; --z-dropdown:30; --z-drawer:150; --z-modal:200; --z-toast:250; --z-skip-link:300;
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-drawer: 150;
+  --z-modal: 200;
+  --z-toast: 250;
+  --z-skip-link: 300;
 
   /* layout de aplicação */
-  --sidebar-width:272px;
-  --toolbar-height:64px;
-  --content-max:min(max(1520px, 88vw), 2400px);
-  --page-gutter:clamp(16px, 3.5vw, 56px);
+  --sidebar-width: 272px;
+  --toolbar-height: 64px;
+  --content-max: min(max(1520px, 88vw), 2400px);
+  --page-gutter: clamp(16px, 3.5vw, 56px);
 }
 
 /* ---- tema escuro ---- */
 /* ative com <html data-theme="dark"> (recomendado) ou <body data-theme="dark"> */
-[data-theme="dark"]{
+[data-theme='dark'] {
   /* Tema escuro: fundo preto (autorizado para a marca monocromática), textos brancos e claros do manual.
      Menu lateral, login e destaque continuam no azul da marca. Estados mantêm os pares AA do tema claro. */
-  --surface:var(--c-black); --surface-sunken:var(--c-black); --surface-subtle:rgba(255,255,255,.07); --surface-border:var(--c-brand-blue);
-  --text-heading:#FFFFFF; --text-body:#FFFFFF; --text-muted:var(--c-cyan-200);
-  --ink-150:var(--c-brand-blue); --ink-300:var(--c-blue-500); --ink-050:var(--c-black);
+  --surface: var(--c-black);
+  --surface-sunken: var(--c-black);
+  --surface-subtle: rgba(255, 255, 255, 0.07);
+  --surface-border: var(--c-brand-blue);
+  --text-heading: #ffffff;
+  --text-body: #ffffff;
+  --text-muted: var(--c-cyan-200);
+  --ink-150: var(--c-brand-blue);
+  --ink-300: var(--c-blue-500);
+  --ink-050: var(--c-black);
   /* repetidos aqui para serem recalculados quando o tema escuro é aplicado no <body> (e não no <html>) */
-  --color-neutral:var(--ink-150); --color-neutral-strong:var(--ink-300);
-  --color-link:var(--c-blue-100);
+  --color-neutral: var(--ink-150);
+  --color-neutral-strong: var(--ink-300);
+  --color-link: var(--c-blue-100);
   /* estados usados como texto direto sobre o fundo preto: tons claros do manual (AA) */
-  --color-success-bg:var(--c-black); --color-success-text:var(--c-green-200);
-  --color-danger-bg:var(--c-black); --color-danger-text:var(--c-pink-200);
-  --overlay:rgba(0,0,0,.75);
-  --chart-1:var(--c-blue-100); --chart-2:var(--c-brown-200); --chart-3:var(--c-green-200); --chart-4:var(--c-purple-200);
-  color-scheme:dark;
+  --color-success-bg: var(--c-black);
+  --color-success-text: var(--c-green-200);
+  --color-danger-bg: var(--c-black);
+  --color-danger-text: var(--c-pink-200);
+  --overlay: rgba(0, 0, 0, 0.75);
+  --chart-1: var(--c-blue-100);
+  --chart-2: var(--c-brown-200);
+  --chart-3: var(--c-green-200);
+  --chart-4: var(--c-purple-200);
+  color-scheme: dark;
 }
 
 /* ---- densidade compacta ---- */
 /* ative com <html data-density="compact"> ou <body data-density="compact"> */
-[data-density="compact"]{
-  --control-height:32px;
-  --control-padding-x:12px;
-  --control-gap:6px;
+[data-density='compact'] {
+  --control-height: 32px;
+  --control-padding-x: 12px;
+  --control-gap: 6px;
 }

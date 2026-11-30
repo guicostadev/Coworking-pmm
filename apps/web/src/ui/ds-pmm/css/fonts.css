@@ -22,20 +22,80 @@
 */
 
 /* Made Tommy — família oficial da marca */
-@font-face{font-family:'Made Tommy'; font-style:normal; font-weight:300; font-display:swap; src:local('Made Tommy Light'), local('MadeTommy-Light');}
+@font-face {
+  font-family: 'Made Tommy';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: local('Made Tommy Light'), local('MadeTommy-Light');
+}
 /* src:url('../fonts/made-tommy/made-tommy-300.woff2') format('woff2'), local('Made Tommy Light'), local('MadeTommy-Light'); */
-@font-face{font-family:'Made Tommy'; font-style:normal; font-weight:500; font-display:swap; src:local('Made Tommy Medium'), local('MadeTommy-Medium');}
+@font-face {
+  font-family: 'Made Tommy';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Made Tommy Medium'), local('MadeTommy-Medium');
+}
 /* src:url('../fonts/made-tommy/made-tommy-500.woff2') format('woff2'), local('Made Tommy Medium'), local('MadeTommy-Medium'); */
-@font-face{font-family:'Made Tommy'; font-style:normal; font-weight:700; font-display:swap; src:local('Made Tommy Bold'), local('MadeTommy-Bold');}
+@font-face {
+  font-family: 'Made Tommy';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Made Tommy Bold'), local('MadeTommy-Bold');
+}
 /* src:url('../fonts/made-tommy/made-tommy-700.woff2') format('woff2'), local('Made Tommy Bold'), local('MadeTommy-Bold'); */
 
 /* Inter — reserva empacotada */
-@font-face{font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url('../fonts/inter/inter-400.woff2') format('woff2');}
-@font-face{font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/inter/inter-500.woff2') format('woff2');}
-@font-face{font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url('../fonts/inter/inter-600.woff2') format('woff2');}
-@font-face{font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/inter/inter-700.woff2') format('woff2');}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/inter/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/inter/inter-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/inter/inter-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/inter/inter-700.woff2') format('woff2');
+}
 
 /* Baloo 2 — legado (não usada pelos tokens desde a v1.5) */
-@font-face{font-family:'Baloo 2'; font-style:normal; font-weight:600; font-display:swap; src:url('../fonts/baloo-2/baloo-2-600.woff2') format('woff2');}
-@font-face{font-family:'Baloo 2'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/baloo-2/baloo-2-700.woff2') format('woff2');}
-@font-face{font-family:'Baloo 2'; font-style:normal; font-weight:800; font-display:swap; src:url('../fonts/baloo-2/baloo-2-800.woff2') format('woff2');}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/baloo-2/baloo-2-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/baloo-2/baloo-2-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/baloo-2/baloo-2-800.woff2') format('woff2');
+}

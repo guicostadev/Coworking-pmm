@@ -46,6 +46,13 @@ export default function FichaDaPessoa() {
           { rotulo: p ? p.nome : 'Pessoa' },
         ]}
         descricao={p ? (PERFIS[p.perfil] ?? p.perfil) : undefined}
+        acao={
+          podeUsar(eu, 'cadastrar_pessoas') && podeUsar(eu, 'ver_ficha_completa') ? (
+            <Link className="mn-btn mn-btn-outline" href={`/pessoas/${id}/editar`}>
+              Editar pessoa
+            </Link>
+          ) : null
+        }
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       <AvisoDeSucesso />

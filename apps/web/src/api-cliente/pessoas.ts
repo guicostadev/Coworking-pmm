@@ -83,6 +83,9 @@ export const obterFichaCompleta = (id: string) =>
 
 export const criarPessoa = (dados: FormData) =>
   chamarApi<Pessoa>('/pessoas', { method: 'POST', body: dados });
+/** Edição de dados cadastrais; o CPF não muda. Multipart, como no cadastro (foto opcional). */
+export const atualizarPessoa = (id: string, dados: FormData) =>
+  chamarApi<Pessoa>(`/pessoas/${id}`, { method: 'PATCH', body: dados });
 export const registrarTermo = (id: string, dados: FormData) =>
   chamarApi<unknown>(`/pessoas/${id}/termo-responsavel`, { method: 'POST', body: dados });
 export const urlDaFoto = (id: string) => `/api/v1/pessoas/${id}/foto`;
@@ -125,6 +128,11 @@ export const listarOrganizacoes = (busca?: string, pagina = 1) =>
     `/organizacoes?${new URLSearchParams({ ...(busca ? { busca } : {}), pagina: String(pagina) })}`,
   );
 export const obterOrganizacao = (id: string) => chamarApi<Organizacao>(`/organizacoes/${id}`);
+/** Abertura auditada pelo servidor, como a ficha completa da pessoa. */
+export const obterOrganizacaoCompleta = (id: string) =>
+  chamarApi<OrganizacaoCompleta>(`/organizacoes/${id}?ficha=completa`);
+export const atualizarOrganizacao = (id: string, corpo: Record<string, string | undefined>) =>
+  chamarApi<Organizacao>(`/organizacoes/${id}`, { method: 'PATCH', body: JSON.stringify(corpo) });
 export const criarOrganizacao = (corpo: Record<string, string | undefined>) =>
   chamarApi<Organizacao>('/organizacoes', { method: 'POST', body: JSON.stringify(corpo) });
 export const vincularPessoa = (id: string, pessoaId: string, papel: 'RESPONSAVEL' | 'INTEGRANTE') =>

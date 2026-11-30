@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ir = vi.fn();
 vi.mock('next/navigation', () => ({
@@ -20,6 +20,8 @@ import Organizacao from '../app/(painel)/organizacoes/[id]/page';
 import Pessoas from '../app/(painel)/pessoas/page';
 import NovaPessoa from '../app/(painel)/pessoas/nova/page';
 import Ficha from '../app/(painel)/pessoas/[id]/page';
+import EditarPessoa from '../app/(painel)/pessoas/[id]/editar/page';
+import EditarOrganizacao from '../app/(painel)/organizacoes/[id]/editar/page';
 import Termo from '../app/(painel)/pessoas/[id]/termo/page';
 import Vincular from '../app/(painel)/organizacoes/[id]/vincular/page';
 import { ProvedorDeEu } from '../src/painel/EuContexto';
@@ -81,6 +83,7 @@ const pessoa = {
 const lista = (itens: unknown[]) => ({ corpo: { itens, total: itens.length, pagina: 1 } });
 
 describe('telas de pessoas e organizações', () => {
+  beforeEach(() => sessionStorage.clear());
   afterEach(() => {
     vi.unstubAllGlobals();
     ir.mockReset();
@@ -258,5 +261,106 @@ describe('telas de pessoas e organizações', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Vincular' }));
     await waitFor(() => expect(ir).toHaveBeenCalledWith('/organizacoes/p1'));
     expect(chamadas.some((c) => c.url.endsWith('/p1/vinculos') && c.metodo === 'POST')).toBe(true);
+  });
+
+  const completa = {
+    ...pessoa,
+    cpf: '12345678909',
+    nascimento: '1992-09-02',
+    telefone: '44999998888',
+  };
+
+  it('ficha: o botão de editar só aparece com cadastrar e ver a ficha completa', async () => {
+    api({ 'GET /pessoas/p1': { corpo: pessoa } });
+    comEu(['consultar_situacao', 'cadastrar_pessoas', 'ver_ficha_completa'], <Ficha />);
+    expect(await screen.findByRole('link', { name: 'Editar pessoa' })).toHaveAttribute(
+      'href',
+      '/pessoas/p1/editar',
+    );
+  });
+
+  it('ficha: sem permissão de cadastrar, não há botão de editar', async () => {
+    api({ 'GET /pessoas/p1': { corpo: pessoa } });
+    comEu(['consultar_situacao'], <Ficha />);
+    await screen.findByRole('heading', { level: 1, name: 'Maria' });
+    expect(screen.queryByRole('link', { name: 'Editar pessoa' })).not.toBeInTheDocument();
+  });
+
+  it('editar pessoa: vem preenchida, CPF fica travado e salva por PATCH', async () => {
+    const chamadas = api({
+      'GET /pessoas/p1': { corpo: completa },
+      'PATCH /pessoas/p1': { corpo: pessoa },
+    });
+    comEu(['cadastrar_pessoas', 'ver_ficha_completa'], <EditarPessoa />);
+    const nome = await screen.findByLabelText('Nome completo');
+    expect(nome).toHaveValue('Maria da Silva');
+    expect(screen.getByLabelText('CPF')).toBeDisabled();
+    expect(screen.getByLabelText('Telefone com DDD')).toHaveValue('44999998888');
+    await userEvent.clear(nome);
+    await userEvent.type(nome, 'Maria S. Souza');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar pessoa' }));
+    await waitFor(() => expect(ir).toHaveBeenCalledWith('/pessoas/p1'));
+    expect(sessionStorage.getItem('coworking:aviso')).toBe('Cadastro atualizado.');
+    const patch = chamadas.find((c) => c.metodo === 'PATCH')!;
+    expect((patch.corpo as FormData).get('nomeCompleto')).toBe('Maria S. Souza');
+    expect((patch.corpo as FormData).has('cpf')).toBe(false);
+  });
+
+  it('editar pessoa: mostra o erro da API e fica na tela', async () => {
+    api({
+      'GET /pessoas/p1': { corpo: completa },
+      'PATCH /pessoas/p1': {
+        status: 409,
+        corpo: { erro: { codigo: 'EMAIL_JA_CADASTRADO', mensagem: 'Este e-mail já está em uso.' } },
+      },
+    });
+    comEu(['cadastrar_pessoas', 'ver_ficha_completa'], <EditarPessoa />);
+    await screen.findByLabelText('Nome completo');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar pessoa' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este e-mail já está em uso.');
+    expect(ir).not.toHaveBeenCalled();
+  });
+
+  const orgCompleta = {
+    id: 'p1',
+    tipo: 'STARTUP',
+    cnpj: '11222333000181',
+    razaoSocial: 'Startup X',
+    nomeFantasia: null,
+    projetoNome: null,
+    responsavel: null,
+    vinculos: [],
+    email: 'contato@x.com',
+    telefone: null,
+    projetoDescricao: null,
+  };
+
+  it('organização: a ficha tem o botão de editar com a permissão', async () => {
+    api({ 'GET /organizacoes/p1': { corpo: orgCompleta } });
+    comEu(['consultar_situacao', 'cadastrar_pessoas', 'ver_ficha_completa'], <Organizacao />);
+    expect(await screen.findByRole('link', { name: 'Editar organização' })).toHaveAttribute(
+      'href',
+      '/organizacoes/p1/editar',
+    );
+  });
+
+  it('editar organização: CNPJ e tipo travados, salva por PATCH e volta à ficha', async () => {
+    const chamadas = api({
+      'GET /organizacoes/p1': { corpo: orgCompleta },
+      'PATCH /organizacoes/p1': { corpo: orgCompleta },
+    });
+    comEu(['cadastrar_pessoas', 'ver_ficha_completa'], <EditarOrganizacao />);
+    const razao = await screen.findByLabelText('Razão social');
+    expect(razao).toHaveValue('Startup X');
+    expect(screen.getByLabelText('CNPJ')).toBeDisabled();
+    expect(screen.getByLabelText('Tipo')).toBeDisabled();
+    await userEvent.clear(razao);
+    await userEvent.type(razao, 'Startup X Ltda');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar organização' }));
+    await waitFor(() => expect(ir).toHaveBeenCalledWith('/organizacoes/p1'));
+    expect(sessionStorage.getItem('coworking:aviso')).toBe('Organização atualizada.');
+    const corpo = JSON.parse(chamadas.find((c) => c.metodo === 'PATCH')!.corpo as string);
+    expect(corpo).toMatchObject({ razaoSocial: 'Startup X Ltda', email: 'contato@x.com' });
+    expect(corpo).not.toHaveProperty('cnpj');
   });
 });
