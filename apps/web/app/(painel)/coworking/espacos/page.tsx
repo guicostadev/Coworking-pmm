@@ -13,6 +13,7 @@ import { Alerta } from '../../../../src/ui/Alerta';
 import { ABAS_COWORKING, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { Campo } from '../../../../src/ui/Campo';
 import { useCarregar } from '../../../../src/ui/useCarregar';
+import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
 
 export default function Espacos() {
   const { dados, erro: erroCarga, recarregar } = useCarregar(listarEspacos);
@@ -67,7 +68,7 @@ export default function Espacos() {
         ariaAbas="Coworking"
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <form className="mn-form" onSubmit={adicionar} aria-label="Novo espaço">
+      <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Novo espaço">
         <Campo
           id="espaco-nome"
           rotulo="Nome"
@@ -98,7 +99,9 @@ export default function Espacos() {
       </form>
 
       <div className="mn-bloco">
-        {dados && dados.itens.length === 0 ? <p>Nenhum espaço cadastrado.</p> : null}
+        {dados && dados.itens.length === 0 ? (
+          <EstadoVazio titulo="Nenhum espaço cadastrado" />
+        ) : null}
         {dados && dados.itens.length > 0 ? (
           <div className="mn-table-wrap">
             <table className="mn-table">

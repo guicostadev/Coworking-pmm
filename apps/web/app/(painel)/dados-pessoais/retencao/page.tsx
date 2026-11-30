@@ -91,7 +91,7 @@ export default function Retencao() {
         </div>
       ) : null}
       {editando ? (
-        <form className="mn-form" onSubmit={salvar} aria-label="Editar regra de retenção">
+        <form className="mn-card mn-form" onSubmit={salvar} aria-label="Editar regra de retenção">
           <h2 className="mn-h2">{ROTULO_RETENCAO[editando.tipo] ?? editando.tipo}</h2>
           <Campo
             id="ret-prazo"

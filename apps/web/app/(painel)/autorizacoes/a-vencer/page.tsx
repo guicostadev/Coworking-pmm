@@ -6,6 +6,7 @@ import { autorizacoesAVencer } from '../../../../src/api-cliente/autorizacoes';
 import { brData } from '../../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
+import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
 import { Selecao } from '../../../../src/ui/Selecao';
 import { useCarregar } from '../../../../src/ui/useCarregar';
 
@@ -32,7 +33,9 @@ export default function AVencer() {
           { valor: '60', rotulo: '60 dias' },
         ]}
       />
-      {dados && dados.length === 0 ? <p>Nenhuma autorização termina nesse prazo.</p> : null}
+      {dados && dados.length === 0 ? (
+        <EstadoVazio titulo="Nenhuma autorização termina nesse prazo" />
+      ) : null}
       {dados && dados.length > 0 ? (
         <div className="mn-table-wrap">
           <table className="mn-table">

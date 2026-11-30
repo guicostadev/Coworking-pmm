@@ -11,6 +11,7 @@ import { ProvedorDeEu } from '../../src/painel/EuContexto';
 import { AlternarTema } from '../../src/painel/AlternarTema';
 import { Icone } from '../../src/ui/Icone';
 import { Principal } from '../../src/ui/Principal';
+import { TabelasEmpilhaveis } from '../../src/ui/TabelasEmpilhaveis';
 
 /** Moldura do painel: confere a sessão, impõe a troca de senha provisória e filtra o menu. */
 export default function LayoutDoPainel({ children }: { children: ReactNode }) {
@@ -130,6 +131,7 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
           </div>
         </header>
         <Principal className="mn-app-content">
+          <TabelasEmpilhaveis />
           <ProvedorDeEu value={eu}>{children}</ProvedorDeEu>
         </Principal>
         <footer className="mn-app-footer">

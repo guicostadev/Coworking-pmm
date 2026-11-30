@@ -63,11 +63,13 @@ export default function FichaDaOrganizacao() {
     <>
       <CabecalhoDePagina
         titulo={o ? o.razaoSocial : 'Organização'}
+        trilha={[
+          { rotulo: 'Início', href: '/painel' },
+          { rotulo: 'Organizações', href: '/organizacoes' },
+          { rotulo: o ? o.razaoSocial : 'Organização' },
+        ]}
         descricao={o ? `${TIPOS_ORG[o.tipo]} · CNPJ ${o.cnpj}` : undefined}
       />
-      <p>
-        <Link href="/organizacoes">Voltar para a lista</Link>
-      </p>
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       {aviso ? (
         <div role="status" className="mn-alert mn-alert-success">

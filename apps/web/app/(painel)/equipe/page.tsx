@@ -45,12 +45,15 @@ export default function Equipe() {
   const mensagem = erro ?? servidores.erro;
   return (
     <>
-      <CabecalhoDePagina titulo="Equipe" descricao="Contas de servidores e os perfis de cada um." />
-      <p>
-        <Link className="mn-btn mn-btn-primary" href="/equipe/novo">
-          Novo servidor
-        </Link>
-      </p>
+      <CabecalhoDePagina
+        titulo="Equipe"
+        descricao="Contas de servidores e os perfis de cada um."
+        acao={
+          <Link className="mn-btn mn-btn-primary" href="/equipe/novo">
+            Novo servidor
+          </Link>
+        }
+      />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       {aviso ? (
         <div role="status" className="mn-alert mn-alert-success">

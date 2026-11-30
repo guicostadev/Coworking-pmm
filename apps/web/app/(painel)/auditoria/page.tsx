@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { consultarAuditoria } from '../../../src/api-cliente/equipe';
 import { Alerta } from '../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../src/ui/CabecalhoDePagina';
+import { EstadoVazio } from '../../../src/ui/EstadoVazio';
 import { Campo } from '../../../src/ui/Campo';
 import { useCarregar } from '../../../src/ui/useCarregar';
 
@@ -55,7 +56,9 @@ export default function Auditoria() {
         <Campo id="aud-de" rotulo="De" type="date" value={de} onChange={filtrar(setDe)} />
         <Campo id="aud-ate" rotulo="Até" type="date" value={ate} onChange={filtrar(setAte)} />
       </form>
-      {dados && dados.itens.length === 0 ? <p>Nenhum registro para esses filtros.</p> : null}
+      {dados && dados.itens.length === 0 ? (
+        <EstadoVazio titulo="Nenhum registro para esses filtros" />
+      ) : null}
       {dados && dados.itens.length > 0 ? (
         <>
           <div className="mn-table-wrap">

@@ -37,7 +37,7 @@ export default function Entrar() {
       <h1 className="mn-h2">Entrar</h1>
       <p>Acesso da equipe do Espaço Coworking, com o usuário e a senha do sistema.</p>
       {erro ? <Alerta>{erro}</Alerta> : null}
-      <form className="mn-form" onSubmit={enviar}>
+      <form className="mn-card mn-form" onSubmit={enviar}>
         <Campo
           id="usuario"
           rotulo="Usuário"

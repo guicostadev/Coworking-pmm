@@ -163,15 +163,17 @@ export default function DetalheDaAutorizacao() {
     <>
       <CabecalhoDePagina
         titulo={a ? `Autorização de ${a.titularNome}` : 'Autorização'}
+        trilha={[
+          { rotulo: 'Início', href: '/painel' },
+          { rotulo: 'Autorizações', href: '/autorizacoes' },
+          { rotulo: a ? `Autorização de ${a.titularNome}` : 'Autorização' },
+        ]}
         descricao={
           a
             ? `${a.vinculoRotulo} · ${brData(a.inicio)} a ${brData(a.fim)}${a.encerradaEm ? ' (encerrada)' : ''}`
             : undefined
         }
       />
-      <p>
-        <Link href="/autorizacoes">Voltar para a lista</Link>
-      </p>
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
       {aviso ? (
         <div role="status" className="mn-alert mn-alert-success">
@@ -208,7 +210,7 @@ export default function DetalheDaAutorizacao() {
               <h2 id="titulo-indicar" className="mn-h2">
                 Indicar pessoa
               </h2>
-              <form className="mn-form" onSubmit={indicar} aria-label="Indicar pessoa">
+              <form className="mn-card mn-form" onSubmit={indicar} aria-label="Indicar pessoa">
                 <EscolhaDePessoa
                   key={versao}
                   prefixo="indicar"
