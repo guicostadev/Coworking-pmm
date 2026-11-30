@@ -93,6 +93,9 @@ jobs:
       - run: pnpm --filter @coworking/api test:integracao
         env:
           DB: ${{ matrix.db }}
+      - name: Ensaio da migração MySQL → PostgreSQL (T115)
+        if: matrix.db == 'mysql'
+        run: pnpm --filter @coworking/api test:migracao
 
   e2e:
     name: Ponta a ponta e acessibilidade
