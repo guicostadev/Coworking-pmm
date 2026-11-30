@@ -34,7 +34,7 @@ Abordagem (decisão do responsável pelo produto): **frontend Next.js** e **API 
 | VI. Impessoalidade e devido processo | ✅ | Decisões só por ação humana com processo SEI, autoridade, data e fundamentação. |
 | VII. Simplicidade (duas aplicações, regras no backend, banco portável, **API em MVC+RS**) | ✅ com justificativas | Ver *Rastreamento de complexidade*. Módulos novos nascem em MVC+RS; os da US1 e da fundação são adequados na T131; lint impede o ORM fora do repository. |
 | VIII. Acessível, pt-BR | ✅ | axe-core no CI. |
-| IX. Design System PMM é a fonte única | ⚠ pendente | Pacote oficial v1.5.0 ainda não instalado em `apps/web` (T130); nenhuma tela nova até lá. |
+| IX. Design System PMM é a fonte única | ✅ | Pacote oficial v1.5.0 instalado em `apps/web` (T130): tokens, componentes `mn-*`, logotipo oficial, ícones e tema escuro; telas ajustadas aos modelos do DS em 2026-11-30. Pendentes: fonte Made Tommy e favicon (arquivos da SECOM). |
 
 ## Estrutura do projeto
 

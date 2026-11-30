@@ -2,6 +2,8 @@
 
 **Feature**: `001-credenciamento-e-autorizacoes` | **Data**: 2026-11-27
 
+> **Para o MVP use o `quickstart-mvp.md`** (US1–US6, com o compose de um comando). Este roteiro completo, com US7 e US8, volta a valer quando elas forem retomadas.
+
 Roteiro para conferir, depois da implementação, que cada user story funciona como a spec descreve. Os testes automatizados cobrem os mesmos cenários; este roteiro serve para a demonstração à AMTECH.
 
 ## Preparação
