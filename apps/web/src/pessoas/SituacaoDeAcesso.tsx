@@ -4,7 +4,7 @@ import type { Pessoa } from '../api-cliente/pessoas';
 export function SituacaoDeAcesso({
   pessoa,
 }: {
-  pessoa: Pick<Pessoa, 'situacaoAcesso' | 'alertaHistorico'>;
+  pessoa: Pick<Pessoa, 'situacaoAcesso' | 'alertaHistorico' | 'situacaoCadastro'>;
 }) {
   const s = pessoa.situacaoAcesso;
   const classe = s.liberado
@@ -15,6 +15,9 @@ export function SituacaoDeAcesso({
   return (
     <>
       <span className={`mn-badge ${classe}`}>{s.rotulo}</span>
+      {pessoa.situacaoCadastro === 'AGUARDANDO_TERMO_RESPONSAVEL' ? (
+        <span className="mn-badge mn-badge-warning">Aguardando termo do responsável</span>
+      ) : null}
       {s.aceiteAtualizar ? <span className="mn-form-hint"> Aceite a atualizar</span> : null}
       {pessoa.alertaHistorico ? (
         <span className="mn-form-hint"> Histórico de descredenciamento ou revogação</span>

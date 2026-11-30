@@ -108,7 +108,7 @@
 - [x] T045 [P] [US2] Integração: organização com responsável; não aparece em busca de acesso; vínculo e desligamento (`US2-c4`) em `apps/api/test/integracao/organizacoes.spec.ts` [FR-009]
 - [x] T046 [P] [US2] Integração: busca por nome, CPF (via `POST`), CNPJ, e-mail e projeto; resposta nunca traz CPF completo; busca sem acento; < 1 s com 5.000 pessoas (`SC-007`) em `apps/api/test/integracao/busca.spec.ts` [FR-012, FR-014]
 - [x] T047 [P] [US2] Integração: alerta de histórico (descredenciada ou revogada) sem bloqueio (`US2-c5`) em `apps/api/test/integracao/alerta-historico.spec.ts` [FR-015] _(feita na US5, para pessoa: `alertaHistorico` na ficha, na busca e na resposta da indicação; o alerta equivalente na ficha da organização entra com a tela correspondente)_
-- [ ] T048 [P] [US2] E2E Playwright do fluxo de Carla (quickstart US2) + axe-core em `apps/web/e2e/us2-pessoas.spec.ts`
+- [x] T048 [P] [US2] E2E Playwright do fluxo de Carla (quickstart US2) + axe-core em `apps/web/e2e/us2-pessoas.spec.ts`. _Cobre pessoa adulta com foto ("Sem autorização", CPF mascarado), CPF repetido ("Abrir cadastro existente"), menor com termo e startup com responsável. O passo "tentar indicar a menor → bloqueio" depende da tela de indicação (T070) e fica para o E2E da US3; o bloqueio da API já tem teste de integração (T044)._
 
 ### Implementação
 - [x] T049 [US2] Migração e schema: `pessoa`, `termo_responsavel`, `vinculo_organizacao` (a tabela `organizacao` já foi criada na T036).
