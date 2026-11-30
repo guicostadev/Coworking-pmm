@@ -11,6 +11,8 @@ export interface ItemMenu {
 export const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Início', href: '/painel' },
   { rotulo: 'Coworking', href: '/coworking', permissao: 'configurar_coworking' },
+  { rotulo: 'Pessoas', href: '/pessoas', permissao: 'consultar_situacao' },
+  { rotulo: 'Organizações', href: '/organizacoes', permissao: 'consultar_situacao' },
   { rotulo: 'Editais e ações', href: '/editais', permissao: 'gerir_editais_acoes' },
 ];
 
