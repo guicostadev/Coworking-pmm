@@ -11,7 +11,7 @@ export interface ItemMenu {
 
 /** Cada story acrescenta aqui os seus itens, já com a permissão que os libera. */
 export const ITENS_MENU: ItemMenu[] = [
-  { rotulo: 'Início', href: '/painel' },
+  { rotulo: 'Início', href: '/painel', icone: 'home' },
   { rotulo: 'Coworking', href: '/coworking', icone: 'settings', permissao: 'configurar_coworking' },
   { rotulo: 'Pessoas', href: '/pessoas', icone: 'user', permissao: 'consultar_situacao' },
   {
