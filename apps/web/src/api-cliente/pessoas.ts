@@ -105,6 +105,8 @@ export interface Organizacao {
   projetoNome: string | null;
   responsavel: VinculoDaOrganizacao | null;
   vinculos: VinculoDaOrganizacao[];
+  /** Só na ficha: revogação ou descredenciamento nas autorizações da organização (FR-015). */
+  alertaHistorico?: HistoricoDecisao[] | null;
 }
 export type OrganizacaoCompleta = Organizacao & {
   email: string | null;

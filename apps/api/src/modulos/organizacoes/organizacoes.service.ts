@@ -134,7 +134,7 @@ export class OrganizacoesService {
     if (!fichaCompleta) {
       const o = await this.repositorio.porId(id);
       if (!o) throw naoEncontrada();
-      return OrganizacoesView.resumo(o, hoje);
+      return OrganizacoesView.resumo(o, hoje, await this.autorizacoes.historicoDaOrganizacao(id));
     }
     if (!podeVerFichaCompleta) {
       throw new ErroNegocio(
@@ -143,6 +143,7 @@ export class OrganizacoesService {
         'Você não tem permissão para ver a ficha completa.',
       );
     }
+    const historico = await this.autorizacoes.historicoDaOrganizacao(id);
     return this.auditoria.emTransacao(async (tx, auditar) => {
       const o = await this.repositorio.porId(id, tx);
       if (!o) throw naoEncontrada();
@@ -152,7 +153,7 @@ export class OrganizacoesService {
         entidade: 'organizacao',
         entidadeId: id,
       });
-      return OrganizacoesView.completa(o, hoje);
+      return OrganizacoesView.completa(o, hoje, historico);
     });
   }
 

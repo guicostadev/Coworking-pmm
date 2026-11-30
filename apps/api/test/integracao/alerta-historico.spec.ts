@@ -126,4 +126,36 @@ describe('alerta de histórico de descredenciamento ou revogação (US2-c5, FR-0
       expect.objectContaining({ tipo: 'DESCREDENCIAMENTO' }),
     ]);
   });
+
+  it('a ficha da organização titular mostra o alerta de revogação e de descredenciamento, sem bloquear', async () => {
+    const c = await cenarioDecisoes(amb);
+    const org = async () =>
+      (await c.eq.carla.get(`/api/v1/organizacoes/${c.organizacaoId}`).expect(200)).body;
+    expect((await org()).alertaHistorico).toBeNull();
+
+    await decidir(
+      c.eq.ana,
+      decisaoValida({
+        tipo: 'DESCREDENCIAMENTO',
+        alvo: { indicacaoId: c.indicacaoId },
+        efeitoInicio: HOJE,
+      }),
+    ).expect(201);
+    expect((await org()).alertaHistorico).toEqual([
+      expect.objectContaining({ tipo: 'DESCREDENCIAMENTO' }),
+    ]);
+
+    await decidir(
+      c.eq.ana,
+      decisaoValida({ tipo: 'REVOGACAO', alvo: { autorizacaoId: c.a.id }, efeitoInicio: HOJE }),
+    ).expect(201);
+    const tipos = (await org()).alertaHistorico.map((h: { tipo: string }) => h.tipo);
+    expect(tipos).toEqual(expect.arrayContaining(['DESCREDENCIAMENTO', 'REVOGACAO']));
+
+    // A ficha completa (auditada) traz o mesmo alerta.
+    const completa = await c.eq.ana
+      .get(`/api/v1/organizacoes/${c.organizacaoId}?ficha=completa`)
+      .expect(200);
+    expect(completa.body.alertaHistorico).toHaveLength(2);
+  });
 });

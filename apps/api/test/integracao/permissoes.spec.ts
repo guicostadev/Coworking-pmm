@@ -2,7 +2,7 @@ import { Controller, Delete, Get, Module, Post } from '@nestjs/common';
 import { DiscoveryModule, DiscoveryService, Reflector } from '@nestjs/core';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { RequestMethod } from '@nestjs/common';
-import type { Permissao } from '@coworking/contratos';
+import { PERFIS_PADRAO, PERMISSOES_PERFIL_PADRAO, type Permissao } from '@coworking/contratos';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   Autenticado,
@@ -113,6 +113,12 @@ describe('varredura das rotas da API', () => {
     await amb.limpar();
     await amb.semearPerfis();
     await amb.criarServidor({ usuario: 'sem_perfil' });
+    for (const perfil of PERFIS_PADRAO) {
+      await amb.criarServidor({
+        usuario: `perfil_${PERFIS_PADRAO.indexOf(perfil)}`,
+        perfis: [perfil],
+      });
+    }
   });
   afterAll(async () => amb.fechar());
 
@@ -182,6 +188,30 @@ describe('varredura das rotas da API', () => {
       if (!verbo) continue;
       const res = await agente[verbo](r.caminho.replace(/:[A-Za-z]+/g, 'x'));
       expect(res.status, `${r.classe}.${r.metodo} ${r.caminho}`).toBe(403);
+    }
+  });
+
+  it('cada perfil padrão é barrado (403) nas rotas cuja permissão não tem e não é barrado nas que tem (SC-008)', async () => {
+    const verbos: Record<number, 'get' | 'post' | 'put' | 'delete' | 'patch'> = {
+      [RequestMethod.GET]: 'get',
+      [RequestMethod.POST]: 'post',
+      [RequestMethod.PUT]: 'put',
+      [RequestMethod.DELETE]: 'delete',
+      [RequestMethod.PATCH]: 'patch',
+    };
+    const comPermissao = rotas().filter((r) => r.permissoes?.length);
+    for (const perfil of PERFIS_PADRAO) {
+      const agente = await amb.entrar(`perfil_${PERFIS_PADRAO.indexOf(perfil)}`);
+      const tem = new Set<string>(PERMISSOES_PERFIL_PADRAO[perfil]);
+      for (const r of comPermissao) {
+        const verbo = verbos[r.verbo];
+        if (!verbo) continue;
+        const res = await agente[verbo](r.caminho.replace(/:[A-Za-z]+/g, 'x'));
+        const permitido = r.permissoes!.every((p) => tem.has(p));
+        const rotulo = `${perfil}: ${r.classe}.${r.metodo} ${r.caminho}`;
+        if (permitido) expect(res.status, rotulo).not.toBe(403);
+        else expect(res.status, rotulo).toBe(403);
+      }
     }
   });
 });

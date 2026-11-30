@@ -137,6 +137,19 @@ export class AutorizacoesService {
     return AutorizacoesView.opcoes(await this.repositorio.opcoesDeEmissao(hojeIso()));
   }
 
+  /** Alerta de histórico da organização (FR-015): revogação das suas autorizações ou descredenciamento de indicados. */
+  async historicoDaOrganizacao(organizacaoId: string) {
+    const autorizacoes = await this.repositorio.decisoesDaOrganizacao(organizacaoId);
+    return historicoDeDecisoes(
+      autorizacoes.flatMap((a) =>
+        (a.indicacoes.length > 0 ? a.indicacoes : [{ decisoes: [] }]).map((i) => ({
+          decisoes: i.decisoes,
+          autorizacao: { decisoes: a.decisoes },
+        })),
+      ),
+    );
+  }
+
   async obter(id: string) {
     const a = await this.repositorio.porId(id);
     if (!a) throw naoEncontrada('Autorização');

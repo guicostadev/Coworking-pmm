@@ -13,6 +13,7 @@ import {
   type PessoaCompleta,
 } from '../../../../src/api-cliente/pessoas';
 import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
+import { AlertaDeHistorico } from '../../../../src/pessoas/AlertaDeHistorico';
 import { brData, SituacaoDeAcesso } from '../../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
@@ -108,20 +109,7 @@ export default function FichaDaPessoa() {
             <dd>{p.menor ? 'Menor de 18 anos' : 'Maior de idade'}</dd>
           </dl>
 
-          {p.alertaHistorico ? (
-            <div role="note" className="mn-alert mn-alert-warning">
-              <div className="mn-alert-body">
-                Histórico:{' '}
-                {p.alertaHistorico
-                  .map(
-                    (h) =>
-                      `${h.tipo === 'REVOGACAO' ? 'revogação' : 'descredenciamento'} em ${brData(h.dataDecisao)}`,
-                  )
-                  .join('; ')}
-                . É um alerta, não bloqueia nova indicação.
-              </div>
-            </div>
-          ) : null}
+          <AlertaDeHistorico historico={p.alertaHistorico} sujeito="pessoa" />
 
           {!completa && podeUsar(eu, 'ver_ficha_completa') ? (
             <p>

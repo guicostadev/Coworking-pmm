@@ -1,4 +1,5 @@
 import { deData } from '../../comum/validacao.js';
+import type { HistoricoDecisao } from '../autorizacoes/situacao-pessoa.js';
 
 /** Camada de apresentação (View) de organizações. Organização não é usuária: sem situação de acesso. */
 
@@ -35,7 +36,7 @@ export const OrganizacoesView = {
   },
 
   /** Resumo: dados públicos da PJ e vínculos. Contato e descrição ficam para a ficha completa. */
-  resumo(o: OrganizacaoModelo, hoje: string) {
+  resumo(o: OrganizacaoModelo, hoje: string, historico?: HistoricoDecisao[]) {
     const vinculos = o.vinculos.map((v) => OrganizacoesView.vinculo(v));
     return {
       id: o.id,
@@ -47,12 +48,13 @@ export const OrganizacoesView = {
       responsavel:
         vinculos.find((v) => v.papel === 'RESPONSAVEL' && (!v.fim || v.fim >= hoje)) ?? null,
       vinculos,
+      ...(historico ? { alertaHistorico: historico.length > 0 ? historico : null } : {}),
     };
   },
 
-  completa(o: OrganizacaoModelo, hoje: string) {
+  completa(o: OrganizacaoModelo, hoje: string, historico?: HistoricoDecisao[]) {
     return {
-      ...OrganizacoesView.resumo(o, hoje),
+      ...OrganizacoesView.resumo(o, hoje, historico),
       email: o.email,
       telefone: o.telefone,
       projetoDescricao: o.projetoDescricao,
