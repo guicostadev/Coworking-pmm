@@ -48,7 +48,9 @@ describe('moldura do painel', () => {
     mockEu(200, eu);
     render(<LayoutDoPainel>conteúdo</LayoutDoPainel>);
     expect(await screen.findByText('conteúdo')).toBeInTheDocument();
-    expect(screen.getByText(/Ana · Administrador/)).toBeInTheDocument();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(screen.getByText('Administrador')).toBeInTheDocument();
+    expect(screen.getByText('Operação')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Início' })).toBeInTheDocument();
   });

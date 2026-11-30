@@ -11,8 +11,8 @@ export function TelaDeAcesso({ children }: { children: ReactNode }) {
             className="mn-logo mn-auth-logo"
             src="/ds-pmm/logo/prefeitura-maringa-branco-horizontal.svg"
             alt="Prefeitura de Maringá — Trabalhando por você"
-            width={240}
-            height={77}
+            width={275}
+            height={88}
           />
           <p className="mn-auth-brand-title">Coworking Impulso Maringá</p>
           <p className="mn-auth-brand-text">

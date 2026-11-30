@@ -42,6 +42,11 @@ export default function NovaPessoa() {
       <CabecalhoDePagina
         titulo="Cadastrar pessoa"
         descricao="Depois do cadastro a pessoa fica sem autorização; menores precisam do termo do responsável."
+        trilha={[
+          { rotulo: 'Início', href: '/painel' },
+          { rotulo: 'Pessoas', href: '/pessoas' },
+          { rotulo: 'Cadastrar pessoa' },
+        ]}
       />
       {erro ? <Alerta>{erro}</Alerta> : null}
       {existente ? (
@@ -51,65 +56,115 @@ export default function NovaPessoa() {
           </Link>
         </p>
       ) : null}
-      <form className="mn-form" onSubmit={enviar} aria-label="Dados da pessoa">
-        <Campo
-          id="nomeCompleto"
-          name="nomeCompleto"
-          rotulo="Nome completo"
-          required
-          minLength={3}
-          maxLength={150}
-          autoComplete="off"
-        />
-        <Campo
-          id="nomeSocial"
-          name="nomeSocial"
-          rotulo="Nome social (opcional)"
-          maxLength={150}
-          autoComplete="off"
-        />
-        <Campo id="cpf" name="cpf" rotulo="CPF" inputMode="numeric" required autoComplete="off" />
-        <Campo
-          id="nascimento"
-          name="nascimento"
-          rotulo="Data de nascimento"
-          type="date"
-          required
-          autoComplete="off"
-        />
-        <Campo id="email" name="email" rotulo="E-mail" type="email" required autoComplete="off" />
-        <Campo
-          id="telefone"
-          name="telefone"
-          rotulo="Telefone com DDD"
-          type="tel"
-          required
-          autoComplete="off"
-        />
-        <Selecao
-          id="perfil"
-          name="perfil"
-          rotulo="Perfil"
-          vazio="Escolha o perfil"
-          required
-          opcoes={Object.entries(PERFIS).map(([valor, rotulo]) => ({ valor, rotulo }))}
-        />
-        <Campo id="projetoNome" name="projetoNome" rotulo="Projeto (opcional)" maxLength={120} />
-        <Campo
-          id="projetoDescricao"
-          name="projetoDescricao"
-          rotulo="Descrição do projeto (opcional)"
-          maxLength={500}
-        />
-        <Campo
-          id="foto"
-          name="foto"
-          rotulo="Foto (JPEG ou PNG, até 5 MB)"
-          ajuda="A foto aparece para a recepção na consulta de acesso."
-          type="file"
-          accept="image/jpeg,image/png"
-        />
+      <form className="mn-card mn-form" onSubmit={enviar} aria-label="Dados da pessoa">
+        <fieldset className="mn-fieldset">
+          <legend className="mn-legend">Identificação</legend>
+          <div className="mn-form-grid">
+            <Campo
+              id="nomeCompleto"
+              name="nomeCompleto"
+              grupo="mn-col-8"
+              rotulo="Nome completo"
+              required
+              minLength={3}
+              maxLength={150}
+              autoComplete="off"
+            />
+            <Campo
+              id="nomeSocial"
+              name="nomeSocial"
+              grupo="mn-col-4"
+              rotulo="Nome social (opcional)"
+              maxLength={150}
+              autoComplete="off"
+            />
+            <Campo
+              id="cpf"
+              name="cpf"
+              grupo="mn-col-6"
+              rotulo="CPF"
+              inputMode="numeric"
+              required
+              autoComplete="off"
+            />
+            <Campo
+              id="nascimento"
+              name="nascimento"
+              grupo="mn-col-6"
+              rotulo="Data de nascimento"
+              type="date"
+              required
+              autoComplete="off"
+            />
+          </div>
+        </fieldset>
+
+        <fieldset className="mn-fieldset">
+          <legend className="mn-legend">Contato</legend>
+          <div className="mn-form-grid">
+            <Campo
+              id="email"
+              name="email"
+              grupo="mn-col-6"
+              rotulo="E-mail"
+              type="email"
+              required
+              autoComplete="off"
+            />
+            <Campo
+              id="telefone"
+              name="telefone"
+              grupo="mn-col-6"
+              rotulo="Telefone com DDD"
+              type="tel"
+              required
+              autoComplete="off"
+            />
+          </div>
+        </fieldset>
+
+        <fieldset className="mn-fieldset">
+          <legend className="mn-legend">Perfil e projeto</legend>
+          <div className="mn-form-grid">
+            <Selecao
+              id="perfil"
+              name="perfil"
+              grupo="mn-col-6"
+              rotulo="Perfil"
+              vazio="Escolha o perfil"
+              required
+              opcoes={Object.entries(PERFIS).map(([valor, rotulo]) => ({ valor, rotulo }))}
+            />
+            <Campo
+              id="projetoNome"
+              name="projetoNome"
+              grupo="mn-col-6"
+              rotulo="Projeto (opcional)"
+              maxLength={120}
+            />
+            <Campo
+              id="projetoDescricao"
+              name="projetoDescricao"
+              grupo="mn-col-12"
+              rotulo="Descrição do projeto (opcional)"
+              maxLength={500}
+            />
+            <Campo
+              id="foto"
+              name="foto"
+              grupo="mn-col-12"
+              rotulo="Foto (JPEG ou PNG, até 5 MB)"
+              ajuda="A foto aparece para a recepção na consulta de acesso."
+              type="file"
+              accept="image/jpeg,image/png"
+            />
+          </div>
+        </fieldset>
+
         <div className="mn-form-actions">
+          <Link href="/pessoas" className="mn-btn mn-btn-outline mn-form-actions-start">
+            Cancelar
+          </Link>
           <button
             type="submit"
             className="mn-btn mn-btn-primary"
