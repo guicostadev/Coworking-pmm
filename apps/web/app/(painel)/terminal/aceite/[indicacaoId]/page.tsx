@@ -77,7 +77,7 @@ export default function AceiteNoTerminal() {
   }
 
   return (
-    <div className="mn-terminal">
+    <div className="app-terminal">
       <CabecalhoDePagina
         titulo="Aceite do Regimento e do Termo"
         descricao="A pessoa lê as versões vigentes e informa o código enviado ao e-mail dela."

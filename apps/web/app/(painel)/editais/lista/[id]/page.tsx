@@ -64,7 +64,7 @@ export default function DetalheDoEdital() {
 
       {e && programas.dados ? (
         <>
-          <section className="mn-bloco" aria-labelledby="titulo-dados">
+          <section className="app-bloco" aria-labelledby="titulo-dados">
             <h2 id="titulo-dados" className="mn-h2">
               Dados do edital
             </h2>
@@ -78,13 +78,13 @@ export default function DetalheDoEdital() {
             />
           </section>
 
-          <section className="mn-bloco" aria-labelledby="titulo-modalidades">
+          <section className="app-bloco" aria-labelledby="titulo-modalidades">
             <h2 id="titulo-modalidades" className="mn-h2">
               Modalidades
             </h2>
             {e.modalidades.length === 0 ? <p>Nenhuma modalidade cadastrada.</p> : null}
             {e.modalidades.map((m) => (
-              <article key={m.id} className="mn-card mn-bloco">
+              <article key={m.id} className="mn-card app-bloco">
                 <div className="mn-card-body">
                   <h3 className="mn-card-title">{m.nome}</h3>
                   <p>
@@ -115,7 +115,7 @@ export default function DetalheDoEdital() {
                 </div>
               </article>
             ))}
-            <h3 className="mn-h3 mn-bloco">Nova modalidade</h3>
+            <h3 className="mn-h3 app-bloco">Nova modalidade</h3>
             <ModalidadeForm
               key={e.modalidades.length}
               prefixo="nova"

@@ -73,7 +73,7 @@ export function CabecalhoDePagina({
         {acao ? <div className="mn-page-header-actions">{acao}</div> : null}
       </div>
       {abas ? (
-        <nav aria-label={ariaAbas} className="mn-page-nav">
+        <nav aria-label={ariaAbas} className="app-page-nav">
           {abas.map((a) => (
             <Link
               key={a.href}

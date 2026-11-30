@@ -30,7 +30,7 @@ export default function ListaDeEditais() {
         ariaAbas="Editais e ações"
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <div className="mn-bloco">
+      <div className="app-bloco">
         {editais.dados && editais.dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum edital cadastrado" />
         ) : null}
@@ -67,7 +67,7 @@ export default function ListaDeEditais() {
           </div>
         ) : null}
       </div>
-      <section className="mn-bloco" aria-labelledby="titulo-novo-edital">
+      <section className="app-bloco" aria-labelledby="titulo-novo-edital">
         <h2 id="titulo-novo-edital" className="mn-h2">
           Novo edital
         </h2>

@@ -183,7 +183,7 @@ export default function DetalheDaAutorizacao() {
 
       {a ? (
         <>
-          <section className="mn-bloco" aria-labelledby="titulo-indicacoes">
+          <section className="app-bloco" aria-labelledby="titulo-indicacoes">
             <h2 id="titulo-indicacoes" className="mn-h2">
               Indicações
             </h2>
@@ -206,7 +206,7 @@ export default function DetalheDaAutorizacao() {
           </section>
 
           {indica && !a.encerradaEm ? (
-            <section className="mn-bloco" aria-labelledby="titulo-indicar">
+            <section className="app-bloco" aria-labelledby="titulo-indicar">
               <h2 id="titulo-indicar" className="mn-h2">
                 Indicar pessoa
               </h2>

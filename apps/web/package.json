@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint app src",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "ds:sync": "node scripts/gerar-ds.mjs"
   },
   "dependencies": {
     "@coworking/contratos": "workspace:*",

@@ -72,7 +72,7 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
           {/* Logotipo oficial branco (fundo azul da marca), como no modelo app-shell do DS PMM. */}
           <img
             className="mn-sidebar-logo"
-            src="/ds-pmm/logo/prefeitura-maringa-branco-horizontal.svg"
+            src="/ds-pmm/assets/logo/svg/prefeitura-maringa-branco-horizontal.svg"
             alt="Prefeitura de Maringá — Trabalhando por você"
             width={184}
             height={59}

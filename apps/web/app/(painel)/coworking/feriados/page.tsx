@@ -119,7 +119,7 @@ export default function Feriados() {
         </div>
       </form>
 
-      <div className="mn-bloco">
+      <div className="app-bloco">
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum feriado cadastrado" />
         ) : null}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="t d">
+  <title id="t">Família e sociedade</title>
+  <desc id="d">Ícone de apoio da simbologia oficial da Prefeitura de Maringá (Manual da Marca 2025, p. 16): União com a sociedade organizada, família, harmonia, viver bem.</desc>
+  <defs><clipPath id="q-familia"><rect width="100" height="100"/></clipPath></defs>
+  <g clip-path="url(#q-familia)">
+  <path data-role="fundo" fill="#429AA3" fill-rule="evenodd" d="M14.6 100L0 100L0 9.3C5 15.4 9.4 22.4 12.4 28.7C20.4 45.2 22.2 66.3 14.6 100"/>
+  <path data-role="fundo" fill="#429AA3" fill-rule="evenodd" d="M40.4 100L22.8 100C23.3 91.6 24.4 80.2 26.4 75.8C30.3 67.2 37.3 88.3 40.4 100"/>
+  <path data-role="fundo" fill="#429AA3" fill-rule="evenodd" d="M67.4 100L46.5 100C41.7 87.3 32 60.4 37 48.9C40.1 41.4 46.7 40.6 52.5 44C69.3 53.8 69.1 83.6 67.4 100"/>
+  <path data-role="fundo" fill="#429AA3" fill-rule="evenodd" d="M84.9 100L72.6 100C72.5 95.6 72.6 90.1 73.1 85.7C75.2 68.3 81.5 87.4 84.9 100"/>
+  <path data-role="detalhe" fill="#5CC6D0" fill-rule="evenodd" d="M0.5 0L100 0L100 100L90.8 100C85.8 86.6 75.3 59.1 81.2 58.3C82 58.1 97.7 58.9 97.1 55.4C97 54.3 93.6 53.9 92.2 53.6C76.3 49.4 46.5 36.1 29.2 24.4C19.9 18 7.3 9.2 0.5 0"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M31.9 2.8C26.9 2.8 22.8 7 22.8 12.1C22.8 17.3 26.9 21.4 31.9 21.4C36.9 21.4 40.9 17.3 40.9 12.1C40.9 7 36.9 2.8 31.9 2.8"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M72.4 28C68.5 28 65.3 31.2 65.3 35.3C65.3 39.3 68.5 42.6 72.4 42.6C76.4 42.6 79.5 39.3 79.5 35.3C79.5 31.2 76.4 28 72.4 28"/>
+  <path data-role="detalhe" fill="#B9E3E8" fill-rule="evenodd" d="M46.9 77.9C43 68.6 51.4 63.6 59.1 64C60.2 71.9 56.6 80.5 46.9 77.9"/>
+  <path data-role="fundo" fill="#429AA3" fill-rule="evenodd" d="M91.1 22.8C94 15.8 87.7 12.1 81.9 12.4C81.1 18.3 83.8 24.8 91.1 22.8"/>
+  </g>
+</svg>

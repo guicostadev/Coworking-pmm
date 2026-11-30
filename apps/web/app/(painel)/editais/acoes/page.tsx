@@ -85,7 +85,7 @@ export default function Acoes() {
         ariaAbas="Editais e ações"
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <div className="mn-bloco">
+      <div className="app-bloco">
         {acoes.dados && acoes.dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhuma ação cadastrada" />
         ) : null}
@@ -118,7 +118,7 @@ export default function Acoes() {
         ) : null}
       </div>
 
-      <section className="mn-bloco" aria-labelledby="titulo-nova-acao">
+      <section className="app-bloco" aria-labelledby="titulo-nova-acao">
         <h2 id="titulo-nova-acao" className="mn-h2">
           Nova ação
         </h2>

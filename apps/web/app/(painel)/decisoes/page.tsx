@@ -155,7 +155,7 @@ export default function Decisoes() {
 
       {ctx ? (
         <>
-          <section className="mn-bloco" aria-labelledby="titulo-historico">
+          <section className="app-bloco" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico" className="mn-h2">
               Histórico de {ctx.pessoa.nome}
             </h2>
@@ -332,7 +332,7 @@ export default function Decisoes() {
             ) : null}
           </section>
 
-          <section className="mn-bloco" aria-labelledby="titulo-nova">
+          <section className="app-bloco" aria-labelledby="titulo-nova">
             <h2 id="titulo-nova" className="mn-h2">
               Registrar decisão
             </h2>

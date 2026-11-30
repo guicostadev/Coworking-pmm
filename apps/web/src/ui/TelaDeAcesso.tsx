@@ -9,7 +9,7 @@ export function TelaDeAcesso({ children }: { children: ReactNode }) {
         <div>
           <img
             className="mn-logo mn-auth-logo"
-            src="/ds-pmm/logo/prefeitura-maringa-branco-horizontal.svg"
+            src="/ds-pmm/assets/logo/svg/prefeitura-maringa-branco-horizontal.svg"
             alt="Prefeitura de Maringá — Trabalhando por você"
             width={275}
             height={88}

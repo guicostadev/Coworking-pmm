@@ -77,7 +77,7 @@ export default function Organizacoes() {
           </button>
         </div>
       </form>
-      <div className="mn-bloco">
+      <div className="app-bloco">
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhuma organização encontrada" />
         ) : null}
@@ -111,7 +111,7 @@ export default function Organizacoes() {
       </div>
 
       {podeUsar(eu, 'cadastrar_pessoas') ? (
-        <section className="mn-bloco" aria-labelledby="titulo-nova-org">
+        <section className="app-bloco" aria-labelledby="titulo-nova-org">
           <h2 id="titulo-nova-org" className="mn-h2">
             Cadastrar organização
           </h2>

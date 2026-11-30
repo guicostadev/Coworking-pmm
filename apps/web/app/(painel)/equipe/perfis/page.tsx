@@ -99,7 +99,7 @@ export default function Perfis() {
         </div>
       ) : null}
 
-      <section className="mn-bloco" aria-labelledby="titulo-perfil">
+      <section className="app-bloco" aria-labelledby="titulo-perfil">
         <h2 id="titulo-perfil" className="mn-h2">
           {editando ? `Editar perfil ${editando.nome}` : 'Novo perfil'}
         </h2>

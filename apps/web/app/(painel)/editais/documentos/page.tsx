@@ -90,13 +90,13 @@ export default function Documentos() {
         </div>
       ) : null}
       {dados ? (
-        <ul className="mn-bloco">
+        <ul className="app-bloco">
           <Vigente rotulo="Regimento" doc={dados.REGIMENTO} />
           <Vigente rotulo="Termo de autorização" doc={dados.TERMO_AUTORIZACAO} />
         </ul>
       ) : null}
 
-      <section className="mn-bloco" aria-labelledby="titulo-nova-versao">
+      <section className="app-bloco" aria-labelledby="titulo-nova-versao">
         <h2 id="titulo-nova-versao" className="mn-h2">
           Publicar nova versão
         </h2>

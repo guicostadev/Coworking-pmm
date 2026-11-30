@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="t d">
+  <title id="t">Qualidade de vida</title>
+  <desc id="d">Ícone de apoio da simbologia oficial da Prefeitura de Maringá (Manual da Marca 2025, p. 16): Qualidade de vida, sentir-se bem, harmonia com a natureza.</desc>
+  <defs><clipPath id="q-qualidade-vida"><rect width="100" height="100"/></clipPath></defs>
+  <g clip-path="url(#q-qualidade-vida)">
+  <path data-role="fundo" fill="#56A34F" fill-rule="evenodd" d="M26.6 100L0 100L0 36.6C40.5 41.8 37.7 70.7 26.6 100"/>
+  <path data-role="detalhe" fill="#C6D93C" fill-rule="evenodd" d="M55.3 100L36.2 100C37.5 95.1 39.4 90.5 41.9 87.1C49.5 76.3 53.7 86.8 55.3 100"/>
+  <path data-role="detalhe" fill="#91BB48" fill-rule="evenodd" d="M100 23.2L100 100L65.2 100C56.4 59.4 58 36.1 100 23.2"/>
+  <path data-role="detalhe" fill="#C6D93C" fill-rule="evenodd" d="M0 0L100 0L100 14.8C87.3 21.2 68.8 27.8 48.3 30.6C33.1 32.6 14.6 32.1 0 28.9Z"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M44.7 3.7C50.9 3.7 56 8.8 56 15C56 21.3 50.9 26.4 44.7 26.4C38.4 26.4 33.3 21.3 33.3 15C33.3 8.8 38.4 3.7 44.7 3.7"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M71.4 72.2C67.1 54.4 83.6 47.7 97.2 50.5C97 65 88.2 79.5 71.4 72.2"/>
+  <path data-role="detalhe" fill="#C6D93C" fill-rule="evenodd" d="M17.3 66.4C8.4 71.1 2.7 63.2 2.4 55.5C10.1 53.7 19 56.5 17.3 66.4"/>
+  </g>
+</svg>

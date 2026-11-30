@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
-import '../src/ui/ds-pmm/tokens.css';
-import '../src/ui/ds-pmm/fonts.css';
-import '../src/ui/ds-pmm/bundle.css';
+// Ordem oficial do pacote: fontes, tokens, componentes e (opcional) simbologia.
+import '../src/ui/ds-pmm/css/fonts.css';
+import '../src/ui/fonts/made-tommy.css'; // Made Tommy com arquivos (depois do fonts.css do pacote, que só usa local())
+import '../src/ui/ds-pmm/tokens/tokens.css';
+import '../src/ui/ds-pmm/css/maringa-ds.css';
+import '../src/ui/ds-pmm/css/maringa-ds-simbologia.css';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -20,7 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Pular para o conteúdo
         </a>
         {children}
-        <Script src="/ds-pmm/bundle.js" strategy="afterInteractive" />
+        <Script src="/ds-pmm/js/maringa-ds.js" strategy="afterInteractive" />
       </body>
     </html>
   );

@@ -80,7 +80,7 @@ export default function FichaDaPessoa() {
               style={{ objectFit: 'cover', borderRadius: 'var(--radius-md)' }}
             />
           ) : null}
-          <dl className="mn-bloco">
+          <dl className="app-bloco">
             <dt>Situação de acesso</dt>
             <dd>
               <SituacaoDeAcesso pessoa={p} />
@@ -122,7 +122,7 @@ export default function FichaDaPessoa() {
             </p>
           ) : null}
 
-          <section className="mn-bloco" aria-labelledby="titulo-vinculos">
+          <section className="app-bloco" aria-labelledby="titulo-vinculos">
             <h2 id="titulo-vinculos" className="mn-h2">
               Organizações
             </h2>
@@ -140,7 +140,7 @@ export default function FichaDaPessoa() {
           </section>
 
           {p.menor ? (
-            <section className="mn-bloco" aria-labelledby="titulo-termo">
+            <section className="app-bloco" aria-labelledby="titulo-termo">
               <h2 id="titulo-termo" className="mn-h2">
                 Termo do responsável
               </h2>

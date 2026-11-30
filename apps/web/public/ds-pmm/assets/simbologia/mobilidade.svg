@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="t d">
+  <title id="t">Mobilidade e lazer</title>
+  <desc id="d">Ícone de apoio da simbologia oficial da Prefeitura de Maringá (Manual da Marca 2025, p. 16): Contato com a natureza, ciclovias, mobilidade, lazer.</desc>
+  <defs><clipPath id="q-mobilidade"><rect width="100" height="100"/></clipPath></defs>
+  <g clip-path="url(#q-mobilidade)">
+  <path data-role="fundo" fill="#7A75B5" fill-rule="evenodd" d="M78.9 61.8C81.7 55.4 91.2 52.6 95.5 48.8C100 44.8 93.6 38.8 91.2 35.7C91 35.7 76.2 43.2 73.4 44.1C67.7 46 63.5 46.9 60.4 47.3C60.6 50.1 60.5 52.9 60.3 55.7C65.1 58.1 71.8 60.2 78.9 61.8"/>
+  <path data-role="detalhe" fill="#6560A9" fill-rule="evenodd" d="M59.2 100L27.8 100C26.5 97.5 25.7 94.5 25.7 91.4C25.7 86.5 27.7 82 30.9 78.8C34.1 75.6 38.6 73.6 43.5 73.6C45.2 73.6 46.8 73.8 48.3 74.2C45.8 80.7 42.8 86.5 39.9 91.1C38.9 92.9 39.4 95.2 41.2 96.2C42.9 97.3 45.2 96.7 46.3 95C49.2 90.2 52.3 84.2 54.9 77.6C55.3 78 55.8 78.4 56.2 78.8C59.4 82 61.4 86.5 61.4 91.4C61.4 94.5 60.6 97.5 59.2 100"/>
+  <path data-role="fundo" fill="#7A75B5" fill-rule="evenodd" d="M100 91.5L100 100L67.4 100C68.3 97.3 68.9 94.4 68.9 91.4C68.9 84.4 66 78.1 61.4 73.5C60.2 72.3 58.9 71.2 57.4 70.3C57.6 69.5 57.8 68.8 58 68.1C58.6 66 59.1 63.7 59.5 61.5C64.7 63.8 71.3 65.8 78.1 67.4C78.2 68.2 78.4 69 78.7 69.9C79.9 73.7 91.9 87 100 91.5"/>
+  <path data-role="fundo" fill="#7A75B5" fill-rule="evenodd" d="M100 70.6L100 82.1C95.8 77.9 91.1 73.2 89.8 69.5C93.3 70.1 96.7 70.4 100 70.6"/>
+  <path data-role="fundo" fill="#7A75B5" fill-rule="evenodd" d="M100 61.2L100 65.1C97.5 64.9 94.9 64.6 92.3 64.3C94.1 63.4 96.7 62.7 100 61.2"/>
+  <path data-role="detalhe" fill="#9D98CA" fill-rule="evenodd" d="M0 0L100 0L100 24.4C95.6 20.9 90.7 20 86.8 24.5C83.5 28.3 78.6 32.8 59.1 40.8C58.3 39.9 57.1 39.5 55.9 39.6C53.9 39.9 52.5 41.7 52.7 43.8C53.7 51.3 52.8 59 50.8 66.2C50.8 66.5 50.7 66.8 50.6 67.1C48.4 66.5 46 66.1 43.5 66.1C36.6 66.1 30.2 69 25.7 73.5C21.1 78.1 18.2 84.4 18.2 91.4C18.2 94.4 18.8 97.3 19.7 100L0 100Z"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M43.3 36.8C42.7 38.7 38.4 42.7 36.3 42.7L31 35.6C28.9 36.1 25.8 37.5 22.4 37.2C12.6 36.3 13.1 27 13 20.2L11.4 17L14.5 16.6C14.7 16.1 17.1 13.4 21.5 15.3C26.8 17.6 31 26 33.6 28.8C35.8 31.1 42.1 34.8 43.3 36.8"/>
+  <path data-role="detalhe" fill="#6560A9" fill-rule="evenodd" d="M40.2 14.5C40.2 28 24.7 33.1 20.9 22.4C26 20.1 33.5 17.9 40.2 14.5"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M80.8 1.4C74.9 1.4 70.2 6.2 70.2 12.2C70.2 18.2 74.9 23 80.8 23C86.6 23 91.3 18.2 91.3 12.2C91.3 6.2 86.6 1.4 80.8 1.4"/>
+  <path data-role="detalhe" fill="#D0CEE7" fill-rule="evenodd" d="M7.9 63.8C5.1 52.4 15.7 48.1 24.4 49.9C24.3 59.2 18.7 68.5 7.9 63.8"/>
+  </g>
+</svg>

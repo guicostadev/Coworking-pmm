@@ -111,7 +111,7 @@ export function MudancasDaAutorizacao({ autorizacao: a, aoMudar }: Props) {
   if (a.encerradaEm) return null;
 
   return (
-    <section className="mn-bloco" aria-labelledby="titulo-mudancas">
+    <section className="app-bloco" aria-labelledby="titulo-mudancas">
       <h2 id="titulo-mudancas" className="mn-h2">
         Mudanças na autorização
       </h2>

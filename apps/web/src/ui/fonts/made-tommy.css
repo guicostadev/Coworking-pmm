@@ -1,0 +1,28 @@
+/* Made Tommy (fonte oficial da marca, Manual p. 15) — pesos 300, 500 e 700.
+   ATENÇÃO: estes arquivos são da versão "PERSONAL_USE". Uso aplicado por decisão do responsável do projeto;
+   a licença para uso digital institucional deve ser obtida com a SECOM. Quando chegarem os arquivos
+   licenciados, substitua os .woff2 desta pasta mantendo os nomes.
+
+   Fica FORA de ui/ds-pmm/ de propósito: `pnpm ds:sync` apaga e recria aquela pasta. Este CSS é importado
+   depois do fonts.css do pacote, e a última @font-face de mesma família e peso vence (a do pacote só usa local()). */
+@font-face {
+  font-family: 'Made Tommy';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('./made-tommy/made-tommy-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Made Tommy';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./made-tommy/made-tommy-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Made Tommy';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./made-tommy/made-tommy-700.woff2') format('woff2');
+}

@@ -107,7 +107,7 @@ export default function Funcionamento() {
         </div>
       ) : null}
 
-      <section className="mn-bloco" aria-labelledby="titulo-vigente">
+      <section className="app-bloco" aria-labelledby="titulo-vigente">
         <h2 id="titulo-vigente" className="mn-h2">
           Horário em vigor
         </h2>
@@ -182,7 +182,7 @@ export default function Funcionamento() {
         ) : null}
       </section>
 
-      <section className="mn-bloco" aria-labelledby="titulo-novo-horario">
+      <section className="app-bloco" aria-labelledby="titulo-novo-horario">
         <h2 id="titulo-novo-horario" className="mn-h2">
           Definir novo horário
         </h2>
@@ -274,7 +274,7 @@ export default function Funcionamento() {
         </form>
       </section>
 
-      <section className="mn-bloco" aria-labelledby="titulo-excecao">
+      <section className="app-bloco" aria-labelledby="titulo-excecao">
         <h2 id="titulo-excecao" className="mn-h2">
           Exceção em uma data
         </h2>

@@ -82,7 +82,7 @@ export default function Programas() {
           </button>
         </div>
       </form>
-      <div className="mn-bloco">
+      <div className="app-bloco">
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum programa cadastrado" />
         ) : null}

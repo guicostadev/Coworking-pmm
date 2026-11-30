@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="t d">
+  <title id="t">Segurança</title>
+  <desc id="d">Ícone de apoio da simbologia oficial da Prefeitura de Maringá (Manual da Marca 2025, p. 16): Segurança, cuidados, ambiente de paz.</desc>
+  <defs><clipPath id="q-seguranca"><rect width="100" height="100"/></clipPath></defs>
+  <g clip-path="url(#q-seguranca)">
+  <path data-role="fundo" fill="#008DCD" fill-rule="evenodd" d="M0 0L101.4 0L101.4 22.9L93.3 22.9L93.3 31.8L101.4 31.8L101.4 33.7L89.8 33.7C77.7 33.7 71.5 45.2 71.5 54.7C64.8 56.3 59.1 64.3 59.2 72.2L59.4 100L46.9 100L47 96.5C51.6 96.8 49 63.2 48.6 57.9C74.7 44.8 57.1 23.8 45.7 20.6C41.2 19.3 33.3 18.7 28.1 21.8C13.9 30.4 9.2 43.8 27.7 57.6L26.3 57.5C25.4 57.4 24.6 58.1 24.6 59L24 67.7C24 68.5 24.7 69.3 25.6 69.4L27.5 69.5C27 72.1 26.5 74.8 26.1 77.4C25 85.2 20.4 94.9 24.4 95.6L23.5 100L0 100Z"/>
+  <path data-role="fundo" fill="#008DCD" fill-rule="evenodd" d="M49.5 30.4C49.5 35.8 49.1 44.7 48 52.8C55.6 48.4 61.1 39.5 49.5 30.4"/>
+  <path data-role="fundo" fill="#008DCD" fill-rule="evenodd" d="M29.5 52.3C19.1 44.6 18.9 35.3 28.1 30.5C28.7 34.9 29.9 49.4 29.5 52.3"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M30.2 11.2C30.8 15.5 34.4 18.8 38.8 18.8C43.7 18.8 47.6 14.9 47.6 10C47.6 9.3 47.5 8.6 47.3 7.9C45 8.1 42.6 8.5 40.2 8.9C36.6 9.5 33.1 10.3 30.2 11.2"/>
+  <path data-role="detalhe" fill="#75D1F6" fill-rule="evenodd" d="M38.8 1.1C34.2 1.1 30.5 4.8 30.1 9.4C33 8.5 36.4 7.8 39.9 7.2C41.1 7 43.9 6.6 46.8 6.2C48.5 6 50.8 5.5 51.8 5C55.2 3.2 45.3 4 45.2 4C43.6 2 41.5 1.1 38.8 1.1"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M63.9 19.6C60.1 10.4 68.4 5.5 76.1 5.9C77.2 13.6 73.6 22.1 63.9 19.6"/>
+  <path data-role="detalhe" fill="#48C8F4" fill-rule="evenodd" d="M19.4 76.6C24.7 64 13.2 57.2 2.6 57.7C1.1 68.4 6 80.1 19.4 76.6"/>
+  <path data-role="detalhe" fill="#00AFEF" fill-rule="evenodd" d="M86.1 75.7L72.2 75.7C69.5 75.7 67.4 73.7 67.4 71.2C67.4 66.3 73.3 66.6 75.7 66.6C85.5 66.6 86.1 71.2 86.1 75.7"/>
+  <path data-role="detalhe" fill="#75D1F6" fill-rule="evenodd" d="M85.5 22.9L91.5 22.9L91.5 31.8L85.5 31.8C84.6 31.8 83.8 31 83.8 30.1L83.8 24.6C83.8 23.7 84.6 22.9 85.5 22.9"/>
+  <path data-role="detalhe" fill="#0076B9" fill-rule="evenodd" d="M39.5 100L30.8 100L31.5 96.4C32.3 96.2 33.2 96.5 33.9 94.3C36.2 87 37.7 69.3 38.8 64.6C40.1 70 38.2 86.8 38.3 93.9C38.4 96.1 39.4 96.3 39.8 96.3Z"/>
+  <path data-role="detalhe" fill="#0076B9" fill-rule="evenodd" d="M101.4 88.8L101.4 100L76.2 100L76.2 88.8Z"/>
+  <path data-role="detalhe" fill="#0076B9" fill-rule="evenodd" d="M101.4 37L101.4 52.9C92.9 53.1 84.3 53.5 75.6 54.2C75.6 47.1 80 37.1 90.6 37.1Z"/>
+  </g>
+</svg>

@@ -98,7 +98,7 @@ export default function Espacos() {
         </div>
       </form>
 
-      <div className="mn-bloco">
+      <div className="app-bloco">
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum espaço cadastrado" />
         ) : null}

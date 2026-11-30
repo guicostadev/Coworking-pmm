@@ -1,0 +1,41 @@
+/*
+  Maringá Design System — fontes locais (v1.5.0)
+  Carregue ANTES de tokens.css. Não depende de internet (funciona em intranet).
+
+  Família oficial: MADE TOMMY (Manual da Marca 2025, p.13), pesos Light (300), Medium (500) e Bold (700),
+  usada em toda a interface pelos tokens --font-head, --font-body e --font-brand.
+
+  ATENÇÃO — ARQUIVOS PENDENTES: os .woff2 licenciados da Made Tommy ainda NÃO estão em fonts/.
+  Peça-os à SECOM (licença para uso digital) e salve como:
+    fonts/made-tommy/made-tommy-300.woff2
+    fonts/made-tommy/made-tommy-500.woff2
+    fonts/made-tommy/made-tommy-700.woff2
+  Depois, em cada @font-face abaixo, troque a linha `src` pela versão comentada com url(). Nenhum HTML muda.
+  Enquanto isso, os @font-face usam só local(): a Made Tommy aparece em quem a tem instalada, sem
+  nenhum erro 404. Sem ela, a pilha dos tokens cai para a Plus Jakarta Sans (sans-serif geométrica,
+  se instalada) e por fim para a Inter, empacotada aqui (pesos 400 a 700).
+
+  Baloo 2: substituta usada até a v1.4 em --font-brand. Os tokens não a usam mais; o @font-face
+  continua só por compatibilidade e sai na próxima versão major.
+
+  Licença das fontes empacotadas: SIL Open Font License 1.1 (ver OFL.txt em fonts/inter e fonts/baloo-2).
+*/
+
+/* Made Tommy — família oficial da marca */
+@font-face{font-family:'Made Tommy'; font-style:normal; font-weight:300; font-display:swap; src:local('Made Tommy Light'), local('MadeTommy-Light');}
+/* src:url('../fonts/made-tommy/made-tommy-300.woff2') format('woff2'), local('Made Tommy Light'), local('MadeTommy-Light'); */
+@font-face{font-family:'Made Tommy'; font-style:normal; font-weight:500; font-display:swap; src:local('Made Tommy Medium'), local('MadeTommy-Medium');}
+/* src:url('../fonts/made-tommy/made-tommy-500.woff2') format('woff2'), local('Made Tommy Medium'), local('MadeTommy-Medium'); */
+@font-face{font-family:'Made Tommy'; font-style:normal; font-weight:700; font-display:swap; src:local('Made Tommy Bold'), local('MadeTommy-Bold');}
+/* src:url('../fonts/made-tommy/made-tommy-700.woff2') format('woff2'), local('Made Tommy Bold'), local('MadeTommy-Bold'); */
+
+/* Inter — reserva empacotada */
+@font-face{font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url('../fonts/inter/inter-400.woff2') format('woff2');}
+@font-face{font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/inter/inter-500.woff2') format('woff2');}
+@font-face{font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url('../fonts/inter/inter-600.woff2') format('woff2');}
+@font-face{font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/inter/inter-700.woff2') format('woff2');}
+
+/* Baloo 2 — legado (não usada pelos tokens desde a v1.5) */
+@font-face{font-family:'Baloo 2'; font-style:normal; font-weight:600; font-display:swap; src:url('../fonts/baloo-2/baloo-2-600.woff2') format('woff2');}
+@font-face{font-family:'Baloo 2'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/baloo-2/baloo-2-700.woff2') format('woff2');}
+@font-face{font-family:'Baloo 2'; font-style:normal; font-weight:800; font-display:swap; src:url('../fonts/baloo-2/baloo-2-800.woff2') format('woff2');}

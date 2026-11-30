@@ -82,7 +82,7 @@ export default function FichaDaOrganizacao() {
 
       {o ? (
         <>
-          <section className="mn-bloco" aria-labelledby="titulo-vinculos-org">
+          <section className="app-bloco" aria-labelledby="titulo-vinculos-org">
             <h2 id="titulo-vinculos-org" className="mn-h2">
               Pessoas vinculadas
             </h2>
@@ -136,7 +136,7 @@ export default function FichaDaOrganizacao() {
           </section>
 
           {edita ? (
-            <section className="mn-bloco" aria-labelledby="titulo-vincular">
+            <section className="app-bloco" aria-labelledby="titulo-vincular">
               <h2 id="titulo-vincular" className="mn-h2">
                 Vincular pessoa
               </h2>

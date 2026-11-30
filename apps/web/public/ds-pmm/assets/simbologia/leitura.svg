@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="t d">
+  <title id="t">Leitura e cultura</title>
+  <desc id="d">Ícone de apoio da simbologia oficial da Prefeitura de Maringá (Manual da Marca 2025, p. 16): Leitura, cultura, informação, tranquilidade.</desc>
+  <defs><clipPath id="q-leitura"><rect width="100" height="100"/></clipPath></defs>
+  <g clip-path="url(#q-leitura)">
+  <path data-role="fundo" fill="#0081BE" fill-rule="evenodd" d="M64.6 100L18.1 100C18.6 90.5 23.6 75.4 28 70.4C30.5 67.5 34.2 70 38.3 74.3C45.5 82 54 95.2 64.6 100"/>
+  <path data-role="fundo" fill="#0081BE" fill-rule="evenodd" d="M100 59.3L100 100L80.5 100C81.6 99.5 82.8 98.8 84 98C92.7 92.4 98.7 77.7 100 59.3"/>
+  <path data-role="detalhe" fill="#00AFEF" fill-rule="evenodd" d="M0 0L100 0L100 45.7C97 14.1 68.7 49.3 53.9 49.9C49.3 50.1 44.9 47.5 45.4 38.8C46.7 33.5 41.2 28.6 39.3 35.3C38 44.9 39.6 53.3 43.4 57.5C49.5 64.4 61.4 62.3 76.3 53.3C76.3 71.2 67.8 81.3 52.2 68.8C41.1 59.8 31.6 44.2 22.2 53.2C17.8 57.4 14.7 84.7 0 97.6Z"/>
+  <path data-role="detalhe" fill="#0084C7" fill-rule="evenodd" d="M51.8 46.3L51.8 46.3L64.6 39.1L44.1 10.3L29.7 24.2L29.5 24.4C37.6 32.4 44 38.7 51.8 46.3"/>
+  <path data-role="silhueta" fill="#FFFFFF" fill-rule="evenodd" d="M78.7 6.8C85.5 6.8 91 12.5 91 19.5C91 26.4 85.5 32.1 78.7 32.1C71.9 32.1 66.4 26.4 66.4 19.5C66.4 12.5 71.9 6.8 78.7 6.8"/>
+  <path data-role="detalhe" fill="#91D8F7" fill-rule="evenodd" d="M23.8 43.2C26.6 31.8 16.1 27.6 7.4 29.4C7.5 38.6 13.1 47.9 23.8 43.2"/>
+  </g>
+</svg>

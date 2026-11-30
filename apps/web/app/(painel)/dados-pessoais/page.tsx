@@ -119,7 +119,7 @@ export default function DadosPessoais() {
       />
 
       {pessoa && imagem ? (
-        <section className="mn-bloco" aria-labelledby="titulo-imagem">
+        <section className="app-bloco" aria-labelledby="titulo-imagem">
           <h2 id="titulo-imagem" className="mn-h2">
             Uso de imagem de {pessoa.nome}
           </h2>
@@ -194,7 +194,7 @@ export default function DadosPessoais() {
       ) : null}
 
       {pessoa && exporta ? (
-        <section className="mn-bloco" aria-labelledby="titulo-requisicoes">
+        <section className="app-bloco" aria-labelledby="titulo-requisicoes">
           <h2 id="titulo-requisicoes" className="mn-h2">
             Requisições do titular
           </h2>

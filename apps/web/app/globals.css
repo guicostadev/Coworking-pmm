@@ -2,17 +2,17 @@
 html {
   background: var(--surface-sunken);
 }
-.mn-page-nav {
+.app-page-nav {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
-.mn-page-nav [aria-current='page'] {
+.app-page-nav [aria-current='page'] {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 /* O espaçamento entre blocos vem do `gap` de `.mn-app-content`; nada de margem extra aqui. */
-.mn-bloco {
+.app-bloco {
   min-width: 0;
 }
 
@@ -24,19 +24,19 @@ html {
 }
 
 /* Terminal de aceite: mobile-first, alvos grandes e uma coluna. */
-.mn-terminal {
+.app-terminal {
   max-width: 40rem;
   margin-inline: auto;
 }
-.mn-terminal .mn-btn,
-.mn-terminal .mn-input {
+.app-terminal .mn-btn,
+.app-terminal .mn-input {
   min-height: 48px;
 }
-.mn-terminal .mn-form-actions {
+.app-terminal .mn-form-actions {
   flex-direction: column;
 }
 @media (min-width: 40rem) {
-  .mn-terminal .mn-form-actions {
+  .app-terminal .mn-form-actions {
     flex-direction: row;
   }
 }
