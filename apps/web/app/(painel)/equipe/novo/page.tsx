@@ -5,7 +5,8 @@ import { useState, type FormEvent } from 'react';
 import { mensagemDeErro } from '../../../../src/api-cliente';
 import { criarServidor, listarPerfis } from '../../../../src/api-cliente/equipe';
 import { Alerta } from '../../../../src/ui/Alerta';
-import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
+import { guardarAviso } from '../../../../src/ui/aviso';
+import { BarraDoFormulario, CabecalhoDoFormulario } from '../../../../src/ui/PaginaDeFormulario';
 import { Campo } from '../../../../src/ui/Campo';
 import { useCarregar } from '../../../../src/ui/useCarregar';
 
@@ -29,6 +30,7 @@ export default function NovoServidor() {
     setEnviando(true);
     try {
       await criarServidor({ usuario, nome, email, perfis: marcados });
+      guardarAviso('Servidor criado. A senha provisória foi enviada por e-mail.');
       router.push('/equipe');
     } catch (e2) {
       setErro(mensagemDeErro(e2));
@@ -39,14 +41,10 @@ export default function NovoServidor() {
 
   return (
     <>
-      <CabecalhoDePagina
+      <CabecalhoDoFormulario
         titulo="Novo servidor"
-        trilha={[
-          { rotulo: 'Início', href: '/painel' },
-          { rotulo: 'Equipe', href: '/equipe' },
-          { rotulo: 'Novo servidor' },
-        ]}
         descricao="A senha provisória é enviada ao e-mail da pessoa, que deve trocá-la no primeiro acesso."
+        lista={{ rotulo: 'Equipe', href: '/equipe' }}
       />
       {(erro ?? perfis.erro) ? <Alerta>{erro ?? perfis.erro}</Alerta> : null}
       <form className="mn-card mn-form" onSubmit={enviar} aria-label="Dados do servidor">
@@ -90,16 +88,7 @@ export default function NovoServidor() {
             </label>
           ))}
         </fieldset>
-        <div className="mn-form-actions">
-          <button
-            type="submit"
-            className="mn-btn mn-btn-primary"
-            disabled={enviando}
-            aria-busy={enviando}
-          >
-            Criar servidor
-          </button>
-        </div>
+        <BarraDoFormulario voltarHref="/equipe" rotuloSalvar="Criar servidor" enviando={enviando} />
       </form>
     </>
   );

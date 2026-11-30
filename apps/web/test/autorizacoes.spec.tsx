@@ -18,6 +18,7 @@ vi.mock('next/link', () => ({
 
 import Autorizacoes from '../app/(painel)/autorizacoes/page';
 import Detalhe from '../app/(painel)/autorizacoes/[id]/page';
+import Indicar from '../app/(painel)/autorizacoes/[id]/indicar/page';
 import Emitir from '../app/(painel)/autorizacoes/nova/page';
 import Recepcao from '../app/(painel)/recepcao/page';
 import type { Eu } from '../src/api-cliente/auth';
@@ -143,7 +144,7 @@ describe('telas de autorização e recepção', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Indicação recusada');
   });
 
-  it('detalhe: quem emite indica uma pessoa encontrada', async () => {
+  it('indicar: quem emite indica uma pessoa encontrada e vê o erro da API', async () => {
     const chamadas = api({
       'GET /autorizacoes/a1': { corpo: { ...autorizacao, indicacoes: [] } },
       'GET /pessoas': pagina([{ ...pessoa, id: 'p9', nome: 'Joana' }]),
@@ -157,7 +158,7 @@ describe('telas de autorização e recepção', () => {
         },
       },
     });
-    comEu(['consultar_situacao', 'emitir_autorizacao'], <Detalhe />);
+    comEu(['consultar_situacao', 'emitir_autorizacao'], <Indicar />);
     await userEvent.type(await screen.findByLabelText(/Buscar pessoa a indicar/), 'joana');
     await userEvent.click(screen.getByRole('button', { name: 'Procurar pessoa a indicar' }));
     await userEvent.selectOptions(await screen.findByLabelText('Pessoa a indicar'), 'p9');
@@ -168,6 +169,17 @@ describe('telas de autorização e recepção', () => {
     expect(JSON.parse(chamadas.find((c) => c.metodo === 'POST')!.corpo!)).toEqual({
       pessoaId: 'p9',
     });
+    expect(ir).not.toHaveBeenCalled();
+  });
+
+  it('detalhe: a indicação é uma tela própria, aberta por um botão do bloco', async () => {
+    api({ 'GET /autorizacoes/a1': { corpo: { ...autorizacao, indicacoes: [] } } });
+    comEu(['consultar_situacao', 'emitir_autorizacao'], <Detalhe />);
+    expect(await screen.findByRole('link', { name: 'Indicar pessoa' })).toHaveAttribute(
+      'href',
+      '/autorizacoes/a1/indicar',
+    );
+    expect(screen.queryByLabelText(/Buscar pessoa a indicar/)).not.toBeInTheDocument();
   });
 
   it('emissão: usa as opções de emissão e vai ao detalhe', async () => {

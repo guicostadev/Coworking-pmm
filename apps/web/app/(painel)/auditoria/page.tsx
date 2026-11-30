@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { consultarAuditoria } from '../../../src/api-cliente/equipe';
 import { Alerta } from '../../../src/ui/Alerta';
+import { BlocoDaListagem } from '../../../src/ui/BlocoDaListagem';
 import { CabecalhoDePagina } from '../../../src/ui/CabecalhoDePagina';
 import { EstadoVazio } from '../../../src/ui/EstadoVazio';
+import { Filtros } from '../../../src/ui/Filtros';
 import { Campo } from '../../../src/ui/Campo';
 import { useCarregar } from '../../../src/ui/useCarregar';
 
@@ -35,11 +37,17 @@ export default function Auditoria() {
         descricao="Quem fez o quê e quando, do mais recente ao mais antigo."
       />
       {erro ? <Alerta>{erro}</Alerta> : null}
-      <form
-        className="mn-form"
-        role="search"
-        aria-label="Filtros do log"
-        onSubmit={(e) => e.preventDefault()}
+      <Filtros
+        rotulo="Filtros do log"
+        aoEnviar={(e) => e.preventDefault()}
+        aoLimpar={() => {
+          setAcao('');
+          setEntidade('');
+          setDe('');
+          setAte('');
+          setPagina(1);
+        }}
+        rotuloDoBotao="Filtrar"
       >
         <Campo
           id="aud-acao"
@@ -55,65 +63,67 @@ export default function Auditoria() {
         />
         <Campo id="aud-de" rotulo="De" type="date" value={de} onChange={filtrar(setDe)} />
         <Campo id="aud-ate" rotulo="Até" type="date" value={ate} onChange={filtrar(setAte)} />
-      </form>
-      {dados && dados.itens.length === 0 ? (
-        <EstadoVazio titulo="Nenhum registro para esses filtros" />
-      ) : null}
-      {dados && dados.itens.length > 0 ? (
-        <>
-          <div className="mn-table-wrap">
-            <table className="mn-table">
-              <caption className="mn-visually-hidden">Registros de auditoria</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Quando</th>
-                  <th scope="col">Quem</th>
-                  <th scope="col">Ação</th>
-                  <th scope="col">Entidade</th>
-                  <th scope="col">Detalhes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dados.itens.map((r) => (
-                  <tr key={r.id}>
-                    <td>{quando(r.ocorridoEm)}</td>
-                    <td>{r.servidor?.nome ?? r.ator}</td>
-                    <td>{r.acao}</td>
-                    <td>{r.entidade}</td>
-                    <td>
-                      <details>
-                        <summary>Ver antes e depois</summary>
-                        <pre>{JSON.stringify({ antes: r.antes, depois: r.depois }, null, 2)}</pre>
-                      </details>
-                    </td>
+      </Filtros>
+      <BlocoDaListagem id="lista-auditoria" titulo="Registros de auditoria">
+        {dados && dados.itens.length === 0 ? (
+          <EstadoVazio titulo="Nenhum registro para esses filtros" />
+        ) : null}
+        {dados && dados.itens.length > 0 ? (
+          <>
+            <div className="mn-table-wrap">
+              <table className="mn-table">
+                <caption className="mn-visually-hidden">Registros de auditoria</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Quando</th>
+                    <th scope="col">Quem</th>
+                    <th scope="col">Ação</th>
+                    <th scope="col">Entidade</th>
+                    <th scope="col">Detalhes</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <nav aria-label="Páginas do log">
-            <button
-              type="button"
-              className="mn-btn mn-btn-sm mn-btn-outline"
-              disabled={pagina <= 1}
-              onClick={() => setPagina(pagina - 1)}
-            >
-              Anterior
-            </button>{' '}
-            <span>
-              Página {pagina} de {paginas}
-            </span>{' '}
-            <button
-              type="button"
-              className="mn-btn mn-btn-sm mn-btn-outline"
-              disabled={pagina >= paginas}
-              onClick={() => setPagina(pagina + 1)}
-            >
-              Próxima
-            </button>
-          </nav>
-        </>
-      ) : null}
+                </thead>
+                <tbody>
+                  {dados.itens.map((r) => (
+                    <tr key={r.id}>
+                      <td>{quando(r.ocorridoEm)}</td>
+                      <td>{r.servidor?.nome ?? r.ator}</td>
+                      <td>{r.acao}</td>
+                      <td>{r.entidade}</td>
+                      <td>
+                        <details>
+                          <summary>Ver antes e depois</summary>
+                          <pre>{JSON.stringify({ antes: r.antes, depois: r.depois }, null, 2)}</pre>
+                        </details>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <nav aria-label="Páginas do log">
+              <button
+                type="button"
+                className="mn-btn mn-btn-sm mn-btn-outline"
+                disabled={pagina <= 1}
+                onClick={() => setPagina(pagina - 1)}
+              >
+                Anterior
+              </button>{' '}
+              <span>
+                Página {pagina} de {paginas}
+              </span>{' '}
+              <button
+                type="button"
+                className="mn-btn mn-btn-sm mn-btn-outline"
+                disabled={pagina >= paginas}
+                onClick={() => setPagina(pagina + 1)}
+              >
+                Próxima
+              </button>
+            </nav>
+          </>
+        ) : null}
+      </BlocoDaListagem>
     </>
   );
 }

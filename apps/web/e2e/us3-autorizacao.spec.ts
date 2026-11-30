@@ -145,10 +145,13 @@ test.describe('US3 — autorização, aprovação, aceite no terminal e recepç�
     ).toBeVisible();
     const urlDaAutorizacao = page.url();
 
+    await page.getByRole('link', { name: 'Indicar pessoa' }).click();
+    await expect(page).toHaveURL(/\/autorizacoes\/[^/]+\/indicar$/);
     await page.getByLabel(/Buscar pessoa a indicar/).fill(nome);
     await page.getByRole('button', { name: 'Procurar pessoa a indicar' }).click();
     await page.getByLabel('Pessoa a indicar', { exact: true }).selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Indicar', exact: true }).click();
+    await expect(page).toHaveURL(urlDaAutorizacao);
     await expect(page.getByRole('status').filter({ hasText: 'Pessoa indicada' })).toBeVisible();
     await expect(page.getByText('Aguardando aprovação').first()).toBeVisible();
     await semViolacoes(page);
@@ -227,10 +230,13 @@ test.describe('US3 — autorização, aprovação, aceite no terminal e recepç�
       page.getByRole('heading', { level: 1, name: `Autorização de ${nome}` }),
     ).toBeVisible();
     const urlDaAutorizacao = page.url();
+    await page.getByRole('link', { name: 'Indicar pessoa' }).click();
+    await expect(page).toHaveURL(/\/autorizacoes\/[^/]+\/indicar$/);
     await page.getByLabel(/Buscar pessoa a indicar/).fill(nome);
     await page.getByRole('button', { name: 'Procurar pessoa a indicar' }).click();
     await page.getByLabel('Pessoa a indicar', { exact: true }).selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Indicar', exact: true }).click();
+    await expect(page).toHaveURL(urlDaAutorizacao);
     await expect(page.getByRole('status').filter({ hasText: 'Pessoa indicada' })).toBeVisible();
 
     const rafael = await paginaDe(browser, 'rafael');

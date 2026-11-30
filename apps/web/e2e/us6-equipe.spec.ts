@@ -86,10 +86,13 @@ test.describe('US6 — equipe e perfis (fluxo de Ana)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Perfis e permissões' }),
     ).toBeVisible();
+    await page.getByRole('link', { name: 'Novo perfil' }).click();
+    await expect(page).toHaveURL(/\/equipe\/perfis\/novo$/);
     await page.getByLabel('Nome do perfil').fill(nomePerfil);
     await page.getByLabel('Ver o log de auditoria').check();
     await semViolacoes(page);
     await page.getByRole('button', { name: 'Criar perfil' }).click();
+    await expect(page).toHaveURL(/\/equipe\/perfis$/);
     await expect(page.getByRole('status').filter({ hasText: 'Perfil criado' })).toBeVisible();
     await expect(page.getByRole('row', { name: new RegExp(nomePerfil) })).toBeVisible();
 
@@ -98,10 +101,11 @@ test.describe('US6 — equipe e perfis (fluxo de Ana)', () => {
     const ana = page
       .getByRole('row')
       .filter({ has: page.getByRole('cell', { name: 'ana', exact: true }) });
-    await ana.getByRole('button', { name: /Alterar perfis de/ }).click();
-    await ana.getByLabel('Administrador', { exact: true }).uncheck();
-    await ana.getByLabel('Recepção', { exact: true }).check();
-    await ana.getByRole('button', { name: 'Salvar perfis' }).click();
+    await ana.getByRole('link', { name: /Alterar perfis de/ }).click();
+    await expect(page).toHaveURL(/\/equipe\/[^/]+\/editar$/);
+    await page.getByLabel('Administrador', { exact: true }).uncheck();
+    await page.getByLabel('Recepção', { exact: true }).check();
+    await page.getByRole('button', { name: 'Salvar perfis' }).click();
     await expect(
       page.getByRole('alert').filter({ hasText: /ao menos um administrador/i }),
     ).toBeVisible();

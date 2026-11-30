@@ -6,7 +6,8 @@ import { useState, type FormEvent } from 'react';
 import { ErroDaApi, mensagemDeErro } from '../../../../src/api-cliente';
 import { criarPessoa, PERFIS } from '../../../../src/api-cliente/pessoas';
 import { Alerta } from '../../../../src/ui/Alerta';
-import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
+import { guardarAviso } from '../../../../src/ui/aviso';
+import { BarraDoFormulario, CabecalhoDoFormulario } from '../../../../src/ui/PaginaDeFormulario';
 import { Campo } from '../../../../src/ui/Campo';
 import { Selecao } from '../../../../src/ui/Selecao';
 
@@ -26,6 +27,7 @@ export default function NovaPessoa() {
     setEnviando(true);
     try {
       const nova = await criarPessoa(dados);
+      guardarAviso('Pessoa cadastrada.');
       router.push(`/pessoas/${nova.id}`);
     } catch (e2) {
       setErro(mensagemDeErro(e2));
@@ -39,14 +41,10 @@ export default function NovaPessoa() {
 
   return (
     <>
-      <CabecalhoDePagina
+      <CabecalhoDoFormulario
         titulo="Cadastrar pessoa"
         descricao="Depois do cadastro a pessoa fica sem autorização; menores precisam do termo do responsável."
-        trilha={[
-          { rotulo: 'Início', href: '/painel' },
-          { rotulo: 'Pessoas', href: '/pessoas' },
-          { rotulo: 'Cadastrar pessoa' },
-        ]}
+        lista={{ rotulo: 'Pessoas', href: '/pessoas' }}
       />
       {erro ? <Alerta>{erro}</Alerta> : null}
       {existente ? (
@@ -161,19 +159,7 @@ export default function NovaPessoa() {
           </div>
         </fieldset>
 
-        <div className="mn-form-actions">
-          <Link href="/pessoas" className="mn-btn mn-btn-outline mn-form-actions-start">
-            Cancelar
-          </Link>
-          <button
-            type="submit"
-            className="mn-btn mn-btn-primary"
-            disabled={enviando}
-            aria-busy={enviando}
-          >
-            Cadastrar
-          </button>
-        </div>
+        <BarraDoFormulario voltarHref="/pessoas" rotuloSalvar="Cadastrar" enviando={enviando} />
       </form>
     </>
   );

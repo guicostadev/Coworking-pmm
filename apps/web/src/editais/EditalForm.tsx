@@ -4,18 +4,28 @@ import { editalSchema, type EditalEntrada } from '@coworking/contratos';
 import { useState, type FormEvent } from 'react';
 import type { Edital, Programa } from '../api-cliente/editais';
 import { Campo } from '../ui/Campo';
+import { BarraDoFormulario } from '../ui/PaginaDeFormulario';
 import { Selecao } from '../ui/Selecao';
 
 interface Props {
   programas: Programa[];
   inicial?: Edital;
   rotuloBotao: string;
+  /** Para onde Cancelar volta (a listagem ou a ficha de origem). */
+  voltarHref: string;
   aoSalvar: (corpo: EditalEntrada) => Promise<void>;
   aoErro: (mensagem: string) => void;
 }
 
 /** Formulário de edital, usado para criar e para alterar. */
-export function EditalForm({ programas, inicial, rotuloBotao, aoSalvar, aoErro }: Props) {
+export function EditalForm({
+  programas,
+  inicial,
+  rotuloBotao,
+  voltarHref,
+  aoSalvar,
+  aoErro,
+}: Props) {
   const [programaId, setProgramaId] = useState(inicial?.programaId ?? '');
   const [numero, setNumero] = useState(inicial?.numero ?? '');
   const [ano, setAno] = useState(String(inicial?.ano ?? new Date().getFullYear()));
@@ -63,7 +73,7 @@ export function EditalForm({ programas, inicial, rotuloBotao, aoSalvar, aoErro }
   }
 
   return (
-    <form className="mn-form" onSubmit={enviar} aria-label="Dados do edital">
+    <form className="mn-card mn-form" onSubmit={enviar} aria-label="Dados do edital">
       <Selecao
         id="edital-programa"
         rotulo="Programa"
@@ -150,16 +160,7 @@ export function EditalForm({ programas, inicial, rotuloBotao, aoSalvar, aoErro }
         <input type="checkbox" checked={menores} onChange={(e) => setMenores(e.target.checked)} />
         <span>Aceita menores de 18 anos</span>
       </label>
-      <div className="mn-form-actions">
-        <button
-          type="submit"
-          className="mn-btn mn-btn-primary"
-          disabled={enviando}
-          aria-busy={enviando}
-        >
-          {rotuloBotao}
-        </button>
-      </div>
+      <BarraDoFormulario voltarHref={voltarHref} rotuloSalvar={rotuloBotao} enviando={enviando} />
     </form>
   );
 }

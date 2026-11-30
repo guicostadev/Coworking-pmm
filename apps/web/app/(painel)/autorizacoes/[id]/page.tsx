@@ -2,22 +2,21 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { mensagemDeErro } from '../../../../src/api-cliente';
 import {
   decidirIndicacao,
-  indicarPessoa,
   obterAutorizacao,
   ROTULO_INDICACAO,
   type Indicacao,
 } from '../../../../src/api-cliente/autorizacoes';
-import type { Pessoa } from '../../../../src/api-cliente/pessoas';
 import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
 import { brData } from '../../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../../src/ui/Alerta';
+import { AvisoDeSucesso } from '../../../../src/ui/AvisoDeSucesso';
+import { BlocoDaListagem } from '../../../../src/ui/BlocoDaListagem';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { Campo } from '../../../../src/ui/Campo';
-import { EscolhaDePessoa } from '../../../../src/ui/EscolhaDePessoa';
 import { AceiteDaIndicacao } from '../../../../src/autorizacoes/AceiteDaIndicacao';
 import { MudancasDaAutorizacao } from '../../../../src/autorizacoes/MudancasDaAutorizacao';
 import { useCarregar } from '../../../../src/ui/useCarregar';
@@ -28,10 +27,8 @@ export default function DetalheDaAutorizacao() {
   const { dados: a, erro: erroCarga, recarregar } = useCarregar(() => obterAutorizacao(id));
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [pessoa, setPessoa] = useState<Pessoa | null>(null);
   const [recusando, setRecusando] = useState<string | null>(null);
   const [motivo, setMotivo] = useState('');
-  const [versao, setVersao] = useState(0);
 
   /** Devolve `true` quando a ação deu certo (quem chama decide se fecha o formulário). */
   async function executar(acao: () => Promise<unknown>, texto: string): Promise<boolean> {
@@ -48,20 +45,6 @@ export default function DetalheDaAutorizacao() {
       setErro(mensagemDeErro(e));
       return false;
     }
-  }
-
-  async function indicar(e: FormEvent) {
-    e.preventDefault();
-    if (!pessoa) {
-      setErro('Escolha a pessoa a indicar.');
-      return;
-    }
-    await executar(
-      () => indicarPessoa(id, pessoa.id),
-      'Pessoa indicada. Agora o Autorizador decide.',
-    );
-    setPessoa(null);
-    setVersao((v) => v + 1); // limpa a busca
   }
 
   const aprova = podeUsar(eu, 'aprovar_indicacao');
@@ -175,18 +158,19 @@ export default function DetalheDaAutorizacao() {
         }
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      {aviso ? (
-        <div role="status" className="mn-alert mn-alert-success">
-          <div className="mn-alert-body">{aviso}</div>
-        </div>
-      ) : null}
+      <AvisoDeSucesso mensagem={aviso} />
 
       {a ? (
         <>
-          <section className="app-bloco" aria-labelledby="titulo-indicacoes">
-            <h2 id="titulo-indicacoes" className="mn-h2">
-              Indicações
-            </h2>
+          <BlocoDaListagem
+            id="titulo-indicacoes"
+            titulo="Indicações"
+            cadastro={{
+              rotulo: 'Indicar pessoa',
+              href: `/autorizacoes/${id}/indicar`,
+              permitido: indica && !a.encerradaEm,
+            }}
+          >
             {a.indicacoes.length === 0 ? <p>Nenhuma pessoa indicada ainda.</p> : null}
             {a.indicacoes.length > 0 ? (
               <div className="mn-table-wrap">
@@ -203,29 +187,8 @@ export default function DetalheDaAutorizacao() {
                 </table>
               </div>
             ) : null}
-          </section>
+          </BlocoDaListagem>
 
-          {indica && !a.encerradaEm ? (
-            <section className="app-bloco" aria-labelledby="titulo-indicar">
-              <h2 id="titulo-indicar" className="mn-h2">
-                Indicar pessoa
-              </h2>
-              <form className="mn-card mn-form" onSubmit={indicar} aria-label="Indicar pessoa">
-                <EscolhaDePessoa
-                  key={versao}
-                  prefixo="indicar"
-                  rotulo="Pessoa a indicar"
-                  aoEscolher={setPessoa}
-                  aoErro={setErro}
-                />
-                <div className="mn-form-actions">
-                  <button type="submit" className="mn-btn mn-btn-primary">
-                    Indicar
-                  </button>
-                </div>
-              </form>
-            </section>
-          ) : null}
           {podeUsar(eu, 'aprovar_mudanca_autorizacao') ? (
             <MudancasDaAutorizacao autorizacao={a} aoMudar={recarregar} />
           ) : null}

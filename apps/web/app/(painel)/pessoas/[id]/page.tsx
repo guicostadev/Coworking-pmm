@@ -2,13 +2,12 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { mensagemDeErro } from '../../../../src/api-cliente';
 import {
   obterFichaCompleta,
   obterPessoa,
   PERFIS,
-  registrarTermo,
   urlDaFoto,
   type PessoaCompleta,
 } from '../../../../src/api-cliente/pessoas';
@@ -16,17 +15,16 @@ import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
 import { AlertaDeHistorico } from '../../../../src/pessoas/AlertaDeHistorico';
 import { brData, SituacaoDeAcesso } from '../../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../../src/ui/Alerta';
+import { AvisoDeSucesso } from '../../../../src/ui/AvisoDeSucesso';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
-import { Campo } from '../../../../src/ui/Campo';
 import { useCarregar } from '../../../../src/ui/useCarregar';
 
 export default function FichaDaPessoa() {
   const { id } = useParams<{ id: string }>();
   const eu = useEu();
-  const { dados: p, erro: erroCarga, recarregar } = useCarregar(() => obterPessoa(id));
+  const { dados: p, erro: erroCarga } = useCarregar(() => obterPessoa(id));
   const [completa, setCompleta] = useState<PessoaCompleta | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
 
   async function abrirCompleta() {
     setErro(null);
@@ -34,19 +32,6 @@ export default function FichaDaPessoa() {
       setCompleta(await obterFichaCompleta(id));
     } catch (e) {
       setErro(mensagemDeErro(e));
-    }
-  }
-
-  async function enviarTermo(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setErro(null);
-    setAviso(null);
-    try {
-      await registrarTermo(id, new FormData(e.currentTarget));
-      setAviso('Termo do responsável registrado.');
-      await recarregar();
-    } catch (e2) {
-      setErro(mensagemDeErro(e2));
     }
   }
 
@@ -63,11 +48,7 @@ export default function FichaDaPessoa() {
         descricao={p ? (PERFIS[p.perfil] ?? p.perfil) : undefined}
       />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      {aviso ? (
-        <div role="status" className="mn-alert mn-alert-success">
-          <div className="mn-alert-body">{aviso}</div>
-        </div>
-      ) : null}
+      <AvisoDeSucesso />
 
       {p ? (
         <>
@@ -151,50 +132,12 @@ export default function FichaDaPessoa() {
                   {p.termoResponsavel.responsavelNome} ({p.termoResponsavel.parentesco}).
                 </p>
               ) : podeUsar(eu, 'registrar_termo_responsavel') ? (
-                <form
-                  className="mn-card mn-form"
-                  onSubmit={enviarTermo}
-                  aria-label="Termo do responsável"
-                >
+                <>
                   <p>Enquanto o termo não for registrado, a pessoa não pode ser indicada.</p>
-                  <Campo
-                    id="responsavelNome"
-                    name="responsavelNome"
-                    rotulo="Nome do responsável"
-                    required
-                    minLength={3}
-                    autoComplete="off"
-                  />
-                  <Campo
-                    id="responsavelCpf"
-                    name="responsavelCpf"
-                    rotulo="CPF do responsável"
-                    inputMode="numeric"
-                    required
-                    autoComplete="off"
-                  />
-                  <Campo
-                    id="parentesco"
-                    name="parentesco"
-                    rotulo="Parentesco"
-                    required
-                    minLength={2}
-                    maxLength={40}
-                  />
-                  <Campo
-                    id="arquivo"
-                    name="arquivo"
-                    rotulo="Termo assinado (JPEG ou PNG, até 5 MB)"
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    required
-                  />
-                  <div className="mn-form-actions">
-                    <button type="submit" className="mn-btn mn-btn-primary">
-                      Registrar termo
-                    </button>
-                  </div>
-                </form>
+                  <Link className="mn-btn mn-btn-primary" href={`/pessoas/${id}/termo`}>
+                    Registrar termo
+                  </Link>
+                </>
               ) : (
                 <p>Aguardando o termo do responsável.</p>
               )}

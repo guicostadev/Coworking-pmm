@@ -171,22 +171,29 @@ test.describe('US5 — decisões administrativas (fluxo de Ana)', () => {
     await ana1.getByLabel(/Buscar pessoa/).fill(nome);
     await ana1.getByRole('button', { name: 'Procurar pessoa' }).click();
     await ana1.getByLabel('Pessoa', { exact: true }).selectOption({ index: 1 });
+    await expect(ana1).toHaveURL(/\/decisoes\/[^/]+$/);
     await expect(ana1.getByText('Nenhuma decisão registrada.')).toBeVisible();
     await semViolacoes(ana1);
+    const historico = ana1.url();
 
     // 1. Advertência: entra no histórico e o acesso continua
+    await ana1.getByRole('link', { name: 'Registrar decisão' }).click();
+    await expect(ana1.getByRole('heading', { level: 1, name: 'Registrar decisão' })).toBeVisible();
+    await semViolacoes(ana1);
     await preencherDecisao(ana1, {
       tipo: 'ADVERTENCIA',
       sei: `ADV-${sufixo.slice(-4)}`,
       fundamentacao: 'Uso fora do horário',
     });
     await ana1.getByRole('button', { name: 'Registrar decisão' }).click();
+    await expect(ana1).toHaveURL(historico);
     await expect(
       ana1.getByRole('status').filter({ hasText: 'Advertência registrada' }),
     ).toBeVisible();
     await expect(ana1.getByRole('row', { name: /Advertência/ })).toBeVisible();
 
-    // 2. Suspensão de 3 dias → recusa
+    // 2. Suspensão de 3 dias → recusa (a tela de cadastro continua aberta com o erro)
+    await ana1.getByRole('link', { name: 'Registrar decisão' }).click();
     await preencherDecisao(ana1, {
       tipo: 'SUSPENSAO',
       sei: `SUS-${sufixo.slice(-4)}`,
@@ -195,10 +202,12 @@ test.describe('US5 — decisões administrativas (fluxo de Ana)', () => {
     });
     await ana1.getByRole('button', { name: 'Registrar decisão' }).click();
     await expect(ana1.getByRole('alert').filter({ hasText: /5 a 30 dias/ })).toBeVisible();
+    await expect(ana1).not.toHaveURL(historico);
 
     // 3. Suspensão de 10 dias → a recepção mostra o acesso suspenso
     await ana1.getByLabel('Dias de suspensão').fill('10');
     await ana1.getByRole('button', { name: 'Registrar decisão' }).click();
+    await expect(ana1).toHaveURL(historico);
     await expect(
       ana1.getByRole('status').filter({ hasText: 'Suspensão registrada' }),
     ).toBeVisible();
@@ -214,12 +223,14 @@ test.describe('US5 — decisões administrativas (fluxo de Ana)', () => {
     await ana1.getByLabel(/Buscar pessoa/).fill(nome);
     await ana1.getByRole('button', { name: 'Procurar pessoa' }).click();
     await ana1.getByLabel('Pessoa', { exact: true }).selectOption({ index: 1 });
+    await ana1.getByRole('link', { name: 'Registrar decisão' }).click();
     await preencherDecisao(ana1, {
       tipo: 'DESCREDENCIAMENTO',
       sei: `DES-${sufixo.slice(-4)}`,
       fundamentacao: 'Uso indevido do espaço',
     });
     await ana1.getByRole('button', { name: 'Registrar decisão' }).click();
+    await expect(ana1).toHaveURL(historico);
     await expect(
       ana1.getByRole('status').filter({ hasText: 'Descredenciamento registrad' }),
     ).toBeVisible();

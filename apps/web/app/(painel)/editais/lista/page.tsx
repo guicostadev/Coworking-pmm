@@ -1,24 +1,46 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { mensagemDeErro } from '../../../../src/api-cliente';
-import { criarEdital, listarEditais, listarProgramas } from '../../../../src/api-cliente/editais';
+import { useState, type FormEvent } from 'react';
+import { listarEditais, listarProgramas } from '../../../../src/api-cliente/editais';
+import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
 import { Alerta } from '../../../../src/ui/Alerta';
+import { AvisoDeSucesso } from '../../../../src/ui/AvisoDeSucesso';
+import { BlocoDaListagem } from '../../../../src/ui/BlocoDaListagem';
 import { ABAS_EDITAIS, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
-import { useCarregar } from '../../../../src/ui/useCarregar';
-import { EditalForm } from '../../../../src/editais/EditalForm';
+import { Campo } from '../../../../src/ui/Campo';
 import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
+import { Filtros } from '../../../../src/ui/Filtros';
+import { Selecao } from '../../../../src/ui/Selecao';
+import { useCarregar } from '../../../../src/ui/useCarregar';
+
+const brData = (iso: string) => iso.split('-').reverse().join('/');
 
 export default function ListaDeEditais() {
-  const router = useRouter();
+  const eu = useEu();
   const editais = useCarregar(listarEditais);
   const programas = useCarregar(listarProgramas);
-  const [erro, setErro] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+  const [programa, setPrograma] = useState('');
+  // Os filtros valem ao enviar o formulário, não a cada tecla.
+  const [aplicado, setAplicado] = useState({ busca: '', programa: '' });
 
   const nomePrograma = (id: string) => programas.dados?.itens.find((p) => p.id === id)?.nome ?? '—';
-  const mensagem = erro ?? editais.erro ?? programas.erro;
+  const mensagem = editais.erro ?? programas.erro;
+  const itens = (editais.dados?.itens ?? []).filter(
+    (e) =>
+      (!aplicado.programa || e.programaId === aplicado.programa) &&
+      (!aplicado.busca || `${e.numero}/${e.ano}`.includes(aplicado.busca.trim())),
+  );
+  const enviar = (e: FormEvent) => {
+    e.preventDefault();
+    setAplicado({ busca, programa });
+  };
+  const limpar = () => {
+    setBusca('');
+    setPrograma('');
+    setAplicado({ busca: '', programa: '' });
+  };
 
   return (
     <>
@@ -29,12 +51,43 @@ export default function ListaDeEditais() {
         atual="/editais/lista"
         ariaAbas="Editais e ações"
       />
+      <AvisoDeSucesso />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <div className="app-bloco">
-        {editais.dados && editais.dados.itens.length === 0 ? (
-          <EstadoVazio titulo="Nenhum edital cadastrado" />
+      <Filtros rotulo="Filtrar editais" aoEnviar={enviar} aoLimpar={limpar} rotuloDoBotao="Filtrar">
+        <Campo
+          id="filtro-edital"
+          rotulo="Número ou ano"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+        />
+        <Selecao
+          id="filtro-programa"
+          rotulo="Programa"
+          vazio="Todos"
+          value={programa}
+          onChange={(e) => setPrograma(e.target.value)}
+          opcoes={(programas.dados?.itens ?? []).map((p) => ({ valor: p.id, rotulo: p.nome }))}
+        />
+      </Filtros>
+      <BlocoDaListagem
+        id="lista-editais"
+        titulo="Editais cadastrados"
+        cadastro={{
+          rotulo: 'Novo edital',
+          href: '/editais/lista/novo',
+          permitido: podeUsar(eu, 'gerir_editais_acoes'),
+        }}
+      >
+        {editais.dados && itens.length === 0 ? (
+          <EstadoVazio
+            titulo={
+              editais.dados.itens.length === 0
+                ? 'Nenhum edital cadastrado'
+                : 'Nenhum edital encontrado'
+            }
+          />
         ) : null}
-        {editais.dados && editais.dados.itens.length > 0 ? (
+        {itens.length > 0 ? (
           <div className="mn-table-wrap">
             <table className="mn-table">
               <caption className="mn-visually-hidden">Editais cadastrados</caption>
@@ -47,7 +100,7 @@ export default function ListaDeEditais() {
                 </tr>
               </thead>
               <tbody>
-                {editais.dados.itens.map((e) => (
+                {itens.map((e) => (
                   <tr key={e.id}>
                     <td>
                       <Link href={`/editais/lista/${e.id}`}>
@@ -56,8 +109,7 @@ export default function ListaDeEditais() {
                     </td>
                     <td>{nomePrograma(e.programaId)}</td>
                     <td>
-                      {e.vigenciaInicio.split('-').reverse().join('/')} a{' '}
-                      {e.vigenciaFim.split('-').reverse().join('/')}
+                      {brData(e.vigenciaInicio)} a {brData(e.vigenciaFim)}
                     </td>
                     <td>{e.vagasTotal}</td>
                   </tr>
@@ -66,28 +118,7 @@ export default function ListaDeEditais() {
             </table>
           </div>
         ) : null}
-      </div>
-      <section className="app-bloco" aria-labelledby="titulo-novo-edital">
-        <h2 id="titulo-novo-edital" className="mn-h2">
-          Novo edital
-        </h2>
-        {programas.dados ? (
-          <EditalForm
-            programas={programas.dados.itens.filter((p) => p.ativo)}
-            rotuloBotao="Criar edital"
-            aoErro={setErro}
-            aoSalvar={async (corpo) => {
-              setErro(null);
-              try {
-                const novo = await criarEdital(corpo);
-                router.push(`/editais/lista/${novo.id}`);
-              } catch (e) {
-                setErro(mensagemDeErro(e));
-              }
-            }}
-          />
-        ) : null}
-      </section>
+      </BlocoDaListagem>
     </>
   );
 }

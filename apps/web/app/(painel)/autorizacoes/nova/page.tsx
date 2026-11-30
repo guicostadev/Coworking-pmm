@@ -10,7 +10,7 @@ import {
   type Pessoa,
 } from '../../../../src/api-cliente/pessoas';
 import { Alerta } from '../../../../src/ui/Alerta';
-import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
+import { CabecalhoDoFormulario, BarraDoFormulario } from '../../../../src/ui/PaginaDeFormulario';
 import { Campo } from '../../../../src/ui/Campo';
 import { EscolhaDePessoa } from '../../../../src/ui/EscolhaDePessoa';
 import { Selecao } from '../../../../src/ui/Selecao';
@@ -75,14 +75,10 @@ export default function EmitirAutorizacao() {
 
   return (
     <>
-      <CabecalhoDePagina
+      <CabecalhoDoFormulario
         titulo="Emitir autorização"
-        trilha={[
-          { rotulo: 'Início', href: '/painel' },
-          { rotulo: 'Autorizações', href: '/autorizacoes' },
-          { rotulo: 'Emitir autorização' },
-        ]}
         descricao="Depois de emitir, indique as pessoas; o Autorizador aprova cada indicação."
+        lista={{ rotulo: 'Autorizações', href: '/autorizacoes' }}
       />
       {(erro ?? opcoes.erro) ? <Alerta>{erro ?? opcoes.erro}</Alerta> : null}
       <form className="mn-card mn-form" onSubmit={emitir} aria-label="Dados da autorização">
@@ -214,16 +210,11 @@ export default function EmitirAutorizacao() {
           value={fim}
           onChange={(e) => setFim(e.target.value)}
         />
-        <div className="mn-form-actions">
-          <button
-            type="submit"
-            className="mn-btn mn-btn-primary"
-            disabled={enviando}
-            aria-busy={enviando}
-          >
-            Emitir autorização
-          </button>
-        </div>
+        <BarraDoFormulario
+          voltarHref="/autorizacoes"
+          rotuloSalvar="Emitir autorização"
+          enviando={enviando}
+        />
       </form>
     </>
   );
