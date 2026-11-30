@@ -142,29 +142,31 @@ export default function Funcionamento() {
             </p>
             {dados.feriado ? <p>Feriado: {dados.feriado.descricao}.</p> : null}
             {dados.turnos.length > 0 ? (
-              <table className="mn-table">
-                <caption className="mn-visually-hidden">Turnos do horário em vigor</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Dia</th>
-                    <th scope="col">Turno</th>
-                    <th scope="col">Início</th>
-                    <th scope="col">Fim</th>
-                    <th scope="col">Reserva</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {dados.turnos.map((t, i) => (
-                    <tr key={`${t.diaSemana}-${t.inicio}-${i}`}>
-                      <td>{DIAS_DA_SEMANA[t.diaSemana]}</td>
-                      <td>{t.nome}</td>
-                      <td>{t.inicio}</td>
-                      <td>{t.fim}</td>
-                      <td>{t.exigeReserva ? 'Exige reserva' : 'Livre'}</td>
+              <div className="mn-table-wrap">
+                <table className="mn-table">
+                  <caption className="mn-visually-hidden">Turnos do horário em vigor</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Dia</th>
+                      <th scope="col">Turno</th>
+                      <th scope="col">Início</th>
+                      <th scope="col">Fim</th>
+                      <th scope="col">Reserva</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {dados.turnos.map((t, i) => (
+                      <tr key={`${t.diaSemana}-${t.inicio}-${i}`}>
+                        <td>{DIAS_DA_SEMANA[t.diaSemana]}</td>
+                        <td>{t.nome}</td>
+                        <td>{t.inicio}</td>
+                        <td>{t.fim}</td>
+                        <td>{t.exigeReserva ? 'Exige reserva' : 'Livre'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : null}
             {dados.excecoes.length > 0 ? (
               <ul>

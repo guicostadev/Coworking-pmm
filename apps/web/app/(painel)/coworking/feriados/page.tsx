@@ -121,36 +121,38 @@ export default function Feriados() {
       <div className="mn-bloco">
         {dados && dados.itens.length === 0 ? <p>Nenhum feriado cadastrado.</p> : null}
         {dados && dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Feriados cadastrados</caption>
-            <thead>
-              <tr>
-                <th scope="col">Data</th>
-                <th scope="col">Descrição</th>
-                <th scope="col">Abrangência</th>
-                <th scope="col">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((f) => (
-                <tr key={f.id}>
-                  <td>{f.data.split('-').reverse().join('/')}</td>
-                  <td>{f.descricao}</td>
-                  <td>{ABRANGENCIAS[f.abrangencia]}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="mn-btn mn-btn-sm mn-btn-outline-danger"
-                      onClick={() => remover(f)}
-                      aria-label={`Remover o feriado ${f.descricao}`}
-                    >
-                      Remover
-                    </button>
-                  </td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Feriados cadastrados</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Descrição</th>
+                  <th scope="col">Abrangência</th>
+                  <th scope="col">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((f) => (
+                  <tr key={f.id}>
+                    <td>{f.data.split('-').reverse().join('/')}</td>
+                    <td>{f.descricao}</td>
+                    <td>{ABRANGENCIAS[f.abrangencia]}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="mn-btn mn-btn-sm mn-btn-outline-danger"
+                        onClick={() => remover(f)}
+                        aria-label={`Remover o feriado ${f.descricao}`}
+                      >
+                        Remover
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
     </>

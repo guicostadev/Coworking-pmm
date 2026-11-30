@@ -58,34 +58,36 @@ export default function Auditoria() {
       {dados && dados.itens.length === 0 ? <p>Nenhum registro para esses filtros.</p> : null}
       {dados && dados.itens.length > 0 ? (
         <>
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Registros de auditoria</caption>
-            <thead>
-              <tr>
-                <th scope="col">Quando</th>
-                <th scope="col">Quem</th>
-                <th scope="col">Ação</th>
-                <th scope="col">Entidade</th>
-                <th scope="col">Detalhes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((r) => (
-                <tr key={r.id}>
-                  <td>{quando(r.ocorridoEm)}</td>
-                  <td>{r.servidor?.nome ?? r.ator}</td>
-                  <td>{r.acao}</td>
-                  <td>{r.entidade}</td>
-                  <td>
-                    <details>
-                      <summary>Ver antes e depois</summary>
-                      <pre>{JSON.stringify({ antes: r.antes, depois: r.depois }, null, 2)}</pre>
-                    </details>
-                  </td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Registros de auditoria</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Quando</th>
+                  <th scope="col">Quem</th>
+                  <th scope="col">Ação</th>
+                  <th scope="col">Entidade</th>
+                  <th scope="col">Detalhes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((r) => (
+                  <tr key={r.id}>
+                    <td>{quando(r.ocorridoEm)}</td>
+                    <td>{r.servidor?.nome ?? r.ator}</td>
+                    <td>{r.acao}</td>
+                    <td>{r.entidade}</td>
+                    <td>
+                      <details>
+                        <summary>Ver antes e depois</summary>
+                        <pre>{JSON.stringify({ antes: r.antes, depois: r.depois }, null, 2)}</pre>
+                      </details>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <nav aria-label="Páginas do log">
             <button
               type="button"

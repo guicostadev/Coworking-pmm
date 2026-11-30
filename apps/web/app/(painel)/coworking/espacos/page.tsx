@@ -100,42 +100,44 @@ export default function Espacos() {
       <div className="mn-bloco">
         {dados && dados.itens.length === 0 ? <p>Nenhum espaço cadastrado.</p> : null}
         {dados && dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Espaços de trabalho</caption>
-            <thead>
-              <tr>
-                <th scope="col">Nome</th>
-                <th scope="col">Capacidade</th>
-                <th scope="col">Situação</th>
-                <th scope="col">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((esp) => (
-                <tr key={esp.id}>
-                  <td>{esp.nome}</td>
-                  <td>{esp.capacidade}</td>
-                  <td>
-                    <span
-                      className={`mn-badge ${esp.ativo ? 'mn-badge-success' : 'mn-badge-warning'}`}
-                    >
-                      {esp.ativo ? 'Ativo' : 'Inativo'}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="mn-btn mn-btn-sm mn-btn-outline"
-                      onClick={() => alternar(esp)}
-                      aria-label={`${esp.ativo ? 'Desativar' : 'Reativar'} ${esp.nome}`}
-                    >
-                      {esp.ativo ? 'Desativar' : 'Reativar'}
-                    </button>
-                  </td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Espaços de trabalho</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nome</th>
+                  <th scope="col">Capacidade</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((esp) => (
+                  <tr key={esp.id}>
+                    <td>{esp.nome}</td>
+                    <td>{esp.capacidade}</td>
+                    <td>
+                      <span
+                        className={`mn-badge ${esp.ativo ? 'mn-badge-success' : 'mn-badge-warning'}`}
+                      >
+                        {esp.ativo ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="mn-btn mn-btn-sm mn-btn-outline"
+                        onClick={() => alternar(esp)}
+                        aria-label={`${esp.ativo ? 'Desativar' : 'Reativar'} ${esp.nome}`}
+                      >
+                        {esp.ativo ? 'Desativar' : 'Reativar'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
     </>

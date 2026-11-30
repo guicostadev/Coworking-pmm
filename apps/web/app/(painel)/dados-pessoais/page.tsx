@@ -168,23 +168,27 @@ export default function DadosPessoais() {
             </button>
           ) : null}
           {imagem.historico.length > 0 ? (
-            <table className="mn-table">
-              <caption className="mn-visually-hidden">Histórico de autorizações de imagem</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Autorizada em</th>
-                  <th scope="col">Revogada em</th>
-                </tr>
-              </thead>
-              <tbody>
-                {imagem.historico.map((h) => (
-                  <tr key={h.id}>
-                    <td>{brData(h.autorizadaEm)}</td>
-                    <td>{h.revogadaEm ? brData(h.revogadaEm) : '—'}</td>
+            <div className="mn-table-wrap">
+              <table className="mn-table">
+                <caption className="mn-visually-hidden">
+                  Histórico de autorizações de imagem
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Autorizada em</th>
+                    <th scope="col">Revogada em</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {imagem.historico.map((h) => (
+                    <tr key={h.id}>
+                      <td>{brData(h.autorizadaEm)}</td>
+                      <td>{h.revogadaEm ? brData(h.revogadaEm) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
         </section>
       ) : null}
@@ -229,43 +233,45 @@ export default function DadosPessoais() {
           </form>
           {requisicoes.length === 0 ? <p>Nenhuma requisição registrada para esta pessoa.</p> : null}
           {requisicoes.length > 0 ? (
-            <table className="mn-table">
-              <caption className="mn-visually-hidden">Requisições da pessoa</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Protocolo</th>
-                  <th scope="col">Tipo</th>
-                  <th scope="col">Solicitante</th>
-                  <th scope="col">Registrada em</th>
-                  <th scope="col">Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {requisicoes.map((r) => (
-                  <tr key={r.requisicaoId}>
-                    <td>{r.protocolo}</td>
-                    <td>{ROTULO_REQUISICAO[r.tipo] ?? r.tipo}</td>
-                    <td>{r.solicitante}</td>
-                    <td>{brData(r.registradaEm)}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="mn-btn mn-btn-sm mn-btn-outline"
-                        aria-label={`Exportar dados do protocolo ${r.protocolo}`}
-                        onClick={() =>
-                          void executar(async () => {
-                            baixarJson(pessoa.id, await exportarDados(pessoa.id, r.requisicaoId));
-                            return `Exportação gerada para o protocolo ${r.protocolo} e registrada no log.`;
-                          })
-                        }
-                      >
-                        Exportar dados (JSON)
-                      </button>
-                    </td>
+            <div className="mn-table-wrap">
+              <table className="mn-table">
+                <caption className="mn-visually-hidden">Requisições da pessoa</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Protocolo</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Solicitante</th>
+                    <th scope="col">Registrada em</th>
+                    <th scope="col">Ações</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {requisicoes.map((r) => (
+                    <tr key={r.requisicaoId}>
+                      <td>{r.protocolo}</td>
+                      <td>{ROTULO_REQUISICAO[r.tipo] ?? r.tipo}</td>
+                      <td>{r.solicitante}</td>
+                      <td>{brData(r.registradaEm)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="mn-btn mn-btn-sm mn-btn-outline"
+                          aria-label={`Exportar dados do protocolo ${r.protocolo}`}
+                          onClick={() =>
+                            void executar(async () => {
+                              baixarJson(pessoa.id, await exportarDados(pessoa.id, r.requisicaoId));
+                              return `Exportação gerada para o protocolo ${r.protocolo} e registrada no log.`;
+                            })
+                          }
+                        >
+                          Exportar dados (JSON)
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
         </section>
       ) : null}

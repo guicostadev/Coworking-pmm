@@ -25,27 +25,29 @@ export default function SemImagem() {
       ) : null}
       {dados && dados.itens.length > 0 ? (
         <>
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">
-              Pessoas que não autorizam o uso de imagem
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Nome</th>
-                <th scope="col">Perfil</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((p) => (
-                <tr key={p.id}>
-                  <td>
-                    <Link href={`/pessoas/${p.id}`}>{p.nome}</Link>
-                  </td>
-                  <td>{p.perfil}</td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">
+                Pessoas que não autorizam o uso de imagem
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nome</th>
+                  <th scope="col">Perfil</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <Link href={`/pessoas/${p.id}`}>{p.nome}</Link>
+                    </td>
+                    <td>{p.perfil}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <nav aria-label="Páginas">
             <button
               type="button"

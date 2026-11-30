@@ -79,29 +79,31 @@ export default function Organizacoes() {
       <div className="mn-bloco">
         {dados && dados.itens.length === 0 ? <p>Nenhuma organização encontrada.</p> : null}
         {dados && dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Organizações</caption>
-            <thead>
-              <tr>
-                <th scope="col">Razão social</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">CNPJ</th>
-                <th scope="col">Responsável</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((o) => (
-                <tr key={o.id}>
-                  <td>
-                    <Link href={`/organizacoes/${o.id}`}>{o.razaoSocial}</Link>
-                  </td>
-                  <td>{TIPOS_ORG[o.tipo]}</td>
-                  <td>{o.cnpj}</td>
-                  <td>{o.responsavel?.pessoaNome ?? '—'}</td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Organizações</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Razão social</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">CNPJ</th>
+                  <th scope="col">Responsável</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Link href={`/organizacoes/${o.id}`}>{o.razaoSocial}</Link>
+                    </td>
+                    <td>{TIPOS_ORG[o.tipo]}</td>
+                    <td>{o.cnpj}</td>
+                    <td>{o.responsavel?.pessoaNome ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
 

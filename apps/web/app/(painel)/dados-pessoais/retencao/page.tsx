@@ -51,42 +51,44 @@ export default function Retencao() {
         </div>
       ) : null}
       {dados ? (
-        <table className="mn-table">
-          <caption className="mn-visually-hidden">Regras de retenção</caption>
-          <thead>
-            <tr>
-              <th scope="col">Dado</th>
-              <th scope="col">Prazo</th>
-              <th scope="col">Referência</th>
-              <th scope="col">Atualizada em</th>
-              <th scope="col">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dados.map((r) => (
-              <tr key={r.tipo}>
-                <td>{ROTULO_RETENCAO[r.tipo] ?? r.tipo}</td>
-                <td>{r.prazoDias} dias</td>
-                <td>{r.referencia}</td>
-                <td>{brData(r.atualizadoEm)}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="mn-btn mn-btn-sm mn-btn-outline"
-                    aria-label={`Editar regra: ${ROTULO_RETENCAO[r.tipo] ?? r.tipo}`}
-                    onClick={() => {
-                      setEditando(r);
-                      setPrazo(String(r.prazoDias));
-                      setReferencia(r.referencia);
-                    }}
-                  >
-                    Editar
-                  </button>
-                </td>
+        <div className="mn-table-wrap">
+          <table className="mn-table">
+            <caption className="mn-visually-hidden">Regras de retenção</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dado</th>
+                <th scope="col">Prazo</th>
+                <th scope="col">Referência</th>
+                <th scope="col">Atualizada em</th>
+                <th scope="col">Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {dados.map((r) => (
+                <tr key={r.tipo}>
+                  <td>{ROTULO_RETENCAO[r.tipo] ?? r.tipo}</td>
+                  <td>{r.prazoDias} dias</td>
+                  <td>{r.referencia}</td>
+                  <td>{brData(r.atualizadoEm)}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="mn-btn mn-btn-sm mn-btn-outline"
+                      aria-label={`Editar regra: ${ROTULO_RETENCAO[r.tipo] ?? r.tipo}`}
+                      onClick={() => {
+                        setEditando(r);
+                        setPrazo(String(r.prazoDias));
+                        setReferencia(r.referencia);
+                      }}
+                    >
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {editando ? (
         <form className="mn-form" onSubmit={salvar} aria-label="Editar regra de retenção">

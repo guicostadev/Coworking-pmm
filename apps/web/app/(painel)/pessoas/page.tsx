@@ -99,31 +99,33 @@ export default function Pessoas() {
         {resultado && resultado.itens.length === 0 ? <p>Nenhuma pessoa encontrada.</p> : null}
         {resultado && resultado.itens.length > 0 ? (
           <>
-            <table className="mn-table">
-              <caption className="mn-visually-hidden">Pessoas encontradas</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Nome</th>
-                  <th scope="col">CPF</th>
-                  <th scope="col">Perfil</th>
-                  <th scope="col">Situação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {resultado.itens.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <Link href={`/pessoas/${p.id}`}>{p.nome}</Link>
-                    </td>
-                    <td>{p.cpfMascarado}</td>
-                    <td>{PERFIS[p.perfil] ?? p.perfil}</td>
-                    <td>
-                      <SituacaoDeAcesso pessoa={p} />
-                    </td>
+            <div className="mn-table-wrap">
+              <table className="mn-table">
+                <caption className="mn-visually-hidden">Pessoas encontradas</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">CPF</th>
+                    <th scope="col">Perfil</th>
+                    <th scope="col">Situação</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {resultado.itens.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <Link href={`/pessoas/${p.id}`}>{p.nome}</Link>
+                      </td>
+                      <td>{p.cpfMascarado}</td>
+                      <td>{PERFIS[p.perfil] ?? p.perfil}</td>
+                      <td>
+                        <SituacaoDeAcesso pessoa={p} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p>
               {resultado.total} resultado(s).{' '}
               {pagina > 1 ? (
