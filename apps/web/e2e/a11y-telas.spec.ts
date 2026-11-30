@@ -65,10 +65,12 @@ async function abrir(page: Page, rota: string, tema: Tema) {
   await aplicarTema(page, tema);
 }
 
-async function semViolacoes(page: Page, contexto: string) {
+/** Devolve as violações da tela (vazio = ok), para listar todas as telas de uma vez no relatório. */
+async function violacoes(page: Page, contexto: string): Promise<string[]> {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
-  const resumo = r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`);
-  expect(resumo, contexto).toEqual([]);
+  return r.violations.map(
+    (v) => `${contexto} → ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+  );
 }
 
 test.describe('T113 acessibilidade das telas do painel', () => {
@@ -79,11 +81,15 @@ test.describe('T113 acessibilidade das telas do painel', () => {
       page,
     }) => {
       test.setTimeout(180_000);
+      // O DS anima a troca de tema (0,15 s); sem animação o axe nunca lê cores intermediárias.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await entrar(page);
+      const achados: string[] = [];
       for (const rota of ROTAS) {
         await abrir(page, rota, tema);
-        await semViolacoes(page, `${rota} (${tema})`);
+        achados.push(...(await violacoes(page, `${rota} (${tema})`)));
       }
+      expect(achados).toEqual([]);
     });
   }
 
@@ -93,6 +99,7 @@ test.describe('T113 acessibilidade das telas do painel', () => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 360, height: 740 });
     await entrar(page);
+    const achados: string[] = [];
     for (const rota of [
       '/painel',
       '/recepcao',
@@ -105,8 +112,9 @@ test.describe('T113 acessibilidade das telas do painel', () => {
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       );
       expect(semRolagemLateral, `${rota}: rolagem lateral em 360 px`).toBe(true);
-      await semViolacoes(page, `${rota} (360 px)`);
+      achados.push(...(await violacoes(page, `${rota} (360 px)`)));
     }
+    expect(achados).toEqual([]);
   });
 
   test('teclado: Tab chega ao "ir para o conteúdo" e o foco é visível', async ({ page }) => {
