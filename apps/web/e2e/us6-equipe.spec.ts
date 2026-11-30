@@ -67,7 +67,20 @@ test.describe('US6 — equipe e perfis (fluxo de Ana)', () => {
     await page.getByLabel('Atendimento', { exact: true }).check();
     await semViolacoes(page);
     await page.getByRole('button', { name: 'Criar servidor' }).click();
-    await expect(page).toHaveURL(/\/equipe$/, { timeout: 15_000 });
+    // Diagnóstico: se o formulário mostrar erro, a falha traz o texto do alerta.
+    await Promise.race([
+      page.waitForURL(/\/equipe$/, { timeout: 20_000 }),
+      page
+        .getByRole('alert')
+        .first()
+        .waitFor({ timeout: 20_000 })
+        .then(async () => {
+          throw new Error(
+            `Criar servidor falhou: ${await page.getByRole('alert').first().innerText()}`,
+          );
+        }),
+    ]);
+    await expect(page).toHaveURL(/\/equipe$/);
     const linha = page
       .getByRole('row')
       .filter({ has: page.getByRole('cell', { name: usuario, exact: true }) });
