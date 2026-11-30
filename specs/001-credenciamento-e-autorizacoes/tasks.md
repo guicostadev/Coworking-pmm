@@ -248,13 +248,13 @@
 - [x] T104 [P] [US8] Integração: autorização de imagem registrada e revogada, lista "não autoriza imagem" (`US8-c1`) em `apps/api/test/integracao/imagem.spec.ts` [FR-040]
 - [x] T105 [P] [US8] Integração: exportação legível por máquina vinculada a requisição e auditada (`US8-c2`) em `apps/api/test/integracao/exportacao.spec.ts` [FR-041]
 - [x] T106 [P] [US8] Integração: retenção elimina dados e arquivos vencidos (cadastro recusado após 90 dias, menor sem termo após 30, foto) e registra `retencao.eliminar`; não elimina o que a lei manda reter; **não elimina `registro_auditoria`** (adiado) (`US8-c3`) em `apps/api/test/integracao/retencao.spec.ts` [FR-042]
-- [ ] T107 [P] [US8] E2E Playwright dos fluxos de Ana e Carla (quickstart US8) em `apps/web/e2e/us8-dados-pessoais.spec.ts`
+- [x] T107 [P] [US8] E2E Playwright dos fluxos de Ana e Carla (quickstart US8) em `apps/web/e2e/us8-dados-pessoais.spec.ts`
 
 ### Implementação
 - [x] T108 [US8] Migração e schema: `autorizacao_imagem`, `requisicao_dados`.
 - [x] T109 [US8] `apps/api/src/modulos/lgpd/`: imagem, requisições, exportação em JSON, regras de retenção editáveis [FR-040 a FR-042].
 - [x] T110 [US8] Job `aplicarRetencao` (02:00) no worker: anonimiza ou elimina dados e arquivos vencidos e grava no log; **ignora a regra `LOG_AUDITORIA`** (eliminação dos logs adiada) [FR-042].
-- [ ] T111 [P] [US8] `apps/web`: telas `/dados-pessoais/*` (imagem, requisições, exportação, regras de retenção).
+- [x] T111 [P] [US8] `apps/web`: telas `/dados-pessoais/*` (imagem, requisições, exportação, regras de retenção). _Entregue: `/dados-pessoais` (imagem, requisições e exportação JSON baixada no navegador), `/dados-pessoais/sem-imagem` e `/dados-pessoais/retencao`. O E2E (T107) cobre os passos 1 e 2 do quickstart; a eliminação por retenção (passo 3) exige `APP_HOJE` e fica na integração (T106)._
 
 **Checkpoint**: US8 funciona e é testável sozinha.
 
