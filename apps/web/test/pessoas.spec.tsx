@@ -116,7 +116,7 @@ describe('telas de pessoas e organizações', () => {
           erro: {
             codigo: 'CPF_JA_CADASTRADO',
             mensagem: 'Já existe uma pessoa com este CPF. Abra o cadastro existente.',
-            campos: { pessoaId: 'abc' },
+            pessoaId: 'abc',
           },
         },
       },

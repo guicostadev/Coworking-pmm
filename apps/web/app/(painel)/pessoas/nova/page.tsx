@@ -30,7 +30,7 @@ export default function NovaPessoa() {
     } catch (e2) {
       setErro(mensagemDeErro(e2));
       if (e2 instanceof ErroDaApi && e2.detalhe.codigo === 'CPF_JA_CADASTRADO') {
-        setExistente(e2.detalhe.campos?.pessoaId ?? null);
+        setExistente(e2.detalhe.pessoaId ?? null);
       }
     } finally {
       setEnviando(false);
