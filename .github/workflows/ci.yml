@@ -122,7 +122,7 @@ jobs:
             -d '{"usuario":"ana","senha":"homologacao-2026!"}'
       - run: pnpm --filter @coworking/web exec playwright install --with-deps chromium
       - run: pnpm --filter @coworking/web exec playwright test
-      - name: Modo MVP (padrão do compose): telas fora do MVP escondidas
+      - name: Modo MVP (padrão do compose) esconde as telas fora do MVP
         run: |
           docker compose up -d --wait web
           pnpm --filter @coworking/web exec playwright test e2e/mvp.spec.ts
