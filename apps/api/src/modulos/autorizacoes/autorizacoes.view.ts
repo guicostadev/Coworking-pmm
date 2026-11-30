@@ -19,6 +19,13 @@ interface IndicacaoModelo {
   indicadaEm: Date;
   decididaEm: Date | null;
   pessoa: PessoaResumo;
+  aceites?: {
+    id: string;
+    forma: string;
+    situacao: string;
+    processoSei: string | null;
+    motivoRecusa: string | null;
+  }[];
 }
 
 interface AutorizacaoModelo {
@@ -73,6 +80,8 @@ function indicacao(i: IndicacaoModelo) {
     ocupaVaga: i.ocupaVaga,
     indicadaEm: i.indicadaEm.toISOString(),
     decididaEm: i.decididaEm ? i.decididaEm.toISOString() : null,
+    // Só nas telas que carregam os aceites (detalhe da autorização); fora disso a chave não existe.
+    ...(i.aceites ? { aceite: i.aceites[0] ?? null } : {}),
   };
 }
 

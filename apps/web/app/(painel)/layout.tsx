@@ -8,6 +8,7 @@ import { quemSou, sair, type Eu } from '../../src/api-cliente/auth';
 import { filtrarMenu, ITENS_MENU } from '../../src/painel/menu';
 import { Alerta } from '../../src/ui/Alerta';
 import { ProvedorDeEu } from '../../src/painel/EuContexto';
+import { AlternarTema } from '../../src/painel/AlternarTema';
 import { Principal } from '../../src/ui/Principal';
 
 /** Moldura do painel: confere a sessão, impõe a troca de senha provisória e filtra o menu. */
@@ -92,6 +93,7 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
           <span>
             {eu.nome} · {eu.perfis.join(', ')}
           </span>
+          <AlternarTema />
           <button type="button" className="mn-btn mn-btn-secondary" onClick={aoSair}>
             Sair
           </button>

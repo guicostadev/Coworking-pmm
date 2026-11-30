@@ -19,7 +19,15 @@ const COM_INDICACOES = {
   acao: { select: { nome: true } },
   indicacoes: {
     orderBy: [{ indicadaEm: 'asc' as const }, { id: 'asc' as const }],
-    include: { pessoa: { select: { id: true, nomeCompleto: true, nomeSocial: true } } },
+    include: {
+      pessoa: { select: { id: true, nomeCompleto: true, nomeSocial: true } },
+      // O último aceite de cada indicação: a tela mostra o que falta (aceite, aprovação do gestor).
+      aceites: {
+        select: { id: true, forma: true, situacao: true, processoSei: true, motivoRecusa: true },
+        orderBy: [{ criadoEm: 'desc' as const }, { id: 'desc' as const }],
+        take: 1,
+      },
+    },
   },
 };
 

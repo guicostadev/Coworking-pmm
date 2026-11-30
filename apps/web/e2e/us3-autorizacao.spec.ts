@@ -194,4 +194,99 @@ test.describe('US3 — autorização, aprovação, aceite no terminal e recepç�
     await expect(bruno.getByText('Residente 3x')).toBeVisible();
     await semViolacoes(bruno);
   });
+  test('aceite via SEI: Carla registra o processo e Rafael aprova o aceite (quickstart US3, passo 5)', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const edital = await prepararEdital(baseURL!, `${sufixo}s`);
+    const nome = `Sônia Teste ${sufixo}`;
+
+    await entrarComo(page, 'carla');
+    await page.goto('/pessoas/nova');
+    await page.getByLabel('Nome completo').fill(nome);
+    await page.getByLabel('CPF', { exact: true }).fill(cpfValido());
+    await page.getByLabel('Data de nascimento').fill('1988-02-20');
+    await page.getByLabel('E-mail').fill(`sonia.${sufixo}@example.com`);
+    await page.getByLabel('Telefone com DDD').fill('44999997777');
+    await page.getByLabel('Perfil', { exact: true }).selectOption('EMPREENDEDOR');
+    await page
+      .getByLabel(/Foto \(JPEG ou PNG/)
+      .setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: PNG });
+    await page.getByRole('button', { name: 'Cadastrar', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: nome })).toBeVisible();
+
+    await page.goto('/autorizacoes/nova');
+    await page.getByLabel(/Buscar pessoa titular/).fill(nome);
+    await page.getByRole('button', { name: 'Procurar pessoa titular' }).click();
+    await page.getByLabel('Pessoa titular', { exact: true }).selectOption({ index: 1 });
+    await page.getByLabel('Edital', { exact: true }).selectOption({ label: edital.rotulo });
+    await page.getByLabel('Modalidade', { exact: true }).selectOption({ label: 'Residente 3x' });
+    await page.getByRole('button', { name: 'Emitir autorização' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: `Autorização de ${nome}` }),
+    ).toBeVisible();
+    const urlDaAutorizacao = page.url();
+    await page.getByLabel(/Buscar pessoa a indicar/).fill(nome);
+    await page.getByRole('button', { name: 'Procurar pessoa a indicar' }).click();
+    await page.getByLabel('Pessoa a indicar', { exact: true }).selectOption({ index: 1 });
+    await page.getByRole('button', { name: 'Indicar', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Pessoa indicada' })).toBeVisible();
+
+    const rafael = await paginaDe(browser, 'rafael');
+    await rafael.goto(urlDaAutorizacao);
+    await rafael.getByRole('button', { name: `Aprovar ${nome}`, exact: true }).click();
+    await expect(
+      rafael.getByRole('status').filter({ hasText: 'Indicação aprovada' }),
+    ).toBeVisible();
+
+    // Carla registra o processo SEI; o aceite fica aguardando o gestor.
+    await page.goto(urlDaAutorizacao);
+    await page.getByRole('button', { name: `Registrar aceite via SEI de ${nome}` }).click();
+    await page.getByLabel(`Número do processo SEI de ${nome}`).fill('invalido');
+    await page.getByRole('button', { name: 'Registrar aceite via SEI' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await page.getByLabel(`Número do processo SEI de ${nome}`).fill('2026.0001/000001-0');
+    await page.getByRole('button', { name: 'Registrar aceite via SEI' }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Aceite via SEI registrado' }),
+    ).toBeVisible();
+    await expect(page.getByText('Aceite SEI aguardando o gestor')).toBeVisible();
+    await expect(page.getByText('Processo 2026.0001/000001-0')).toBeVisible();
+    // Carla não aprova o próprio registro: a decisão é do Autorizador.
+    await expect(page.getByRole('button', { name: `Aprovar aceite de ${nome}` })).toHaveCount(0);
+    await semViolacoes(page);
+
+    const bruno = await paginaDe(browser, 'bruno');
+    await bruno.goto('/recepcao');
+    await bruno.getByLabel('Nome ou CPF').fill(nome);
+    await bruno.getByRole('button', { name: 'Consultar', exact: true }).click();
+    await expect(
+      bruno.getByText('Aguardando aprovação do aceite pelo gestor').first(),
+    ).toBeVisible();
+
+    // Rafael recusa uma vez (com motivo), Carla registra de novo e Rafael aprova.
+    await rafael.goto(urlDaAutorizacao);
+    await rafael.getByRole('button', { name: `Recusar aceite de ${nome}` }).click();
+    await rafael
+      .getByLabel(`Motivo da recusa do aceite de ${nome}`)
+      .fill('Processo não localizado');
+    await rafael.getByRole('button', { name: 'Confirmar recusa do aceite' }).click();
+    await expect(rafael.getByRole('status').filter({ hasText: 'Aceite recusado' })).toBeVisible();
+    await page.goto(urlDaAutorizacao);
+    await expect(page.getByText(/Aceite recusado: Processo não localizado/)).toBeVisible();
+    await page.getByRole('button', { name: `Registrar aceite via SEI de ${nome}` }).click();
+    await page.getByLabel(`Número do processo SEI de ${nome}`).fill('2026.0002/000002-0');
+    await page.getByRole('button', { name: 'Registrar aceite via SEI' }).click();
+    await expect(page.getByText('Processo 2026.0002/000002-0')).toBeVisible();
+
+    await rafael.goto(urlDaAutorizacao);
+    await rafael.getByRole('button', { name: `Aprovar aceite de ${nome}` }).click();
+    await expect(rafael.getByRole('status').filter({ hasText: 'Aceite aprovado' })).toBeVisible();
+    await expect(rafael.getByText('Aceite registrado (SEI)')).toBeVisible();
+    await semViolacoes(rafael);
+
+    await bruno.getByRole('button', { name: 'Consultar', exact: true }).click();
+    await expect(bruno.getByText('Acesso liberado')).toBeVisible();
+  });
 });
