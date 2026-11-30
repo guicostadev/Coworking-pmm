@@ -19,6 +19,8 @@
 
 ---
 
+> **MVP (decisão de 2026-11-30):** fecha com as US1–US6. Ficam para um desenvolvimento futuro, sem mudar numeração: **US7** (importação de CSV, T098–T103), **US8** (dados pessoais e retenção, T104–T111) e a tela de log de auditoria (parte da T097). O código já entregue permanece, mas as telas ficam escondidas (`MVP`, padrão ligado; `MVP=0` as libera) e a rotina diária de retenção só roda com `RETENCAO_ATIVA=1`. A definição de pronto do MVP é a das US1–US6 mais a T117/T118.
+
 ## Fase 1 — Setup
 
 - [x] T001 Criar monorepo pnpm com `apps/web`, `apps/api`, `packages/contratos`, TypeScript `strict`, ESLint, Prettier e scripts raiz (`build`, `lint`, `typecheck`, `test`). Fixar versões nos `package.json`.
@@ -216,7 +218,7 @@
 ### Implementação
 - [x] T095 [US6] `apps/api/src/modulos/equipe/`: servidores (criar, desativar, reativar, redefinir senha, perfis) e perfis com matriz de permissões; regra dos últimos administradores na transação [FR-033 a FR-036].
 - [x] T096 [US6] `apps/api/src/modulos/auditoria/`: endpoint `GET /auditoria` com filtros e paginação [FR-039].
-- [x] T097 [P] [US6] `apps/web`: telas `/equipe/*` (servidores, perfis, matriz de permissões) e visualização do log de auditoria. _Entregue: `/equipe`, `/equipe/novo`, `/equipe/perfis` (matriz de permissões com rótulos em português) e `/auditoria` (filtros e paginação). O E2E (T094) cobre os passos 1, 4 e 5 do quickstart; o bloqueio por 5 senhas erradas e a queda da sessão de conta desativada ficam na integração (T092)._
+- [x] T097 [P] [US6] _(a tela `/auditoria` é pós-MVP: fica escondida com `MVP` ligado)_ `apps/web`: telas `/equipe/*` (servidores, perfis, matriz de permissões) e visualização do log de auditoria. _Entregue: `/equipe`, `/equipe/novo`, `/equipe/perfis` (matriz de permissões com rótulos em português) e `/auditoria` (filtros e paginação). O E2E (T094) cobre os passos 1, 4 e 5 do quickstart; o bloqueio por 5 senhas erradas e a queda da sessão de conta desativada ficam na integração (T092)._
 
 **Checkpoint**: US6 funciona e é testável sozinha.
 
@@ -240,7 +242,7 @@
 
 ---
 
-## Fase 10 — US8: Dados pessoais, imagem e retenção (P3)
+## Fase 10 — US8: Dados pessoais, imagem e retenção (P3) ⏭ FORA DO MVP *(código entregue, telas escondidas por `MVP`; rotina de retenção desligada por `RETENCAO_ATIVA`; exige validação do DPO)*
 **Objetivo**: autorização de imagem, exportação de dados e retenção automática.
 **Teste independente**: registrar e revogar imagem; exportar dados; cadastro recusado eliminado após o prazo.
 
