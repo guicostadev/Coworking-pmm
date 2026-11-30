@@ -12,7 +12,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const origem = resolve(process.argv[2] ?? process.env.DS_PMM_DIR ?? join(raiz, '../../../design-system-pmm'));
+const origem = resolve(
+  process.argv[2] ?? process.env.DS_PMM_DIR ?? join(raiz, '../../../design-system-pmm'),
+);
 const src = join(raiz, 'src/ui/ds-pmm');
 const pub = join(raiz, 'public/ds-pmm');
 
