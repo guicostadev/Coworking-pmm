@@ -197,7 +197,7 @@ test.describe('US2 — pessoas e organizações (fluxo de Carla)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Editar pessoa' })).toBeVisible();
     await expect(page.getByLabel('CPF', { exact: true })).toBeDisabled();
     await semViolacoes(page);
-    await page.getByLabel('Projeto (opcional)').fill(`Projeto ${sufixo}`);
+    await page.getByLabel('Projeto (opcional)', { exact: true }).fill(`Projeto ${sufixo}`);
     await page.getByRole('button', { name: 'Salvar pessoa' }).click();
     await expect(page.getByRole('status')).toContainText('Cadastro atualizado');
 
