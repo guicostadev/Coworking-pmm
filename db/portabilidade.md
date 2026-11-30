@@ -16,3 +16,12 @@ O sistema começa em **MySQL 8.4** e deve migrar para **PostgreSQL** (research R
 | Migração                                      | O que é                                                              | MySQL                                                                                                                      | PostgreSQL                                                                                                                                                                                                                                                          |
 | --------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `20261204000000_us5_decisoes_administrativas` | `CHECK` da suspensão: `suspensao_dias` nulo ou entre 5 e 30 (FR-029) | `CONSTRAINT decisao_administrativa_suspensao_dias_check CHECK (suspensao_dias IS NULL OR suspensao_dias BETWEEN 5 AND 30)` | O mesmo `CHECK`, em SQL padrão; só muda a aspa dos identificadores (`"suspensao_dias"` no lugar de crase). A API também valida o intervalo (`SUSPENSAO_FORA_DO_INTERVALO`), então a regra vale mesmo no PostgreSQL de teste, criado por `db push` sem este `CHECK`. |
+
+## Migração dos dados (T115)
+
+1. Criar o banco PostgreSQL vazio e aplicar o schema derivado (`node scripts/schema-postgres.mjs`, `prisma db push --schema prisma/schema.postgres.prisma`) mais os SQL da tabela acima.
+2. Parar a API e o worker. Rodar `ORIGEM_URL=mysql://… DESTINO_URL=postgresql://… pnpm --filter @coworking/api migrar:postgres`. A cópia é uma transação única; o destino precisa estar vazio.
+3. A saída lista cada tabela com `OK` ou `ERRO` (contagem e resumo SHA-256). Qualquer `ERRO` bloqueia a virada. `--so-verificar` repete só a conferência.
+4. Trocar `DATABASE_URL` e o cliente gerado para PostgreSQL e subir os contêineres.
+
+O ensaio automático (`pnpm --filter @coworking/api test:migracao`) roda no CI com dois bancos em contêineres.
