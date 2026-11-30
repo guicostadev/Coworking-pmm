@@ -164,10 +164,8 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
     });
     expect(criada.ok()).toBe(true);
 
-    await page
-      .getByRole('navigation', { name: 'Editais e ações' })
-      .getByRole('link', { name: 'Ações' })
-      .click();
+    // a tela de cadastro de modalidade não tem as abas: volta pela rota da listagem
+    await page.goto('/editais/acoes');
     await page.getByRole('link', { name: 'Nova ação' }).click();
     await expect(page).toHaveURL(/\/editais\/acoes\/nova$/);
     await page.getByLabel('Nome', { exact: true }).fill(`Curso de programação — turma ${sufixo}`);
