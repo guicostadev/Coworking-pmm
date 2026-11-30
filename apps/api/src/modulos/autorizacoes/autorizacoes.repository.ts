@@ -8,7 +8,13 @@ import { paraData } from '../../comum/validacao.js';
 const COM_INDICACOES = {
   titularPessoa: { select: { nomeCompleto: true, nomeSocial: true } },
   titularOrganizacao: { select: { razaoSocial: true } },
-  edital: { select: { numero: true, ano: true } },
+  edital: {
+    select: {
+      numero: true,
+      ano: true,
+      modalidades: { select: { id: true, nome: true }, orderBy: { nome: 'asc' as const } },
+    },
+  },
   modalidade: { select: { nome: true } },
   acao: { select: { nome: true } },
   indicacoes: {

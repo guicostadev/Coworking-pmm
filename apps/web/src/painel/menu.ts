@@ -14,6 +14,7 @@ export const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Pessoas', href: '/pessoas', permissao: 'consultar_situacao' },
   { rotulo: 'Organizações', href: '/organizacoes', permissao: 'consultar_situacao' },
   { rotulo: 'Autorizações', href: '/autorizacoes', permissao: 'consultar_situacao' },
+  { rotulo: 'A vencer', href: '/autorizacoes/a-vencer', permissao: 'aprovar_mudanca_autorizacao' },
   { rotulo: 'Recepção', href: '/recepcao', permissao: 'consultar_situacao' },
   { rotulo: 'Editais e ações', href: '/editais', permissao: 'gerir_editais_acoes' },
 ];

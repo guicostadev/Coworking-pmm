@@ -64,7 +64,7 @@ Rotas do Better Auth montadas em `/api/v1/auth/*`.
 ## D. Autorizações (US3, US4)
 | Método e rota | Permissão | Entrada (resumo) | Erros específicos | FR |
 |---|---|---|---|---|
-| `GET /autorizacoes` | `consultar_situacao` | query `pendentes?`, `pagina?`, `tamanho?` (≤100) → lista resumida com titular, vínculo, período e contagem de indicações | — | FR-016, FR-022 |
+| `GET /autorizacoes` | `consultar_situacao` | query `pendentes?`, `pagina?`, `tamanho?` (≤100) → lista resumida com titular, vínculo, período e contagem de indicações; o detalhe `GET /autorizacoes/:id` traz `modalidadesDoEdital` para a revisão de modalidade | — | FR-016, FR-022 |
 | `GET /autorizacoes/opcoes` | `emitir_autorizacao` | — → editais vigentes com modalidades e ações vigentes para a emissão (declarada antes de `/autorizacoes/:id`) | — | FR-016 |
 | `POST /autorizacoes` | `emitir_autorizacao` | `titular {pessoaId \| organizacaoId}`, `vinculo {editalId+modalidadeId \| acaoId}`, `inicio?`, `fim?` | `EDITAL_ENCERRADO`, `ACAO_ENCERRADA`, `TITULAR_INVALIDO` | FR-016 |
 | `POST /autorizacoes/:id/indicacoes` | `emitir_autorizacao` | `pessoaId` | `PESSOA_JA_EM_AUTORIZACAO_VIGENTE`, `PESSOA_AGUARDA_TERMO_RESPONSAVEL`, `IDADE_ABAIXO_DO_MINIMO`, `MENOR_NAO_ACEITO_NO_EDITAL`, `PESSOA_NAO_VINCULADA_AO_TITULAR` | FR-006, FR-011, FR-017, FR-019 |
