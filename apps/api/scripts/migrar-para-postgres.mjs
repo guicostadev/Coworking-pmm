@@ -196,7 +196,7 @@ export async function migrar({
   const urlOrigem = new URL(origemUrl);
   urlOrigem.searchParams.set('dateStrings', 'true');
   urlOrigem.searchParams.set('timezone', 'Z');
-  const my = await mariadb.createConnection(urlOrigem.toString());
+  const my = await mariadb.createConnection(urlOrigem.toString().replace(/^mysql:/i, 'mariadb:'));
   const pgc = new pg.Client({ connectionString: destinoUrl, types: tiposPg });
   await pgc.connect();
   try {
