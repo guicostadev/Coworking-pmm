@@ -63,4 +63,84 @@ export const AutorizacoesView = {
     renovadaDeId: a.renovadaDeId,
     indicacoes: (a.indicacoes ?? []).map(indicacao),
   }),
+
+  /** Linha da lista: quem é o titular, a que se refere e quantas indicações aguardam decisão. */
+  resumo: (a: {
+    id: string;
+    inicio: Date;
+    fim: Date;
+    encerradaEm: Date | null;
+    titularPessoa: { nomeCompleto: string; nomeSocial: string | null } | null;
+    titularOrganizacao: { razaoSocial: string } | null;
+    edital: { numero: string; ano: number } | null;
+    modalidade: { nome: string } | null;
+    acao: { nome: string } | null;
+    indicacoes: { situacaoBase: string }[];
+  }) => ({
+    id: a.id,
+    titularTipo: a.titularOrganizacao ? 'ORGANIZACAO' : 'PESSOA',
+    titularNome:
+      a.titularOrganizacao?.razaoSocial ??
+      a.titularPessoa?.nomeSocial ??
+      a.titularPessoa?.nomeCompleto ??
+      '',
+    vinculo: a.acao
+      ? { tipo: 'ACAO', rotulo: a.acao.nome }
+      : {
+          tipo: 'EDITAL',
+          rotulo: `Edital ${a.edital?.numero}/${a.edital?.ano} — ${a.modalidade?.nome ?? ''}`,
+        },
+    inicio: deData(a.inicio),
+    fim: deData(a.fim),
+    encerradaEm: a.encerradaEm ? deData(a.encerradaEm) : null,
+    indicacoesPendentes: a.indicacoes.filter((i) => i.situacaoBase === 'AGUARDANDO_APROVACAO')
+      .length,
+    indicacoesTotal: a.indicacoes.length,
+  }),
+
+  lista: (
+    itens: Parameters<typeof AutorizacoesView.resumo>[0][],
+    total: number,
+    pagina: number,
+  ) => ({
+    itens: itens.map((a) => AutorizacoesView.resumo(a)),
+    total,
+    pagina,
+  }),
+
+  opcoes: (o: {
+    editais: {
+      id: string;
+      numero: string;
+      ano: number;
+      vigenciaInicio: Date;
+      vigenciaFim: Date;
+      programa: { nome: string };
+      modalidades: { id: string; nome: string; vagas: number }[];
+    }[];
+    acoes: {
+      id: string;
+      nome: string;
+      periodoInicio: Date;
+      periodoFim: Date;
+      organizacao: { razaoSocial: string };
+    }[];
+  }) => ({
+    editais: o.editais.map((e) => ({
+      id: e.id,
+      numero: e.numero,
+      ano: e.ano,
+      programa: e.programa.nome,
+      vigenciaInicio: deData(e.vigenciaInicio),
+      vigenciaFim: deData(e.vigenciaFim),
+      modalidades: e.modalidades,
+    })),
+    acoes: o.acoes.map((a) => ({
+      id: a.id,
+      nome: a.nome,
+      instituicao: a.organizacao.razaoSocial,
+      periodoInicio: deData(a.periodoInicio),
+      periodoFim: deData(a.periodoFim),
+    })),
+  }),
 };

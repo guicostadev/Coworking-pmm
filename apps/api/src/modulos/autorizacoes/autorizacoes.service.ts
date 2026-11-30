@@ -1,4 +1,9 @@
-import type { DecisaoIndicacao, NovaAutorizacao, NovaIndicacao } from '@coworking/contratos';
+import type {
+  ConsultaAutorizacoes,
+  DecisaoIndicacao,
+  NovaAutorizacao,
+  NovaIndicacao,
+} from '@coworking/contratos';
 import { Injectable } from '@nestjs/common';
 import {
   AuditoriaService,
@@ -121,6 +126,15 @@ export class AutorizacoesService {
       });
       return view;
     });
+  }
+
+  async listar(consulta: ConsultaAutorizacoes) {
+    const { itens, total } = await this.repositorio.listar(consulta);
+    return AutorizacoesView.lista(itens, total, consulta.pagina);
+  }
+
+  async opcoesDeEmissao() {
+    return AutorizacoesView.opcoes(await this.repositorio.opcoesDeEmissao(hojeIso()));
   }
 
   async obter(id: string) {

@@ -142,3 +142,14 @@ export const consultaAVencerSchema = z.object({
   dias: z.coerce.number().int().min(1).max(365).default(30),
 });
 export type ConsultaAVencer = z.infer<typeof consultaAVencerSchema>;
+
+/** `GET /autorizacoes`: lista paginada; `pendentes` mostra só as que têm indicação aguardando aprovação. */
+export const consultaAutorizacoesSchema = z.object({
+  pendentes: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  pagina: z.coerce.number().int().min(1).default(1),
+  tamanho: z.coerce.number().int().min(1).max(100).default(20),
+});
+export type ConsultaAutorizacoes = z.infer<typeof consultaAutorizacoesSchema>;

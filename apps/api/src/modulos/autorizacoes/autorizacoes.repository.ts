@@ -95,6 +95,55 @@ export class AutorizacoesRepository {
     return this.cliente(tx).autorizacao.findUnique({ where: { id }, include: COM_INDICACOES });
   }
 
+  /** Lista para as telas: titular, vínculo (edital e modalidade ou ação) e o estado das indicações. */
+  async listar(filtro: { pendentes: boolean; pagina: number; tamanho: number }) {
+    const where = filtro.pendentes
+      ? {
+          encerradaEm: null,
+          indicacoes: { some: { situacaoBase: 'AGUARDANDO_APROVACAO' as const } },
+        }
+      : {};
+    const [itens, total] = await Promise.all([
+      this.prisma.autorizacao.findMany({
+        where,
+        orderBy: [{ criadoEm: 'desc' }, { id: 'asc' }],
+        skip: (filtro.pagina - 1) * filtro.tamanho,
+        take: filtro.tamanho,
+        include: {
+          titularPessoa: { select: { nomeCompleto: true, nomeSocial: true } },
+          titularOrganizacao: { select: { razaoSocial: true } },
+          edital: { select: { numero: true, ano: true } },
+          modalidade: { select: { nome: true } },
+          acao: { select: { nome: true } },
+          indicacoes: { select: { situacaoBase: true } },
+        },
+      }),
+      this.prisma.autorizacao.count({ where }),
+    ]);
+    return { itens, total };
+  }
+
+  /** Editais e ações ainda em vigor, com o que é preciso para emitir uma autorização. */
+  async opcoesDeEmissao(hoje: string) {
+    const h = paraData(hoje);
+    const [editais, acoes] = await Promise.all([
+      this.prisma.edital.findMany({
+        where: { vigenciaFim: { gte: h } },
+        orderBy: [{ ano: 'desc' }, { numero: 'asc' }],
+        include: {
+          programa: { select: { nome: true } },
+          modalidades: { orderBy: { nome: 'asc' }, select: { id: true, nome: true, vagas: true } },
+        },
+      }),
+      this.prisma.acao.findMany({
+        where: { periodoFim: { gte: h } },
+        orderBy: [{ periodoInicio: 'asc' }, { nome: 'asc' }],
+        include: { organizacao: { select: { razaoSocial: true } } },
+      }),
+    ]);
+    return { editais, acoes };
+  }
+
   // ── Indicações ──
   criarIndicacao(autorizacaoId: string, pessoaId: string, servidorId: string, tx: Tx) {
     return tx.indicacao.create({
