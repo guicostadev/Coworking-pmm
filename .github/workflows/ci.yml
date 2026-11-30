@@ -107,9 +107,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      # O serviço `semear` roda sozinho antes da API; a conta com senha provisória é só dos testes.
       - run: docker compose up -d --build --wait proxy mailpit
-      - name: Carga inicial de homologação (inclui a conta com senha provisória)
-        run: docker compose run --rm -e SEED_CONTA_PROVISORIA=1 api node dist/seed.js
+        env:
+          SEED_CONTA_PROVISORIA: '1'
+      - name: Fumaça do ambiente local (um comando, sem etapa manual)
+        run: |
+          curl -fsS http://localhost:8080/api/v1/saude
+          curl -fsS -o /dev/null http://localhost:8080/entrar
+          curl -fsS -o /dev/null -X POST http://localhost:8080/api/v1/auth/sign-in/username \
+            -H 'Content-Type: application/json' -H 'X-Coworking-CSRF: 1' \
+            -d '{"usuario":"ana","senha":"homologacao-2026!"}'
       - run: pnpm --filter @coworking/web exec playwright install --with-deps chromium
       - run: pnpm --filter @coworking/web exec playwright test
       - if: failure()

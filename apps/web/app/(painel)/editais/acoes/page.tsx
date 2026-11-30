@@ -87,29 +87,31 @@ export default function Acoes() {
       <div className="mn-bloco">
         {acoes.dados && acoes.dados.itens.length === 0 ? <p>Nenhuma ação cadastrada.</p> : null}
         {acoes.dados && acoes.dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Ações cadastradas</caption>
-            <thead>
-              <tr>
-                <th scope="col">Ação</th>
-                <th scope="col">Instituição</th>
-                <th scope="col">Período</th>
-                <th scope="col">Vagas</th>
-              </tr>
-            </thead>
-            <tbody>
-              {acoes.dados.itens.map((a) => (
-                <tr key={a.id}>
-                  <td>{a.nome}</td>
-                  <td>{nomeInstituicao(a.organizacaoId)}</td>
-                  <td>
-                    {brData(a.periodoInicio)} a {brData(a.periodoFim)}
-                  </td>
-                  <td>{a.vagas}</td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Ações cadastradas</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ação</th>
+                  <th scope="col">Instituição</th>
+                  <th scope="col">Período</th>
+                  <th scope="col">Vagas</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {acoes.dados.itens.map((a) => (
+                  <tr key={a.id}>
+                    <td>{a.nome}</td>
+                    <td>{nomeInstituicao(a.organizacaoId)}</td>
+                    <td>
+                      {brData(a.periodoInicio)} a {brData(a.periodoFim)}
+                    </td>
+                    <td>{a.vagas}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
 

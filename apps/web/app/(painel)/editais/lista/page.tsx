@@ -34,34 +34,36 @@ export default function ListaDeEditais() {
           <p>Nenhum edital cadastrado.</p>
         ) : null}
         {editais.dados && editais.dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Editais cadastrados</caption>
-            <thead>
-              <tr>
-                <th scope="col">Edital</th>
-                <th scope="col">Programa</th>
-                <th scope="col">Vigência</th>
-                <th scope="col">Vagas</th>
-              </tr>
-            </thead>
-            <tbody>
-              {editais.dados.itens.map((e) => (
-                <tr key={e.id}>
-                  <td>
-                    <Link href={`/editais/lista/${e.id}`}>
-                      {e.numero}/{e.ano}
-                    </Link>
-                  </td>
-                  <td>{nomePrograma(e.programaId)}</td>
-                  <td>
-                    {e.vigenciaInicio.split('-').reverse().join('/')} a{' '}
-                    {e.vigenciaFim.split('-').reverse().join('/')}
-                  </td>
-                  <td>{e.vagasTotal}</td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Editais cadastrados</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Edital</th>
+                  <th scope="col">Programa</th>
+                  <th scope="col">Vigência</th>
+                  <th scope="col">Vagas</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {editais.dados.itens.map((e) => (
+                  <tr key={e.id}>
+                    <td>
+                      <Link href={`/editais/lista/${e.id}`}>
+                        {e.numero}/{e.ano}
+                      </Link>
+                    </td>
+                    <td>{nomePrograma(e.programaId)}</td>
+                    <td>
+                      {e.vigenciaInicio.split('-').reverse().join('/')} a{' '}
+                      {e.vigenciaFim.split('-').reverse().join('/')}
+                    </td>
+                    <td>{e.vagasTotal}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
       <section className="mn-bloco" aria-labelledby="titulo-novo-edital">

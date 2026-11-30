@@ -161,53 +161,55 @@ export default function Decisoes() {
             </h2>
             {ctx.decisoes.length === 0 ? <p>Nenhuma decisão registrada.</p> : null}
             {ctx.decisoes.length > 0 ? (
-              <table className="mn-table">
-                <caption className="mn-visually-hidden">Decisões da pessoa</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Decisão</th>
-                    <th scope="col">Data</th>
-                    <th scope="col">Processo SEI</th>
-                    <th scope="col">Recurso</th>
-                    <th scope="col">Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ctx.decisoes.map((d) => (
-                    <tr key={d.id}>
-                      <td>
-                        {ROTULO_DECISAO[d.tipo]}
-                        {d.suspensaoDias ? ` de ${d.suspensaoDias} dias` : ''}
-                        <br />
-                        <span className="mn-form-hint">{d.fundamentacao}</span>
-                      </td>
-                      <td>{brData(d.dataDecisao)}</td>
-                      <td>{d.processoSei}</td>
-                      <td>{d.tipo === 'DESCREDENCIAMENTO' ? resumoDoRecurso(d) : '—'}</td>
-                      <td>
-                        {d.tipo === 'DESCREDENCIAMENTO' && !d.recurso ? (
-                          <button
-                            type="button"
-                            className="mn-btn mn-btn-sm mn-btn-outline"
-                            onClick={() => setRecursoDe(d.id)}
-                          >
-                            Registrar recurso
-                          </button>
-                        ) : null}
-                        {d.recurso?.resultado === 'PENDENTE' ? (
-                          <button
-                            type="button"
-                            className="mn-btn mn-btn-sm mn-btn-outline"
-                            onClick={() => setJulgando(d.id)}
-                          >
-                            Julgar recurso
-                          </button>
-                        ) : null}
-                      </td>
+              <div className="mn-table-wrap">
+                <table className="mn-table">
+                  <caption className="mn-visually-hidden">Decisões da pessoa</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Decisão</th>
+                      <th scope="col">Data</th>
+                      <th scope="col">Processo SEI</th>
+                      <th scope="col">Recurso</th>
+                      <th scope="col">Ações</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {ctx.decisoes.map((d) => (
+                      <tr key={d.id}>
+                        <td>
+                          {ROTULO_DECISAO[d.tipo]}
+                          {d.suspensaoDias ? ` de ${d.suspensaoDias} dias` : ''}
+                          <br />
+                          <span className="mn-form-hint">{d.fundamentacao}</span>
+                        </td>
+                        <td>{brData(d.dataDecisao)}</td>
+                        <td>{d.processoSei}</td>
+                        <td>{d.tipo === 'DESCREDENCIAMENTO' ? resumoDoRecurso(d) : '—'}</td>
+                        <td>
+                          {d.tipo === 'DESCREDENCIAMENTO' && !d.recurso ? (
+                            <button
+                              type="button"
+                              className="mn-btn mn-btn-sm mn-btn-outline"
+                              onClick={() => setRecursoDe(d.id)}
+                            >
+                              Registrar recurso
+                            </button>
+                          ) : null}
+                          {d.recurso?.resultado === 'PENDENTE' ? (
+                            <button
+                              type="button"
+                              className="mn-btn mn-btn-sm mn-btn-outline"
+                              onClick={() => setJulgando(d.id)}
+                            >
+                              Julgar recurso
+                            </button>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : null}
 
             {recursoDe ? (

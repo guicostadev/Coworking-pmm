@@ -83,42 +83,44 @@ export default function FichaDaOrganizacao() {
             </h2>
             {ativos.length === 0 ? <p>Nenhuma pessoa vinculada.</p> : null}
             {ativos.length > 0 ? (
-              <table className="mn-table">
-                <caption className="mn-visually-hidden">Vínculos em vigor</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Pessoa</th>
-                    <th scope="col">Papel</th>
-                    <th scope="col">Desde</th>
-                    {edita ? <th scope="col">Ações</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {ativos.map((v) => (
-                    <tr key={v.id}>
-                      <td>
-                        <Link href={`/pessoas/${v.pessoaId}`}>{v.pessoaNome}</Link>
-                      </td>
-                      <td>{v.papel === 'RESPONSAVEL' ? 'Responsável' : 'Integrante'}</td>
-                      <td>{brData(v.inicio)}</td>
-                      {edita ? (
-                        <td>
-                          <button
-                            type="button"
-                            className="mn-btn mn-btn-sm mn-btn-outline-danger"
-                            aria-label={`Desligar ${v.pessoaNome}`}
-                            onClick={() =>
-                              executar(() => desligarVinculo(o.id, v.id), 'Vínculo encerrado.')
-                            }
-                          >
-                            Desligar
-                          </button>
-                        </td>
-                      ) : null}
+              <div className="mn-table-wrap">
+                <table className="mn-table">
+                  <caption className="mn-visually-hidden">Vínculos em vigor</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Pessoa</th>
+                      <th scope="col">Papel</th>
+                      <th scope="col">Desde</th>
+                      {edita ? <th scope="col">Ações</th> : null}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {ativos.map((v) => (
+                      <tr key={v.id}>
+                        <td>
+                          <Link href={`/pessoas/${v.pessoaId}`}>{v.pessoaNome}</Link>
+                        </td>
+                        <td>{v.papel === 'RESPONSAVEL' ? 'Responsável' : 'Integrante'}</td>
+                        <td>{brData(v.inicio)}</td>
+                        {edita ? (
+                          <td>
+                            <button
+                              type="button"
+                              className="mn-btn mn-btn-sm mn-btn-outline-danger"
+                              aria-label={`Desligar ${v.pessoaNome}`}
+                              onClick={() =>
+                                executar(() => desligarVinculo(o.id, v.id), 'Vínculo encerrado.')
+                              }
+                            >
+                              Desligar
+                            </button>
+                          </td>
+                        ) : null}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : null}
             {encerrados.length > 0 ? (
               <p className="mn-form-hint">

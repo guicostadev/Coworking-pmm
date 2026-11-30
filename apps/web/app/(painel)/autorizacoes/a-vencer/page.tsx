@@ -34,31 +34,33 @@ export default function AVencer() {
       />
       {dados && dados.length === 0 ? <p>Nenhuma autorização termina nesse prazo.</p> : null}
       {dados && dados.length > 0 ? (
-        <table className="mn-table">
-          <caption className="mn-visually-hidden">Autorizações a vencer</caption>
-          <thead>
-            <tr>
-              <th scope="col">Titular</th>
-              <th scope="col">Vínculo</th>
-              <th scope="col">Termina em</th>
-              <th scope="col">Restam</th>
-              <th scope="col">Pessoas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dados.map((a) => (
-              <tr key={a.autorizacaoId}>
-                <td>
-                  <Link href={`/autorizacoes/${a.autorizacaoId}`}>{a.titular.nome}</Link>
-                </td>
-                <td>{[a.edital, a.vinculo].filter(Boolean).join(' — ')}</td>
-                <td>{brData(a.fim)}</td>
-                <td>{a.diasRestantes === 1 ? '1 dia' : `${a.diasRestantes} dias`}</td>
-                <td>{a.pessoasAprovadas}</td>
+        <div className="mn-table-wrap">
+          <table className="mn-table">
+            <caption className="mn-visually-hidden">Autorizações a vencer</caption>
+            <thead>
+              <tr>
+                <th scope="col">Titular</th>
+                <th scope="col">Vínculo</th>
+                <th scope="col">Termina em</th>
+                <th scope="col">Restam</th>
+                <th scope="col">Pessoas</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {dados.map((a) => (
+                <tr key={a.autorizacaoId}>
+                  <td>
+                    <Link href={`/autorizacoes/${a.autorizacaoId}`}>{a.titular.nome}</Link>
+                  </td>
+                  <td>{[a.edital, a.vinculo].filter(Boolean).join(' — ')}</td>
+                  <td>{brData(a.fim)}</td>
+                  <td>{a.diasRestantes === 1 ? '1 dia' : `${a.diasRestantes} dias`}</td>
+                  <td>{a.pessoasAprovadas}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
     </>
   );

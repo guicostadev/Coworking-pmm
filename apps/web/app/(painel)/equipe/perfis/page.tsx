@@ -64,37 +64,39 @@ export default function Perfis() {
         </div>
       ) : null}
       {dados ? (
-        <table className="mn-table">
-          <caption className="mn-visually-hidden">Perfis</caption>
-          <thead>
-            <tr>
-              <th scope="col">Perfil</th>
-              <th scope="col">Permissões</th>
-              <th scope="col">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dados.map((p) => (
-              <tr key={p.id}>
-                <td>
-                  {p.nome}
-                  {p.sistema ? <span className="mn-form-hint"> (perfil do sistema)</span> : null}
-                </td>
-                <td>{p.permissoes.length}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="mn-btn mn-btn-sm mn-btn-outline"
-                    aria-label={`Editar ${p.nome}`}
-                    onClick={() => editar(p)}
-                  >
-                    Editar
-                  </button>
-                </td>
+        <div className="mn-table-wrap">
+          <table className="mn-table">
+            <caption className="mn-visually-hidden">Perfis</caption>
+            <thead>
+              <tr>
+                <th scope="col">Perfil</th>
+                <th scope="col">Permissões</th>
+                <th scope="col">Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {dados.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    {p.nome}
+                    {p.sistema ? <span className="mn-form-hint"> (perfil do sistema)</span> : null}
+                  </td>
+                  <td>{p.permissoes.length}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="mn-btn mn-btn-sm mn-btn-outline"
+                      aria-label={`Editar ${p.nome}`}
+                      onClick={() => editar(p)}
+                    >
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
 
       <section className="mn-bloco" aria-labelledby="titulo-perfil">

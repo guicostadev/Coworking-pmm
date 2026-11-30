@@ -84,40 +84,42 @@ export default function Programas() {
       <div className="mn-bloco">
         {dados && dados.itens.length === 0 ? <p>Nenhum programa cadastrado.</p> : null}
         {dados && dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Programas</caption>
-            <thead>
-              <tr>
-                <th scope="col">Nome</th>
-                <th scope="col">Situação</th>
-                <th scope="col">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((p) => (
-                <tr key={p.id}>
-                  <td>{p.nome}</td>
-                  <td>
-                    <span
-                      className={`mn-badge ${p.ativo ? 'mn-badge-success' : 'mn-badge-warning'}`}
-                    >
-                      {p.ativo ? 'Ativo' : 'Inativo'}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="mn-btn mn-btn-sm mn-btn-outline"
-                      onClick={() => alternar(p)}
-                      aria-label={`${p.ativo ? 'Desativar' : 'Reativar'} ${p.nome}`}
-                    >
-                      {p.ativo ? 'Desativar' : 'Reativar'}
-                    </button>
-                  </td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Programas</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nome</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.nome}</td>
+                    <td>
+                      <span
+                        className={`mn-badge ${p.ativo ? 'mn-badge-success' : 'mn-badge-warning'}`}
+                      >
+                        {p.ativo ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="mn-btn mn-btn-sm mn-btn-outline"
+                        onClick={() => alternar(p)}
+                        aria-label={`${p.ativo ? 'Desativar' : 'Reativar'} ${p.nome}`}
+                      >
+                        {p.ativo ? 'Desativar' : 'Reativar'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
     </>

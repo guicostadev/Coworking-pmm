@@ -187,17 +187,19 @@ export default function DetalheDaAutorizacao() {
             </h2>
             {a.indicacoes.length === 0 ? <p>Nenhuma pessoa indicada ainda.</p> : null}
             {a.indicacoes.length > 0 ? (
-              <table className="mn-table">
-                <caption className="mn-visually-hidden">Pessoas indicadas</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Pessoa</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col">Ações</th>
-                  </tr>
-                </thead>
-                <tbody>{a.indicacoes.map(linha)}</tbody>
-              </table>
+              <div className="mn-table-wrap">
+                <table className="mn-table">
+                  <caption className="mn-visually-hidden">Pessoas indicadas</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Pessoa</th>
+                      <th scope="col">Situação</th>
+                      <th scope="col">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>{a.indicacoes.map(linha)}</tbody>
+                </table>
+              </div>
             ) : null}
           </section>
 

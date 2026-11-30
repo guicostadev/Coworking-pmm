@@ -45,40 +45,42 @@ export default function Autorizacoes() {
           </p>
         ) : null}
         {dados && dados.itens.length > 0 ? (
-          <table className="mn-table">
-            <caption className="mn-visually-hidden">Autorizações</caption>
-            <thead>
-              <tr>
-                <th scope="col">Titular</th>
-                <th scope="col">Vínculo</th>
-                <th scope="col">Período</th>
-                <th scope="col">Indicações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.itens.map((a) => (
-                <tr key={a.id}>
-                  <td>
-                    <Link href={`/autorizacoes/${a.id}`}>{a.titularNome}</Link>
-                  </td>
-                  <td>{a.vinculo.rotulo}</td>
-                  <td>
-                    {brData(a.inicio)} a {brData(a.fim)}
-                    {a.encerradaEm ? ' (encerrada)' : ''}
-                  </td>
-                  <td>
-                    {a.indicacoesTotal}
-                    {a.indicacoesPendentes > 0 ? (
-                      <span className="mn-badge mn-badge-warning">
-                        {' '}
-                        {a.indicacoesPendentes} aguardando
-                      </span>
-                    ) : null}
-                  </td>
+          <div className="mn-table-wrap">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Autorizações</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Titular</th>
+                  <th scope="col">Vínculo</th>
+                  <th scope="col">Período</th>
+                  <th scope="col">Indicações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.itens.map((a) => (
+                  <tr key={a.id}>
+                    <td>
+                      <Link href={`/autorizacoes/${a.id}`}>{a.titularNome}</Link>
+                    </td>
+                    <td>{a.vinculo.rotulo}</td>
+                    <td>
+                      {brData(a.inicio)} a {brData(a.fim)}
+                      {a.encerradaEm ? ' (encerrada)' : ''}
+                    </td>
+                    <td>
+                      {a.indicacoesTotal}
+                      {a.indicacoesPendentes > 0 ? (
+                        <span className="mn-badge mn-badge-warning">
+                          {' '}
+                          {a.indicacoesPendentes} aguardando
+                        </span>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
       </div>
     </>
