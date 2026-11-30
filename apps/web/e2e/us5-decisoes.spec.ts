@@ -118,13 +118,14 @@ test.describe('US5 — decisões administrativas (fluxo de Ana)', () => {
       },
     });
     expect(m.status()).toBe(201);
+    const modalidadeId = (await m.json()).id as string;
     await ana.dispose();
 
     const carla = await sessaoDaApi(baseURL!, 'carla');
     const aut = await carla.post('/api/v1/autorizacoes', {
       data: {
         titular: { pessoaId },
-        vinculo: { editalId, modalidadeId: (await m.json()).id },
+        vinculo: { editalId, modalidadeId },
         inicio: emDias(-5),
         fim: emDias(120),
       },
