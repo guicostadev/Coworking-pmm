@@ -8,7 +8,10 @@ export interface ItemMenu {
 }
 
 /** Cada story acrescenta aqui os seus itens, já com a permissão que os libera. */
-export const ITENS_MENU: ItemMenu[] = [{ rotulo: 'Início', href: '/painel' }];
+export const ITENS_MENU: ItemMenu[] = [
+  { rotulo: 'Início', href: '/painel' },
+  { rotulo: 'Coworking', href: '/coworking', permissao: 'configurar_coworking' },
+];
 
 export function filtrarMenu(itens: ItemMenu[], permissoes: readonly string[]): ItemMenu[] {
   return itens.filter((i) => !i.permissao || permissoes.includes(i.permissao));

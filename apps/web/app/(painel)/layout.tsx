@@ -67,7 +67,9 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
               key={i.href}
               href={i.href}
               className="mn-navitem"
-              aria-current={pathname === i.href ? 'page' : undefined}
+              aria-current={
+                pathname === i.href || pathname.startsWith(`${i.href}/`) ? 'page' : undefined
+              }
             >
               {i.rotulo}
             </Link>

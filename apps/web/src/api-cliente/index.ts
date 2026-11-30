@@ -34,6 +34,7 @@ export async function chamarApi<T>(caminho: string, init: RequestInit = {}): Pro
         : { codigo: 'ERRO_INTERNO', mensagem: 'Não foi possível concluir a operação.' },
     );
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 

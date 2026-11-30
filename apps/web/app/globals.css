@@ -2,3 +2,16 @@
 html {
   background: var(--surface-sunken);
 }
+.mn-page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+.mn-page-nav [aria-current='page'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.mn-bloco {
+  margin-top: var(--space-lg);
+}
