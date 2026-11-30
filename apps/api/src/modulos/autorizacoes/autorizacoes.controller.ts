@@ -1,4 +1,5 @@
 import {
+  consultaAutorizacoesSchema,
   consultaAVencerSchema,
   decisaoIndicacaoSchema,
   desistenciaSchema,
@@ -36,6 +37,20 @@ export class AutorizacoesController {
   @Get('autorizacoes/a-vencer')
   aVencer(@Query() consulta: unknown) {
     return this.mudancas.aVencer(analisar(consultaAVencerSchema, consulta).dias);
+  }
+
+  /** Rotas fixas antes de `autorizacoes/:id`. */
+  @Permissoes('consultar_situacao')
+  @Get('autorizacoes')
+  listar(@Query() consulta: unknown) {
+    return this.servico.listar(analisar(consultaAutorizacoesSchema, consulta));
+  }
+
+  /** Editais e ações em vigor para emitir: leitura pela permissão de quem emite (`gerir_editais_acoes` não é dela). */
+  @Permissoes('emitir_autorizacao')
+  @Get('autorizacoes/opcoes')
+  opcoes() {
+    return this.servico.opcoesDeEmissao();
   }
 
   @Permissoes('consultar_situacao')

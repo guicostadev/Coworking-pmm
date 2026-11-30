@@ -19,6 +19,8 @@ export const erroSchema = z.object({
     codigo: z.string(),
     mensagem: z.string(),
     campos: z.record(z.string(), z.string()).optional(),
+    /** Em `CPF_JA_CADASTRADO` (409): a pessoa que já existe, para abrir o cadastro. */
+    pessoaId: z.string().optional(),
   }),
 });
 

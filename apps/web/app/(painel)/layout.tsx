@@ -7,6 +7,7 @@ import { ErroDaApi } from '../../src/api-cliente';
 import { quemSou, sair, type Eu } from '../../src/api-cliente/auth';
 import { filtrarMenu, ITENS_MENU } from '../../src/painel/menu';
 import { Alerta } from '../../src/ui/Alerta';
+import { ProvedorDeEu } from '../../src/painel/EuContexto';
 import { Principal } from '../../src/ui/Principal';
 
 /** Moldura do painel: confere a sessão, impõe a troca de senha provisória e filtra o menu. */
@@ -95,7 +96,9 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
             Sair
           </button>
         </header>
-        <Principal className="mn-app-content">{children}</Principal>
+        <Principal className="mn-app-content">
+          <ProvedorDeEu value={eu}>{children}</ProvedorDeEu>
+        </Principal>
       </div>
     </div>
   );

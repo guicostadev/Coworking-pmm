@@ -51,3 +51,10 @@ export const ABAS_COWORKING: AbaDePagina[] = [
   { rotulo: 'Espaços de trabalho', href: '/coworking/espacos' },
   { rotulo: 'Feriados', href: '/coworking/feriados' },
 ];
+
+export const ABAS_EDITAIS: AbaDePagina[] = [
+  { rotulo: 'Editais', href: '/editais/lista' },
+  { rotulo: 'Programas', href: '/editais/programas' },
+  { rotulo: 'Ações', href: '/editais/acoes' },
+  { rotulo: 'Documentos normativos', href: '/editais/documentos' },
+];
