@@ -85,7 +85,7 @@ describe('autorização de imagem (US8-c1)', () => {
     const r = await bruno.get('/api/v1/lgpd/imagem/nao-autorizam').expect(200);
     expect(r.body.total).toBe(2);
     expect(r.body.itens.map((p: { id: string }) => p.id).sort()).toEqual([nunca, revogou].sort());
-    expect(JSON.stringify(r.body)).not.toMatch(/\d{11}/); // sem CPF na lista
+    expect(JSON.stringify(r.body)).not.toMatch(/\b\d{11}\b/); // sem CPF na lista (fronteira de palavra: ids aleatórios podem ter 11 dígitos seguidos)
   });
 
   it('só Atendimento registra e revoga; quem consulta apenas vê', async () => {

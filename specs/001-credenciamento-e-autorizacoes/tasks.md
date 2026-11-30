@@ -210,13 +210,13 @@
 - [x] T091 [P] [US6] Integração: criar conta gera senha provisória por e-mail e troca obrigatória (`US6-c1`); Atendimento sem permissão de aprovar e decidir (`US6-c2`); Recepção só consulta (`US6-c3`) em `apps/api/test/integracao/equipe.spec.ts` [FR-033, FR-034, FR-035]
 - [x] T092 [P] [US6] Integração: desativar encerra sessões e recusa novos logins (`US6-c4`); último Administrador e último Autorizador não saem (`US6-c5`); concorrência na checagem em `apps/api/test/integracao/ultimo-admin.spec.ts` [FR-035, FR-036]
 - [x] T093 [P] [US6] Integração: criar perfil "Auditoria" só com `ver_log_auditoria`; Administrador nunca perde `gerir_perfis`; criação registrada no log (`US6-c6`) em `apps/api/test/integracao/perfis.spec.ts` [FR-034, FR-039]
-- [ ] T094 [P] [US6] E2E Playwright do fluxo de Ana (quickstart US6) em `apps/web/e2e/us6-equipe.spec.ts`
+- [x] T094 [P] [US6] E2E Playwright do fluxo de Ana (quickstart US6) em `apps/web/e2e/us6-equipe.spec.ts`
 - [x] T129 [P] [US6] Integração: redefinição de senha por link enviado ao e-mail (`US6-c7`): link expira, uso único, senha fraca recusada, sessões anteriores encerradas em `apps/api/test/integracao/reset-senha.spec.ts` [FR-033]
 
 ### Implementação
 - [x] T095 [US6] `apps/api/src/modulos/equipe/`: servidores (criar, desativar, reativar, redefinir senha, perfis) e perfis com matriz de permissões; regra dos últimos administradores na transação [FR-033 a FR-036].
 - [x] T096 [US6] `apps/api/src/modulos/auditoria/`: endpoint `GET /auditoria` com filtros e paginação [FR-039].
-- [ ] T097 [P] [US6] `apps/web`: telas `/equipe/*` (servidores, perfis, matriz de permissões) e visualização do log de auditoria.
+- [x] T097 [P] [US6] `apps/web`: telas `/equipe/*` (servidores, perfis, matriz de permissões) e visualização do log de auditoria. _Entregue: `/equipe`, `/equipe/novo`, `/equipe/perfis` (matriz de permissões com rótulos em português) e `/auditoria` (filtros e paginação). O E2E (T094) cobre os passos 1, 4 e 5 do quickstart; o bloqueio por 5 senhas erradas e a queda da sessão de conta desativada ficam na integração (T092)._
 
 **Checkpoint**: US6 funciona e é testável sozinha.
 
