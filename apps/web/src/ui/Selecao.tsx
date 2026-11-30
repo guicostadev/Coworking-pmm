@@ -5,12 +5,13 @@ interface Props extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
   rotulo: string;
   opcoes: { valor: string; rotulo: string }[];
   vazio?: string;
+  grupo?: string;
 }
 
 /** Lista de opções com rótulo visível (par do `Campo`). */
-export function Selecao({ id, rotulo, opcoes, vazio, ...resto }: Props) {
+export function Selecao({ id, rotulo, opcoes, vazio, grupo, ...resto }: Props) {
   return (
-    <div className="mn-form-group">
+    <div className={`mn-form-group${grupo ? ` ${grupo}` : ''}`}>
       <label className="mn-label" htmlFor={id}>
         {rotulo}
       </label>

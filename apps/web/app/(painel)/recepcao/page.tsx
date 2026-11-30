@@ -13,6 +13,8 @@ import { brData } from '../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../src/ui/CabecalhoDePagina';
 import { Campo } from '../../../src/ui/Campo';
+import { EstadoVazio } from '../../../src/ui/EstadoVazio';
+import { Filtros } from '../../../src/ui/Filtros';
 
 const PARECE_CPF = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
 
@@ -59,40 +61,68 @@ export default function Recepcao() {
         descricao="Consulte se a pessoa pode entrar agora, por nome ou CPF."
       />
       {erro ? <Alerta>{erro}</Alerta> : null}
-      <form className="mn-form" onSubmit={consultar} role="search" aria-label="Consultar acesso">
+      <Filtros
+        rotulo="Consultar acesso"
+        aoEnviar={consultar}
+        rotuloDoBotao="Consultar"
+        aoLimpar={() => {
+          setTermo('');
+          setAchadas(null);
+          setSituacao(null);
+          setErro(null);
+        }}
+      >
         <Campo
           id="recepcao-busca"
+          grupo="is-wide"
           rotulo="Nome ou CPF"
           required
           autoComplete="off"
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
-        <div className="mn-form-actions">
-          <button type="submit" className="mn-btn mn-btn-primary">
-            Consultar
-          </button>
-        </div>
-      </form>
+      </Filtros>
 
-      <div className="mn-bloco" aria-live="polite">
-        {achadas && achadas.length === 0 ? <p>Nenhuma pessoa encontrada.</p> : null}
+      <div className="mn-stack" aria-live="polite">
+        {achadas && achadas.length === 0 ? (
+          <EstadoVazio
+            titulo="Nenhuma pessoa encontrada"
+            texto="Confira o nome ou o CPF e consulte de novo."
+          />
+        ) : null}
         {achadas && achadas.length > 0 ? (
-          <ul>
-            {achadas.map((p) => (
-              <li key={p.id}>
-                {p.nome} ({p.cpfMascarado}){' '}
-                <button
-                  type="button"
-                  className="mn-btn mn-btn-sm mn-btn-outline"
-                  aria-label={`Consultar ${p.nome}`}
-                  onClick={() => abrir(p)}
-                >
-                  Consultar
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="mn-table-wrap mn-table-stack">
+            <table className="mn-table">
+              <caption className="mn-visually-hidden">Pessoas encontradas</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nome</th>
+                  <th scope="col">CPF</th>
+                  <th scope="col" className="mn-col-actions">
+                    <span className="mn-visually-hidden">Ações</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {achadas.map((p) => (
+                  <tr key={p.id}>
+                    <td data-label="Nome">{p.nome}</td>
+                    <td data-label="CPF">{p.cpfMascarado}</td>
+                    <td data-label="Ações" className="mn-col-actions">
+                      <button
+                        type="button"
+                        className="mn-btn mn-btn-sm mn-btn-outline"
+                        aria-label={`Consultar ${p.nome}`}
+                        onClick={() => abrir(p)}
+                      >
+                        Consultar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : null}
 
         {situacao ? (
