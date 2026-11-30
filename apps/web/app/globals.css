@@ -40,3 +40,12 @@ html {
     flex-direction: row;
   }
 }
+
+/* Barra do painel em tela estreita (360 px): o nome encurta em vez de empurrar os botões. */
+.mn-app-toolbar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

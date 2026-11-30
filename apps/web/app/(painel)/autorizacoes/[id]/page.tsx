@@ -33,7 +33,8 @@ export default function DetalheDaAutorizacao() {
   const [motivo, setMotivo] = useState('');
   const [versao, setVersao] = useState(0);
 
-  async function executar(acao: () => Promise<unknown>, texto: string) {
+  /** Devolve `true` quando a ação deu certo (quem chama decide se fecha o formulário). */
+  async function executar(acao: () => Promise<unknown>, texto: string): Promise<boolean> {
     setErro(null);
     setAviso(null);
     try {
@@ -42,8 +43,10 @@ export default function DetalheDaAutorizacao() {
       setRecusando(null);
       setMotivo('');
       await recarregar();
+      return true;
     } catch (e) {
       setErro(mensagemDeErro(e));
+      return false;
     }
   }
 

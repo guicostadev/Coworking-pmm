@@ -11,7 +11,7 @@ interface Props {
   registra: boolean;
   /** Pode aprovar ou recusar aceite via SEI. */
   decide: boolean;
-  executar: (acao: () => Promise<unknown>, texto: string) => Promise<void>;
+  executar: (acao: () => Promise<unknown>, texto: string) => Promise<boolean>;
 }
 
 /** O que falta do aceite de uma pessoa aprovada: terminal, SEI e aprovação do gestor (FR-020). */
@@ -49,7 +49,7 @@ export function AceiteDaIndicacao({ indicacao: i, registra, decide, executar }: 
                 void executar(
                   () => decidirAceiteSei(aceite.id, 'RECUSAR', motivo),
                   'Aceite recusado.',
-                ).then(fechar);
+                ).then((ok) => (ok ? fechar() : undefined));
               }}
             >
               <Campo
@@ -118,7 +118,7 @@ export function AceiteDaIndicacao({ indicacao: i, registra, decide, executar }: 
             void executar(
               () => registrarAceiteSei(i.id, processo),
               'Aceite via SEI registrado. Aguardando o gestor.',
-            ).then(fechar);
+            ).then((ok) => (ok ? fechar() : undefined));
           }}
         >
           <Campo
