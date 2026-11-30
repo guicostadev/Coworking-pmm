@@ -1,56 +1,25 @@
 'use client';
 
-import type { FeriadoEntrada } from '@coworking/contratos';
-import { feriadoSchema } from '@coworking/contratos';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { mensagemDeErro } from '../../../../src/api-cliente';
 import {
-  criarFeriado,
   listarFeriados,
   removerFeriado,
   type Feriado,
 } from '../../../../src/api-cliente/coworking';
+import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
 import { Alerta } from '../../../../src/ui/Alerta';
-import { Campo } from '../../../../src/ui/Campo';
+import { AvisoDeSucesso } from '../../../../src/ui/AvisoDeSucesso';
+import { BlocoDaListagem } from '../../../../src/ui/BlocoDaListagem';
 import { ABAS_COWORKING, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
-import { useCarregar } from '../../../../src/ui/useCarregar';
 import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
-
-const ABRANGENCIAS: Record<FeriadoEntrada['abrangencia'], string> = {
-  NACIONAL: 'Nacional',
-  ESTADUAL: 'Estadual',
-  MUNICIPAL: 'Municipal',
-  PONTO_FACULTATIVO: 'Ponto facultativo',
-};
+import { useCarregar } from '../../../../src/ui/useCarregar';
+import { ABRANGENCIAS } from '../../../../src/coworking/abrangencias';
 
 export default function Feriados() {
+  const eu = useEu();
   const { dados, erro: erroCarga, recarregar } = useCarregar(listarFeriados);
-  const [data, setData] = useState('');
-  const [descricao, setDescricao] = useState('');
-  const [abrangencia, setAbrangencia] = useState<FeriadoEntrada['abrangencia']>('MUNICIPAL');
   const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-
-  async function adicionar(e: FormEvent) {
-    e.preventDefault();
-    setErro(null);
-    const parsed = feriadoSchema.safeParse({ data, descricao, abrangencia });
-    if (!parsed.success) {
-      setErro(parsed.error.issues[0]?.message ?? 'Confira os dados.');
-      return;
-    }
-    setEnviando(true);
-    try {
-      await criarFeriado(parsed.data);
-      setData('');
-      setDescricao('');
-      await recarregar();
-    } catch (e2) {
-      setErro(mensagemDeErro(e2));
-    } finally {
-      setEnviando(false);
-    }
-  }
 
   async function remover(f: Feriado) {
     setErro(null);
@@ -72,54 +41,17 @@ export default function Feriados() {
         atual="/coworking/feriados"
         ariaAbas="Coworking"
       />
+      <AvisoDeSucesso />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Novo feriado">
-        <Campo
-          id="feriado-data"
-          rotulo="Data"
-          type="date"
-          required
-          value={data}
-          onChange={(e) => setData(e.target.value)}
-        />
-        <Campo
-          id="feriado-descricao"
-          rotulo="Descrição"
-          required
-          maxLength={120}
-          value={descricao}
-          onChange={(e) => setDescricao(e.target.value)}
-        />
-        <div className="mn-form-group">
-          <label className="mn-label" htmlFor="feriado-abrangencia">
-            Abrangência
-          </label>
-          <select
-            id="feriado-abrangencia"
-            className="mn-select"
-            value={abrangencia}
-            onChange={(e) => setAbrangencia(e.target.value as FeriadoEntrada['abrangencia'])}
-          >
-            {Object.entries(ABRANGENCIAS).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="mn-form-actions">
-          <button
-            type="submit"
-            className="mn-btn mn-btn-primary"
-            disabled={enviando}
-            aria-busy={enviando}
-          >
-            Adicionar feriado
-          </button>
-        </div>
-      </form>
-
-      <div className="app-bloco">
+      <BlocoDaListagem
+        id="lista-feriados"
+        titulo="Feriados cadastrados"
+        cadastro={{
+          rotulo: 'Novo feriado',
+          href: '/coworking/feriados/novo',
+          permitido: podeUsar(eu, 'configurar_coworking'),
+        }}
+      >
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum feriado cadastrado" />
         ) : null}
@@ -157,7 +89,7 @@ export default function Feriados() {
             </table>
           </div>
         ) : null}
-      </div>
+      </BlocoDaListagem>
     </>
   );
 }

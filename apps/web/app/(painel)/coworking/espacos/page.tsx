@@ -1,47 +1,21 @@
 'use client';
 
-import { espacoSchema } from '@coworking/contratos';
-import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
 import { mensagemDeErro } from '../../../../src/api-cliente';
-import {
-  alterarEspaco,
-  criarEspaco,
-  listarEspacos,
-  type Espaco,
-} from '../../../../src/api-cliente/coworking';
+import { alterarEspaco, listarEspacos, type Espaco } from '../../../../src/api-cliente/coworking';
+import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
 import { Alerta } from '../../../../src/ui/Alerta';
+import { AvisoDeSucesso } from '../../../../src/ui/AvisoDeSucesso';
+import { BlocoDaListagem } from '../../../../src/ui/BlocoDaListagem';
 import { ABAS_COWORKING, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
-import { Campo } from '../../../../src/ui/Campo';
-import { useCarregar } from '../../../../src/ui/useCarregar';
 import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
+import { useCarregar } from '../../../../src/ui/useCarregar';
 
 export default function Espacos() {
+  const eu = useEu();
   const { dados, erro: erroCarga, recarregar } = useCarregar(listarEspacos);
-  const [nome, setNome] = useState('');
-  const [capacidade, setCapacidade] = useState('1');
   const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-
-  async function adicionar(e: FormEvent) {
-    e.preventDefault();
-    setErro(null);
-    const parsed = espacoSchema.safeParse({ nome, capacidade: Number(capacidade), ativo: true });
-    if (!parsed.success) {
-      setErro(parsed.error.issues[0]?.message ?? 'Confira os dados.');
-      return;
-    }
-    setEnviando(true);
-    try {
-      await criarEspaco(parsed.data);
-      setNome('');
-      setCapacidade('1');
-      await recarregar();
-    } catch (e2) {
-      setErro(mensagemDeErro(e2));
-    } finally {
-      setEnviando(false);
-    }
-  }
 
   async function alternar(esp: Espaco) {
     setErro(null);
@@ -67,38 +41,17 @@ export default function Espacos() {
         atual="/coworking/espacos"
         ariaAbas="Coworking"
       />
+      <AvisoDeSucesso />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Novo espaço">
-        <Campo
-          id="espaco-nome"
-          rotulo="Nome"
-          required
-          maxLength={80}
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-        <Campo
-          id="espaco-capacidade"
-          rotulo="Capacidade (pessoas)"
-          type="number"
-          min={1}
-          required
-          value={capacidade}
-          onChange={(e) => setCapacidade(e.target.value)}
-        />
-        <div className="mn-form-actions">
-          <button
-            type="submit"
-            className="mn-btn mn-btn-primary"
-            disabled={enviando}
-            aria-busy={enviando}
-          >
-            Adicionar espaço
-          </button>
-        </div>
-      </form>
-
-      <div className="app-bloco">
+      <BlocoDaListagem
+        id="lista-espacos"
+        titulo="Espaços cadastrados"
+        cadastro={{
+          rotulo: 'Novo espaço',
+          href: '/coworking/espacos/novo',
+          permitido: podeUsar(eu, 'configurar_coworking'),
+        }}
+      >
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum espaço cadastrado" />
         ) : null}
@@ -127,6 +80,13 @@ export default function Espacos() {
                       </span>
                     </td>
                     <td>
+                      <Link
+                        className="mn-btn mn-btn-sm mn-btn-outline"
+                        href={`/coworking/espacos/${esp.id}/editar`}
+                        aria-label={`Editar ${esp.nome}`}
+                      >
+                        Editar
+                      </Link>{' '}
                       <button
                         type="button"
                         className="mn-btn mn-btn-sm mn-btn-outline"
@@ -142,7 +102,7 @@ export default function Espacos() {
             </table>
           </div>
         ) : null}
-      </div>
+      </BlocoDaListagem>
     </>
   );
 }

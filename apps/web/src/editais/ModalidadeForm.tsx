@@ -4,6 +4,7 @@ import { modalidadeSchema, type ModalidadeEntrada } from '@coworking/contratos';
 import { useState, type FormEvent } from 'react';
 import type { Modalidade } from '../api-cliente/editais';
 import { Campo } from '../ui/Campo';
+import { BarraDoFormulario } from '../ui/PaginaDeFormulario';
 
 interface Props {
   /** Nomes dos turnos do horário de funcionamento em vigor. */
@@ -11,6 +12,8 @@ interface Props {
   inicial?: Modalidade;
   rotuloBotao: string;
   prefixo: string;
+  /** Para onde Cancelar volta (a ficha do edital). */
+  voltarHref: string;
   aoSalvar: (corpo: ModalidadeEntrada) => Promise<void>;
   aoErro: (mensagem: string) => void;
 }
@@ -21,6 +24,7 @@ export function ModalidadeForm({
   inicial,
   rotuloBotao,
   prefixo,
+  voltarHref,
   aoSalvar,
   aoErro,
 }: Props) {
@@ -56,7 +60,7 @@ export function ModalidadeForm({
   }
 
   return (
-    <form className="mn-form" onSubmit={enviar} aria-label={`Modalidade ${prefixo}`}>
+    <form className="mn-card mn-form" onSubmit={enviar} aria-label={`Modalidade ${prefixo}`}>
       <Campo
         id={`${prefixo}-nome`}
         rotulo="Nome da modalidade"
@@ -108,16 +112,7 @@ export function ModalidadeForm({
           </label>
         ))}
       </fieldset>
-      <div className="mn-form-actions">
-        <button
-          type="submit"
-          className="mn-btn mn-btn-primary"
-          disabled={enviando}
-          aria-busy={enviando}
-        >
-          {rotuloBotao}
-        </button>
-      </div>
+      <BarraDoFormulario voltarHref={voltarHref} rotuloSalvar={rotuloBotao} enviando={enviando} />
     </form>
   );
 }

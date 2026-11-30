@@ -76,14 +76,20 @@ test.describe('US8 — dados pessoais (fluxos de Carla e Ana)', () => {
       .click();
     await expect(page.getByRole('heading', { level: 1, name: 'Dados pessoais' })).toBeVisible();
     await escolherPessoa(page, nome);
+    await expect(page).toHaveURL(new RegExp(`/dados-pessoais/${pessoaId}$`));
     await expect(page.getByText('Não autoriza', { exact: true })).toBeVisible();
-    await expect(page.getByRole('form', { name: 'Registrar requisição' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Registrar requisição' })).toHaveCount(0);
     await semViolacoes(page);
+    await page.getByRole('link', { name: 'Registrar autorização' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Registrar autorização de imagem' }),
+    ).toBeVisible();
     await page.getByLabel('Data da autorização').fill(new Date().toISOString().slice(0, 10));
     await page.getByRole('button', { name: 'Registrar autorização' }).click();
     await expect(
       page.getByRole('status').filter({ hasText: 'Autorização de imagem registrada' }),
     ).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/dados-pessoais/${pessoaId}$`));
     await expect(page.getByText(/Autoriza desde/)).toBeVisible();
     await page.getByRole('button', { name: 'Revogar autorização' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'revogada' })).toBeVisible();
@@ -91,6 +97,7 @@ test.describe('US8 — dados pessoais (fluxos de Carla e Ana)', () => {
     await semViolacoes(page);
 
     // 2. A pessoa que revogou aparece na lista "não autoriza imagem"
+    await page.goto('/dados-pessoais');
     await page.getByRole('link', { name: 'Quem não autoriza o uso de imagem' }).click();
     await expect(page.getByRole('link', { name: nome })).toBeVisible();
     await semViolacoes(page);
@@ -99,6 +106,11 @@ test.describe('US8 — dados pessoais (fluxos de Carla e Ana)', () => {
     const ana = await paginaDe(browser, 'ana');
     await ana.goto('/dados-pessoais');
     await escolherPessoa(ana, nome);
+    await ana.getByRole('link', { name: 'Registrar requisição' }).click();
+    await expect(
+      ana.getByRole('heading', { level: 1, name: 'Registrar requisição' }),
+    ).toBeVisible();
+    await semViolacoes(ana);
     await ana.getByLabel('Tipo de requisição').selectOption('PORTABILIDADE');
     await ana.getByLabel('Número do protocolo').fill(`PROT-${sufixo}`);
     await ana.getByLabel('Quem solicitou').fill(nome);
@@ -123,9 +135,11 @@ test.describe('US8 — dados pessoais (fluxos de Carla e Ana)', () => {
     await ana.goto('/dados-pessoais/retencao');
     await expect(ana.getByRole('heading', { level: 1, name: 'Retenção de dados' })).toBeVisible();
     await semViolacoes(ana);
-    await ana.getByRole('button', { name: /Editar regra: Foto do rosto/ }).click();
+    await ana.getByRole('link', { name: /Editar regra: Foto do rosto/ }).click();
+    await expect(ana).toHaveURL(/\/dados-pessoais\/retencao\/FOTO_ROSTO\/editar$/);
     await ana.getByLabel('Prazo em dias').fill('400');
     await ana.getByRole('button', { name: 'Salvar regra' }).click();
+    await expect(ana).toHaveURL(/\/dados-pessoais\/retencao$/);
     await expect(
       ana.getByRole('status').filter({ hasText: 'Regra de retenção atualizada' }),
     ).toBeVisible();

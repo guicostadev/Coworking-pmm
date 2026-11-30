@@ -1,10 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { avisoGuardado, comEu } from './ajuda';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ir = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: ir, push: ir }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: ir, push: ir }),
+  useParams: () => ({ id: 's1' }),
+}));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...r }: { href: string; children: ReactNode }) => (
     <a href={href} {...r}>
@@ -15,7 +19,9 @@ vi.mock('next/link', () => ({
 
 import Auditoria from '../app/(painel)/auditoria/page';
 import Equipe from '../app/(painel)/equipe/page';
+import EditarServidor from '../app/(painel)/equipe/[id]/editar/page';
 import NovoServidor from '../app/(painel)/equipe/novo/page';
+import NovoPerfil from '../app/(painel)/equipe/perfis/novo/page';
 import Perfis from '../app/(painel)/equipe/perfis/page';
 
 function api(rotas: Record<string, { status?: number; corpo?: unknown }>) {
@@ -49,6 +55,7 @@ const ana = {
 };
 
 describe('equipe, perfis e auditoria', () => {
+  beforeEach(() => sessionStorage.clear());
   afterEach(() => {
     vi.unstubAllGlobals();
     ir.mockReset();
@@ -71,7 +78,24 @@ describe('equipe, perfis e auditoria', () => {
     });
   });
 
-  it('mostra o bloqueio do último administrador ao trocar os perfis', async () => {
+  it('lista a equipe com filtro, botão de cadastro e link para os perfis', async () => {
+    api({ 'GET /servidores': { corpo: [ana] }, 'GET /perfis': { corpo: perfis } });
+    comEu(['gerir_servidores'], <Equipe />);
+    expect(await screen.findByText('Ana')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Novo servidor' })).toHaveAttribute(
+      'href',
+      '/equipe/novo',
+    );
+    expect(screen.getByRole('link', { name: 'Alterar perfis de Ana' })).toHaveAttribute(
+      'href',
+      '/equipe/s1/editar',
+    );
+    await userEvent.type(screen.getByLabelText('Nome, usuário ou e-mail'), 'zzz');
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+    expect(await screen.findByText('Nenhum servidor encontrado')).toBeInTheDocument();
+  });
+
+  it('editar servidor: mostra o bloqueio do último administrador ao trocar os perfis', async () => {
     api({
       'GET /servidores': { corpo: [ana] },
       'GET /perfis': { corpo: perfis },
@@ -85,30 +109,40 @@ describe('equipe, perfis e auditoria', () => {
         },
       },
     });
-    render(<Equipe />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Alterar perfis de Ana' }));
+    comEu(['gerir_servidores'], <EditarServidor />);
     await userEvent.click(await screen.findByLabelText('Administrador'));
     await userEvent.click(screen.getByLabelText('Atendimento'));
     await userEvent.click(screen.getByRole('button', { name: 'Salvar perfis' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('ao menos um Administrador');
+    expect(ir).not.toHaveBeenCalled();
   });
 
-  it('cria perfil pela matriz de permissões', async () => {
+  it('novo perfil: cria pela matriz de permissões e volta para a lista', async () => {
     const chamadas = api({
-      'GET /perfis': { corpo: perfis },
       'POST /perfis': {
         corpo: { id: 'pf3', nome: 'Auditoria', sistema: false, permissoes: ['ver_log_auditoria'] },
       },
     });
-    render(<Perfis />);
+    comEu(['gerir_perfis'], <NovoPerfil />);
     await userEvent.type(await screen.findByLabelText('Nome do perfil'), 'Auditoria');
     await userEvent.click(screen.getByLabelText('Ver o log de auditoria'));
     await userEvent.click(screen.getByRole('button', { name: 'Criar perfil' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Perfil criado');
+    await waitFor(() => expect(ir).toHaveBeenCalledWith('/equipe/perfis'));
+    expect(avisoGuardado()).toBe('Perfil criado.');
     expect(JSON.parse(chamadas.find((c) => c.metodo === 'POST')!.corpo!)).toEqual({
       nome: 'Auditoria',
       permissoes: ['ver_log_auditoria'],
     });
+  });
+
+  it('perfis: a lista tem o botão de cadastro e não traz o formulário', async () => {
+    api({ 'GET /perfis': { corpo: perfis } });
+    comEu(['gerir_perfis'], <Perfis />);
+    expect(await screen.findByRole('link', { name: 'Novo perfil' })).toHaveAttribute(
+      'href',
+      '/equipe/perfis/novo',
+    );
+    expect(screen.queryByLabelText('Nome do perfil')).not.toBeInTheDocument();
   });
 
   it('auditoria: lista registros e envia o filtro', async () => {

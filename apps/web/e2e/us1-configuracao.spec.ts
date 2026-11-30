@@ -62,9 +62,14 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
     await semViolacoes(page);
 
     const diaDaExcecao = `2031-12-${String(10 + (Number(sufixo) % 15))}`;
+    await page.getByRole('link', { name: 'Nova exceção' }).click();
+    await expect(page).toHaveURL(/\/coworking\/funcionamento\/excecoes\/nova$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Nova exceção' })).toBeVisible();
+    await semViolacoes(page);
     await page.getByLabel('Data', { exact: true }).fill(diaDaExcecao);
     await page.getByLabel('Motivo').fill('Ponto facultativo');
     await page.getByRole('button', { name: 'Registrar exceção' }).click();
+    await expect(page).toHaveURL(/\/coworking\/funcionamento$/);
     await expect(page.getByRole('status')).toContainText('Exceção registrada');
 
     // Espaços e feriados abrem e são acessíveis
@@ -94,8 +99,11 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
       .getByRole('link', { name: 'Programas' })
       .click();
     const programa = `Impulso Maringá ${sufixo}`;
+    await page.getByRole('link', { name: 'Novo programa' }).click();
+    await expect(page).toHaveURL(/\/editais\/programas\/novo$/);
     await page.getByLabel('Nome', { exact: true }).fill(programa);
-    await page.getByRole('button', { name: 'Adicionar programa' }).click();
+    await page.getByRole('button', { name: 'Cadastrar programa' }).click();
+    await expect(page).toHaveURL(/\/editais\/programas$/);
     await expect(
       page
         .getByRole('table', { name: 'Programas' })
@@ -107,16 +115,20 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
       .getByRole('navigation', { name: 'Editais e ações' })
       .getByRole('link', { name: 'Editais' })
       .click();
+    await page.getByRole('link', { name: 'Novo edital' }).click();
+    await expect(page).toHaveURL(/\/editais\/lista\/novo$/);
     await page.getByLabel('Programa', { exact: true }).selectOption({ label: programa });
     await page.getByLabel('Número', { exact: true }).fill(sufixo);
     await page.getByLabel('Vigência: início').fill('2026-01-01');
     await page.getByLabel('Vigência: fim').fill('2030-12-31');
     await page.getByLabel('Vagas do edital').fill('40');
-    await page.getByRole('button', { name: 'Criar edital' }).click();
+    await page.getByRole('button', { name: 'Cadastrar edital' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: new RegExp(`Edital ${sufixo}/`) }),
     ).toBeVisible();
 
+    await page.getByRole('link', { name: 'Nova modalidade' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Nova modalidade' })).toBeVisible();
     const nova = page.getByRole('form', { name: 'Modalidade nova' });
     await nova.getByLabel('Nome da modalidade').fill('Residente 3x');
     await nova.getByLabel('Frequência mínima (dias por semana)').fill('3');
@@ -124,18 +136,23 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
     await nova.getByLabel('Vagas da modalidade').fill('20');
     await nova.getByRole('checkbox', { name: 'Manhã' }).check();
     await nova.getByRole('checkbox', { name: 'Tarde' }).check();
-    await nova.getByRole('button', { name: 'Adicionar modalidade' }).click();
+    await nova.getByRole('button', { name: 'Cadastrar modalidade' }).click();
     await expect(page.getByRole('status')).toContainText('Modalidade criada');
-    await expect(page.getByRole('heading', { level: 3, name: 'Residente 3x' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('table', { name: 'Modalidades do edital' })
+        .getByRole('cell', { name: 'Residente 3x', exact: true }),
+    ).toBeVisible();
 
     // 3. Carga de 60 h só no turno da manhã: a API recusa e a tela explica
+    await page.getByRole('link', { name: 'Nova modalidade' }).click();
     const outra = page.getByRole('form', { name: 'Modalidade nova' });
     await outra.getByLabel('Nome da modalidade').fill('Intensiva');
     await outra.getByLabel('Frequência mínima (dias por semana)').fill('5');
     await outra.getByLabel('Carga horária semanal (horas)').fill('60');
     await outra.getByLabel('Vagas da modalidade').fill('10');
     await outra.getByRole('checkbox', { name: 'Manhã' }).check();
-    await outra.getByRole('button', { name: 'Adicionar modalidade' }).click();
+    await outra.getByRole('button', { name: 'Cadastrar modalidade' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'não cabe nos turnos' })).toBeVisible();
     await semViolacoes(page);
 
@@ -151,6 +168,8 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
       .getByRole('navigation', { name: 'Editais e ações' })
       .getByRole('link', { name: 'Ações' })
       .click();
+    await page.getByRole('link', { name: 'Nova ação' }).click();
+    await expect(page).toHaveURL(/\/editais\/acoes\/nova$/);
     await page.getByLabel('Nome', { exact: true }).fill(`Curso de programação — turma ${sufixo}`);
     await page.getByLabel('Instituição', { exact: true }).selectOption({ label: instituicao });
     await page.getByLabel('Período: início').fill('2027-03-03');
@@ -158,7 +177,7 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
     await page.getByLabel('Vagas', { exact: true }).fill('25');
     await page.getByRole('checkbox', { name: /Terça-feira — Noite/ }).check();
     await page.getByRole('checkbox', { name: /Quinta-feira — Noite/ }).check();
-    await page.getByRole('button', { name: 'Criar ação' }).click();
+    await page.getByRole('button', { name: 'Cadastrar ação' }).click();
     await expect(
       page
         .getByRole('table', { name: 'Ações cadastradas' })
@@ -172,7 +191,9 @@ test.describe('US1 — configuração do coworking e dos editais (fluxo de Ana)'
       .getByRole('link', { name: 'Documentos normativos' })
       .click();
     await expect(
-      page.getByRole('listitem').filter({ hasText: /Regimento:.*Decreto nº 1846\/2026/ }),
+      page
+        .getByRole('table', { name: 'Documentos normativos em vigor' })
+        .getByRole('row', { name: /Decreto nº 1846\/2026/ }),
     ).toBeVisible();
     await semViolacoes(page);
   });

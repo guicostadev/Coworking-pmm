@@ -141,6 +141,11 @@ test.describe('US2 — pessoas e organizações (fluxo de Carla)', () => {
     await expect(page.getByRole('heading', { level: 1, name: nomeMenor })).toBeVisible();
     await expect(page.getByText('Aguardando termo do responsável')).toBeVisible();
     await semViolacoes(page);
+    await page.getByRole('link', { name: 'Registrar termo' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Registrar termo do responsável' }),
+    ).toBeVisible();
+    await semViolacoes(page);
     const termo = page.getByRole('form', { name: 'Termo do responsável' });
     await termo.getByLabel('Nome do responsável').fill('Responsável Teste');
     await termo.getByLabel('CPF do responsável').fill(cpfValido());
@@ -154,12 +159,17 @@ test.describe('US2 — pessoas e organizações (fluxo de Carla)', () => {
     const razao = `Startup Exemplo ${sufixo}`;
     await menu(page).getByRole('link', { name: 'Organizações' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Organizações' })).toBeVisible();
+    await page.getByRole('link', { name: 'Cadastrar organização' }).click();
+    await expect(page).toHaveURL(/\/organizacoes\/nova$/);
     await page.getByLabel('Tipo', { exact: true }).selectOption('STARTUP');
     await page.getByLabel('CNPJ', { exact: true }).fill(cnpjValido());
     await page.getByLabel('Razão social', { exact: true }).fill(razao);
     await page.getByRole('button', { name: 'Cadastrar organização' }).click();
+    await expect(page).toHaveURL(/\/organizacoes$/);
     await page.getByRole('link', { name: razao }).click();
     await expect(page.getByRole('heading', { level: 1, name: razao })).toBeVisible();
+    await page.getByRole('link', { name: 'Vincular pessoa' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Vincular pessoa' })).toBeVisible();
     await page.getByLabel('Nome, e-mail ou projeto da pessoa').fill(nome);
     await page.getByRole('button', { name: 'Procurar' }).click();
     await page.getByLabel('Pessoa', { exact: true }).selectOption({ index: 1 });

@@ -13,6 +13,8 @@ import {
 import { podeUsar, useEu } from '../../../src/painel/EuContexto';
 import { SituacaoDeAcesso } from '../../../src/pessoas/SituacaoDeAcesso';
 import { Alerta } from '../../../src/ui/Alerta';
+import { AvisoDeSucesso } from '../../../src/ui/AvisoDeSucesso';
+import { BlocoDaListagem } from '../../../src/ui/BlocoDaListagem';
 import { CabecalhoDePagina } from '../../../src/ui/CabecalhoDePagina';
 import { EstadoVazio } from '../../../src/ui/EstadoVazio';
 import { Filtros } from '../../../src/ui/Filtros';
@@ -64,14 +66,8 @@ export default function Pessoas() {
       <CabecalhoDePagina
         titulo="Pessoas"
         descricao="Busque por nome, CPF, e-mail ou projeto. O CPF aparece sempre mascarado."
-        acao={
-          podeUsar(eu, 'cadastrar_pessoas') ? (
-            <Link className="mn-btn mn-btn-primary" href="/pessoas/nova">
-              Cadastrar pessoa
-            </Link>
-          ) : null
-        }
       />
+      <AvisoDeSucesso />
       {erro ? <Alerta>{erro}</Alerta> : null}
       <Filtros rotulo="Buscar pessoas" aoEnviar={enviar} aoLimpar={limpar}>
         <Campo
@@ -102,53 +98,68 @@ export default function Pessoas() {
         />
       </Filtros>
 
-      <div aria-live="polite" className="mn-stack">
-        {resultado && resultado.itens.length === 0 ? (
-          <EstadoVazio
-            titulo="Nenhuma pessoa encontrada"
-            texto="Revise os critérios ou limpe os filtros para ver todas as pessoas."
-            acao={
-              <button type="button" className="mn-btn mn-btn-outline" onClick={limpar}>
-                Limpar filtros
-              </button>
-            }
-          />
-        ) : null}
-        {resultado && resultado.itens.length > 0 ? (
-          <>
-            <div className="mn-table-wrap mn-table-stack">
-              <table className="mn-table">
-                <caption className="mn-visually-hidden">Pessoas encontradas</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Nome</th>
-                    <th scope="col">CPF</th>
-                    <th scope="col">Perfil</th>
-                    <th scope="col">Situação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {resultado.itens.map((p) => (
-                    <tr key={p.id}>
-                      <td data-label="Nome">
-                        <Link className="mn-link" href={`/pessoas/${p.id}`}>
-                          {p.nome}
-                        </Link>
-                      </td>
-                      <td data-label="CPF">{p.cpfMascarado}</td>
-                      <td data-label="Perfil">{PERFIS[p.perfil] ?? p.perfil}</td>
-                      <td data-label="Situação">
-                        <SituacaoDeAcesso pessoa={p} />
-                      </td>
+      <BlocoDaListagem
+        id="lista-pessoas"
+        titulo="Pessoas cadastradas"
+        cadastro={{
+          rotulo: 'Cadastrar pessoa',
+          href: '/pessoas/nova',
+          permitido: podeUsar(eu, 'cadastrar_pessoas'),
+        }}
+      >
+        <div aria-live="polite" className="mn-stack">
+          {resultado && resultado.itens.length === 0 ? (
+            <EstadoVazio
+              titulo="Nenhuma pessoa encontrada"
+              texto="Revise os critérios ou limpe os filtros para ver todas as pessoas."
+              acao={
+                <button type="button" className="mn-btn mn-btn-outline" onClick={limpar}>
+                  Limpar filtros
+                </button>
+              }
+            />
+          ) : null}
+          {resultado && resultado.itens.length > 0 ? (
+            <>
+              <div className="mn-table-wrap mn-table-stack">
+                <table className="mn-table">
+                  <caption className="mn-visually-hidden">Pessoas encontradas</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Nome</th>
+                      <th scope="col">CPF</th>
+                      <th scope="col">Perfil</th>
+                      <th scope="col">Situação</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Paginacao pagina={pagina} total={resultado.total} porPagina={20} aoMudar={consultar} />
-          </>
-        ) : null}
-      </div>
+                  </thead>
+                  <tbody>
+                    {resultado.itens.map((p) => (
+                      <tr key={p.id}>
+                        <td data-label="Nome">
+                          <Link className="mn-link" href={`/pessoas/${p.id}`}>
+                            {p.nome}
+                          </Link>
+                        </td>
+                        <td data-label="CPF">{p.cpfMascarado}</td>
+                        <td data-label="Perfil">{PERFIS[p.perfil] ?? p.perfil}</td>
+                        <td data-label="Situação">
+                          <SituacaoDeAcesso pessoa={p} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Paginacao
+                pagina={pagina}
+                total={resultado.total}
+                porPagina={20}
+                aoMudar={consultar}
+              />
+            </>
+          ) : null}
+        </div>
+      </BlocoDaListagem>
     </>
   );
 }

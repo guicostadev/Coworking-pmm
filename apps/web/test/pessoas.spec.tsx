@@ -20,6 +20,8 @@ import Organizacao from '../app/(painel)/organizacoes/[id]/page';
 import Pessoas from '../app/(painel)/pessoas/page';
 import NovaPessoa from '../app/(painel)/pessoas/nova/page';
 import Ficha from '../app/(painel)/pessoas/[id]/page';
+import Termo from '../app/(painel)/pessoas/[id]/termo/page';
+import Vincular from '../app/(painel)/organizacoes/[id]/vincular/page';
 import { ProvedorDeEu } from '../src/painel/EuContexto';
 import type { Eu } from '../src/api-cliente/auth';
 
@@ -175,15 +177,26 @@ describe('telas de pessoas e organizações', () => {
     expect(screen.getByText('12345678909')).toBeInTheDocument();
   });
 
-  it('ficha de menor sem termo: mostra o formulário do termo (com permissão)', async () => {
+  it('ficha de menor sem termo: oferece o link para a tela do termo (com permissão)', async () => {
     api({
       'GET /pessoas/p1': {
         corpo: { ...pessoa, menor: true, situacaoCadastro: 'AGUARDANDO_TERMO' },
       },
     });
     comEu(['consultar_situacao', 'registrar_termo_responsavel'], <Ficha />);
+    expect(await screen.findByRole('link', { name: 'Registrar termo' })).toHaveAttribute(
+      'href',
+      '/pessoas/p1/termo',
+    );
+    expect(screen.queryByRole('form', { name: 'Termo do responsável' })).not.toBeInTheDocument();
+  });
+
+  it('tela do termo: tem o formulário e volta para a ficha', async () => {
+    api({ 'GET /pessoas/p1': { corpo: { ...pessoa, menor: true } } });
+    comEu(['registrar_termo_responsavel'], <Termo />);
     expect(await screen.findByRole('form', { name: 'Termo do responsável' })).toBeInTheDocument();
     expect(screen.getByLabelText('Nome do responsável')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cancelar' })).toHaveAttribute('href', '/pessoas/p1');
   });
 
   it('organização: vincula pessoa encontrada e desliga vínculo', async () => {
@@ -209,21 +222,41 @@ describe('telas de pessoas e organizações', () => {
     const chamadas = api({
       'GET /organizacoes/p1': { corpo: org },
       'GET /pessoas': lista([pessoa]),
-      'POST /organizacoes/o1/vinculos': { corpo: {} },
       'POST /organizacoes/o1/vinculos/v1/desligamento': { corpo: {} },
     });
     comEu(['consultar_situacao', 'cadastrar_pessoas'], <Organizacao />);
     expect(await screen.findByRole('heading', { level: 1, name: 'Startup X' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Vincular pessoa' })).toHaveAttribute(
+      'href',
+      '/organizacoes/p1/vincular',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Desligar Maria' }));
+    await waitFor(() => expect(chamadas.some((c) => c.url.endsWith('/desligamento'))).toBe(true));
+  });
+
+  it('vincular: procura a pessoa, vincula e volta para a organização', async () => {
+    const chamadas = api({
+      'GET /organizacoes/p1': {
+        corpo: {
+          id: 'o1',
+          tipo: 'STARTUP',
+          cnpj: '11222333000181',
+          razaoSocial: 'Startup X',
+          nomeFantasia: null,
+          projetoNome: null,
+          responsavel: null,
+          vinculos: [],
+        },
+      },
+      'GET /pessoas': lista([pessoa]),
+      'POST /organizacoes/p1/vinculos': { corpo: {} },
+    });
+    comEu(['cadastrar_pessoas'], <Vincular />);
     await userEvent.type(screen.getByLabelText('Nome, e-mail ou projeto da pessoa'), 'maria');
     await userEvent.click(screen.getByRole('button', { name: 'Procurar' }));
     await userEvent.selectOptions(await screen.findByLabelText('Pessoa'), 'p1');
     await userEvent.click(screen.getByRole('button', { name: 'Vincular' }));
-    await waitFor(() =>
-      expect(chamadas.some((c) => c.url.endsWith('/o1/vinculos') && c.metodo === 'POST')).toBe(
-        true,
-      ),
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Desligar Maria' }));
-    await waitFor(() => expect(chamadas.some((c) => c.url.endsWith('/desligamento'))).toBe(true));
+    await waitFor(() => expect(ir).toHaveBeenCalledWith('/organizacoes/p1'));
+    expect(chamadas.some((c) => c.url.endsWith('/p1/vinculos') && c.metodo === 'POST')).toBe(true);
   });
 });

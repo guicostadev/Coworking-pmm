@@ -1,43 +1,25 @@
 'use client';
 
-import { programaSchema } from '@coworking/contratos';
-import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
 import { mensagemDeErro } from '../../../../src/api-cliente';
 import {
   alterarPrograma,
-  criarPrograma,
   listarProgramas,
   type Programa,
 } from '../../../../src/api-cliente/editais';
+import { podeUsar, useEu } from '../../../../src/painel/EuContexto';
 import { Alerta } from '../../../../src/ui/Alerta';
+import { AvisoDeSucesso } from '../../../../src/ui/AvisoDeSucesso';
+import { BlocoDaListagem } from '../../../../src/ui/BlocoDaListagem';
 import { ABAS_EDITAIS, CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
-import { Campo } from '../../../../src/ui/Campo';
-import { useCarregar } from '../../../../src/ui/useCarregar';
 import { EstadoVazio } from '../../../../src/ui/EstadoVazio';
+import { useCarregar } from '../../../../src/ui/useCarregar';
 
 export default function Programas() {
+  const eu = useEu();
   const { dados, erro: erroCarga, recarregar } = useCarregar(listarProgramas);
-  const [nome, setNome] = useState('');
-  const [descricao, setDescricao] = useState('');
   const [erro, setErro] = useState<string | null>(null);
-
-  async function adicionar(e: FormEvent) {
-    e.preventDefault();
-    setErro(null);
-    const parsed = programaSchema.safeParse({ nome, descricao: descricao || null, ativo: true });
-    if (!parsed.success) {
-      setErro(parsed.error.issues[0]?.message ?? 'Confira os dados.');
-      return;
-    }
-    try {
-      await criarPrograma(parsed.data);
-      setNome('');
-      setDescricao('');
-      await recarregar();
-    } catch (e2) {
-      setErro(mensagemDeErro(e2));
-    }
-  }
 
   async function alternar(p: Programa) {
     setErro(null);
@@ -59,30 +41,17 @@ export default function Programas() {
         atual="/editais/programas"
         ariaAbas="Editais e ações"
       />
+      <AvisoDeSucesso />
       {mensagem ? <Alerta>{mensagem}</Alerta> : null}
-      <form className="mn-card mn-form" onSubmit={adicionar} aria-label="Novo programa">
-        <Campo
-          id="programa-nome"
-          rotulo="Nome"
-          required
-          maxLength={120}
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-        <Campo
-          id="programa-descricao"
-          rotulo="Descrição"
-          maxLength={2000}
-          value={descricao}
-          onChange={(e) => setDescricao(e.target.value)}
-        />
-        <div className="mn-form-actions">
-          <button type="submit" className="mn-btn mn-btn-primary">
-            Adicionar programa
-          </button>
-        </div>
-      </form>
-      <div className="app-bloco">
+      <BlocoDaListagem
+        id="lista-programas"
+        titulo="Programas cadastrados"
+        cadastro={{
+          rotulo: 'Novo programa',
+          href: '/editais/programas/novo',
+          permitido: podeUsar(eu, 'gerir_editais_acoes'),
+        }}
+      >
         {dados && dados.itens.length === 0 ? (
           <EstadoVazio titulo="Nenhum programa cadastrado" />
         ) : null}
@@ -109,6 +78,13 @@ export default function Programas() {
                       </span>
                     </td>
                     <td>
+                      <Link
+                        className="mn-btn mn-btn-sm mn-btn-outline"
+                        href={`/editais/programas/${p.id}/editar`}
+                        aria-label={`Editar ${p.nome}`}
+                      >
+                        Editar
+                      </Link>{' '}
                       <button
                         type="button"
                         className="mn-btn mn-btn-sm mn-btn-outline"
@@ -124,7 +100,7 @@ export default function Programas() {
             </table>
           </div>
         ) : null}
-      </div>
+      </BlocoDaListagem>
     </>
   );
 }
