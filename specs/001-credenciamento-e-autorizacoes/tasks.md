@@ -189,14 +189,14 @@
 - [x] T082 [P] [US5] Integração: advertência não muda o acesso (`US5-c1`); suspensão de 10 dias, de 5 a 30 (`US5-c2`, `US5-c3`); suspensão que passa do fim da vigência não a prorroga em `apps/api/test/integracao/decisoes-suspensao.spec.ts` [FR-028, FR-029]
 - [x] T083 [P] [US5] Integração: descredenciamento libera vaga e `ocupacao_vigente`, mostra prazo de recurso em dias úteis (`US5-c4`); recurso provido restaura a situação (`US5-c5`); recurso fora do prazo avisa e registra em `apps/api/test/integracao/decisoes-descredenciamento.spec.ts` [FR-030]
 - [x] T084 [P] [US5] Integração: revogação por interesse público (`US5-c6`); decisão sem processo SEI, autoridade, data ou fundamentação não salva (`US5-c7`; `SC-005`) em `apps/api/test/integracao/decisoes-obrigatorios.spec.ts` [FR-031, FR-032]
-- [ ] T085 [P] [US5] E2E Playwright do fluxo de Ana (quickstart US5) em `apps/web/e2e/us5-decisoes.spec.ts`
+- [x] T085 [P] [US5] E2E Playwright do fluxo de Ana (quickstart US5) em `apps/web/e2e/us5-decisoes.spec.ts`
 
 ### Implementação
 - [x] T086 [US5] Migração e schema: `decisao_administrativa` com `CHECK` da suspensão (5–30).
 - [x] T087 [P] [US5] `packages/contratos`: schemas de decisão, recurso e resultado.
 - [x] T088 [US5] `apps/api/src/modulos/decisoes/`: registro de decisões, recursos e resultados; efeitos em `ocupacao_vigente` e `ocupa_vaga` na mesma transação; sem nenhuma aplicação automática [FR-028 a FR-032].
 - [x] T089 [US5] Alimentar `calcularSituacao` com as decisões (passos 3, 4 e 8) e a busca da recepção com os novos motivos; confirmar T055 e T061 [FR-021, FR-022].
-- [ ] T090 [P] [US5] `apps/web`: telas `/decisoes` e formulários na ficha da pessoa e da autorização.
+- [x] T090 [P] [US5] `apps/web`: telas `/decisoes` e formulários na ficha da pessoa e da autorização. _Entregue: `/decisoes` (escolha da pessoa, histórico, registro dos quatro tipos, recurso e julgamento). Sem links nas fichas por ora; o E2E (T085) não avança `APP_HOJE`, então o retorno do acesso no 11º dia fica na integração (T082)._
 
 **Checkpoint**: US5 funciona e é testável sozinha.
 
