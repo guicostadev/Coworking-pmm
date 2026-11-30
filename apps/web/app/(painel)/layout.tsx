@@ -9,6 +9,7 @@ import { filtrarMenu, ITENS_MENU } from '../../src/painel/menu';
 import { Alerta } from '../../src/ui/Alerta';
 import { ProvedorDeEu } from '../../src/painel/EuContexto';
 import { AlternarTema } from '../../src/painel/AlternarTema';
+import { Icone } from '../../src/ui/Icone';
 import { Principal } from '../../src/ui/Principal';
 
 /** Moldura do painel: confere a sessão, impõe a troca de senha provisória e filtra o menu. */
@@ -61,6 +62,14 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
     <div className="mn-app">
       <aside className="mn-sidebar" id="menu-lateral">
         <div className="mn-sidebar-brand">
+          {/* Logotipo oficial branco (fundo azul da marca), como no modelo app-shell do DS PMM. */}
+          <img
+            className="mn-sidebar-logo"
+            src="/ds-pmm/logo/prefeitura-maringa-branco-horizontal.svg"
+            alt="Prefeitura de Maringá — Trabalhando por você"
+            width={184}
+            height={59}
+          />
           <span className="mn-sidebar-title">Coworking Impulso Maringá</span>
         </div>
         <nav className="mn-sidebar-nav" aria-label="Menu principal">
@@ -73,6 +82,7 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
                 pathname === i.href || pathname.startsWith(`${i.href}/`) ? 'page' : undefined
               }
             >
+              <Icone nome={i.icone} />
               {i.rotulo}
             </Link>
           ))}
@@ -88,14 +98,14 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
             aria-expanded="false"
             aria-label="Abrir menu"
           >
-            ☰
+            <Icone nome="menu" tamanho={20} />
           </button>
           <span>
             {eu.nome} · {eu.perfis.join(', ')}
           </span>
           <AlternarTema />
           <button type="button" className="mn-btn mn-btn-secondary" onClick={aoSair}>
-            Sair
+            <Icone nome="logout" tamanho={16} /> Sair
           </button>
         </header>
         <Principal className="mn-app-content">

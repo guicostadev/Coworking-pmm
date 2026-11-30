@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Icone } from '../ui/Icone';
 
 const CHAVE = 'mn-theme'; // a mesma chave do bundle do DS PMM
 
@@ -39,7 +40,7 @@ export function AlternarTema() {
       title="Alternar tema escuro"
       onClick={alternar}
     >
-      ◐
+      <Icone nome="moon" tamanho={18} />
     </button>
   );
 }

@@ -7,6 +7,13 @@ export function TelaDeAcesso({ children }: { children: ReactNode }) {
     <div className="mn-auth">
       <div className="mn-auth-brand">
         <div>
+          <img
+            className="mn-logo mn-auth-logo"
+            src="/ds-pmm/logo/prefeitura-maringa-branco-horizontal.svg"
+            alt="Prefeitura de Maringá — Trabalhando por você"
+            width={240}
+            height={77}
+          />
           <p className="mn-auth-brand-title">Coworking Impulso Maringá</p>
           <p className="mn-auth-brand-text">
             Espaço Coworking Público, AMTECH — Prefeitura de Maringá.
