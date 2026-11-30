@@ -245,7 +245,7 @@ test.describe('US3 — autorização, aprovação, aceite no terminal e recepç�
     await page.getByRole('button', { name: `Registrar aceite via SEI de ${nome}` }).click();
     await page.getByLabel(`Número do processo SEI de ${nome}`).fill('invalido');
     await page.getByRole('button', { name: 'Registrar aceite via SEI' }).click();
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'processo' })).toBeVisible();
     await page.getByLabel(`Número do processo SEI de ${nome}`).fill('2026.0001/000001-0');
     await page.getByRole('button', { name: 'Registrar aceite via SEI' }).click();
     await expect(
