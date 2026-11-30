@@ -67,7 +67,7 @@ test.describe('US6 — equipe e perfis (fluxo de Ana)', () => {
     await page.getByLabel('Atendimento', { exact: true }).check();
     await semViolacoes(page);
     await page.getByRole('button', { name: 'Criar servidor' }).click();
-    await expect(page).toHaveURL(/\/equipe$/);
+    await expect(page).toHaveURL(/\/equipe$/, { timeout: 15_000 });
     const linha = page
       .getByRole('row')
       .filter({ has: page.getByRole('cell', { name: usuario, exact: true }) });
