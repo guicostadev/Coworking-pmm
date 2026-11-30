@@ -1,8 +1,8 @@
 # Especificação da Feature: Credenciamento e autorizações de uso
 
 **Pasta / branch**: `001-credenciamento-e-autorizacoes`
-**Criada em**: 2026-11-27 | **Atualizada em**: 2026-11-28
-**Status**: Em implementação (aprovada em 2026-11-27 pelo responsável pelo produto; emendas das sessões 5, 6 e 7). **US7 (importação de CSV) adiada.**
+**Criada em**: 2026-11-27 | **Atualizada em**: 2026-11-30
+**Status**: Em implementação — API e telas das US1 a US6 e US8 entregues e verdes no CI (2026-11-30); falta executar o quickstart em homologação com a AMTECH (T117) para marcar como "Entregue" (aprovada em 2026-11-27 pelo responsável pelo produto; emendas das sessões 5, 6 e 7). **US7 (importação de CSV) adiada.**
 **Entrada**: "Sistema de gestão do Coworking Público Impulso Maringá (AMTECH), espaço gratuito regido pelo Decreto nº 1846/2026. Primeira feature: a base de cadastro, com funcionamento do espaço, editais e modalidades de ocupação, pessoas e organizações, autorização de uso com aprovação e aceite do regimento, situação de acesso, equipe e perfis."
 
 **Fontes, em ordem de prevalência**:
