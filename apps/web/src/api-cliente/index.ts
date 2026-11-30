@@ -45,7 +45,9 @@ export function mensagemDeErro(e: unknown): string {
   if (!(e instanceof ErroDaApi)) return 'Não foi possível concluir a operação.';
   // Erros de validação trazem uma mensagem por campo; mostra-as junto (sem dados pessoais).
   const campos = e.detalhe.campos ? Object.values(e.detalhe.campos) : [];
-  return campos.length > 0 && e.detalhe.codigo === 'ENTRADA_INVALIDA'
+  return campos.length > 0 &&
+    (e.detalhe.codigo === 'ENTRADA_INVALIDA' ||
+      e.detalhe.codigo === 'CAMPOS_OBRIGATORIOS_DA_DECISAO')
     ? `${e.detalhe.mensagem} ${campos.join(' ')}`
     : e.detalhe.mensagem;
 }

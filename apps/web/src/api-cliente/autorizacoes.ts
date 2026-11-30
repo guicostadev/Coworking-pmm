@@ -56,6 +56,7 @@ export interface OpcoesDeEmissao {
 export interface SituacaoDaRecepcao {
   pessoa: { id: string; nome: string; cpfMascarado: string; perfil: string };
   foto: string | null;
+  autorizacaoId?: string | null;
   liberado: boolean;
   rotulo: string;
   motivo?: string | null;
