@@ -92,6 +92,15 @@ export default function LayoutDoPainel({ children }: { children: ReactNode }) {
           <span>
             {eu.nome} · {eu.perfis.join(', ')}
           </span>
+          {/* O bundle do DS alterna `data-theme`, guarda a escolha e atualiza `aria-pressed`. */}
+          <button
+            type="button"
+            className="mn-btn mn-btn-outline"
+            data-mn-theme-toggle
+            aria-pressed="false"
+          >
+            Tema escuro
+          </button>
           <button type="button" className="mn-btn mn-btn-secondary" onClick={aoSair}>
             Sair
           </button>

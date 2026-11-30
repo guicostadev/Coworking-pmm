@@ -18,6 +18,7 @@ import { Alerta } from '../../../../src/ui/Alerta';
 import { CabecalhoDePagina } from '../../../../src/ui/CabecalhoDePagina';
 import { Campo } from '../../../../src/ui/Campo';
 import { EscolhaDePessoa } from '../../../../src/ui/EscolhaDePessoa';
+import { AceiteDaIndicacao } from '../../../../src/autorizacoes/AceiteDaIndicacao';
 import { MudancasDaAutorizacao } from '../../../../src/autorizacoes/MudancasDaAutorizacao';
 import { useCarregar } from '../../../../src/ui/useCarregar';
 
@@ -63,6 +64,7 @@ export default function DetalheDaAutorizacao() {
   const aprova = podeUsar(eu, 'aprovar_indicacao');
   const indica = podeUsar(eu, 'emitir_autorizacao');
   const registraAceite = podeUsar(eu, 'registrar_aceite_terminal');
+  const decideAceite = podeUsar(eu, 'aprovar_aceite_sei');
   const mensagem = erro ?? erroCarga;
 
   const linha = (i: Indicacao) => (
@@ -85,14 +87,13 @@ export default function DetalheDaAutorizacao() {
         {i.motivoRecusa ? <span className="mn-form-hint"> Motivo: {i.motivoRecusa}</span> : null}
       </td>
       <td>
-        {i.situacaoBase === 'APROVADA' && registraAceite ? (
-          <Link
-            className="mn-btn mn-btn-sm mn-btn-outline"
-            href={`/terminal/aceite/${i.id}`}
-            aria-label={`Registrar aceite de ${i.pessoaNome}`}
-          >
-            Registrar aceite
-          </Link>
+        {i.situacaoBase === 'APROVADA' && (registraAceite || decideAceite) ? (
+          <AceiteDaIndicacao
+            indicacao={i}
+            registra={registraAceite}
+            decide={decideAceite}
+            executar={executar}
+          />
         ) : null}
         {i.situacaoBase === 'AGUARDANDO_APROVACAO' && aprova ? (
           recusando === i.id ? (

@@ -72,6 +72,26 @@ describe('aceite via SEI (US3-c4, FR-020)', () => {
     await registrar(a, '2026.0002/000002-0').expect(201);
   });
 
+  it('o detalhe da autorização traz o último aceite de cada indicação (telas de aceite)', async () => {
+    const a = await aprovada();
+    const detalhe = async () =>
+      (await a.rafael.get(`/api/v1/autorizacoes/${a.autorizacao.id}`).expect(200)).body
+        .indicacoes[0];
+    expect((await detalhe()).aceite).toBeNull();
+
+    const r = await registrar(a).expect(201);
+    expect((await detalhe()).aceite).toEqual({
+      id: r.body.id,
+      forma: 'SEI',
+      situacao: 'AGUARDANDO_APROVACAO_GESTOR',
+      processoSei: SEI,
+      motivoRecusa: null,
+    });
+
+    await decidir(a.rafael, r.body.id, { decisao: 'APROVAR' }).expect(200);
+    expect((await detalhe()).aceite).toMatchObject({ id: r.body.id, situacao: 'VALIDO' });
+  });
+
   it('recusar sem motivo é inválido', async () => {
     const a = await aprovada();
     const r = await registrar(a).expect(201);

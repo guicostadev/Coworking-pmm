@@ -21,6 +21,15 @@ export interface Indicacao {
   motivoRecusa: string | null;
   retiradaEm: string | null;
   ocupaVaga: boolean;
+  /** Último aceite da indicação; só vem no detalhe da autorização. */
+  aceite?: AceiteResumo | null;
+}
+export interface AceiteResumo {
+  id: string;
+  forma: 'ELETRONICO_TERMINAL' | 'ELETRONICO_PORTAL' | 'SEI';
+  situacao: 'VALIDO' | 'AGUARDANDO_APROVACAO_GESTOR' | 'RECUSADO';
+  processoSei: string | null;
+  motivoRecusa: string | null;
 }
 export interface Autorizacao {
   id: string;
@@ -133,6 +142,22 @@ export const confirmarAceiteTerminal = (
     `/indicacoes/${indicacaoId}/aceite-terminal/confirmacao`,
     { method: 'POST', body: JSON.stringify(corpo) },
   );
+
+// ───────── Aceite via SEI (FR-020) ─────────
+export const registrarAceiteSei = (indicacaoId: string, processoSei: string) =>
+  chamarApi<AceiteResumo & { id: string }>(`/indicacoes/${indicacaoId}/aceite-sei`, {
+    method: 'POST',
+    body: JSON.stringify({ processoSei }),
+  });
+export const decidirAceiteSei = (
+  aceiteId: string,
+  decisao: 'APROVAR' | 'RECUSAR',
+  motivo?: string,
+) =>
+  chamarApi<AceiteResumo>(`/aceites/${aceiteId}/decisao`, {
+    method: 'POST',
+    body: JSON.stringify({ decisao, motivo }),
+  });
 
 // ───────── Vigência e mudanças (US4) ─────────
 export interface AutorizacaoAVencer {
