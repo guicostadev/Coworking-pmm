@@ -165,8 +165,7 @@ test.describe('US2 — pessoas e organizações (fluxo de Carla)', () => {
     await page.getByLabel('CNPJ', { exact: true }).fill(cnpjValido());
     await page.getByLabel('Razão social', { exact: true }).fill(razao);
     await page.getByRole('button', { name: 'Cadastrar organização' }).click();
-    await expect(page).toHaveURL(/\/organizacoes$/);
-    await page.getByRole('link', { name: razao }).click();
+    await expect(page).toHaveURL(/\/organizacoes\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 1, name: razao })).toBeVisible();
     await page.getByRole('link', { name: 'Vincular pessoa' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Vincular pessoa' })).toBeVisible();
